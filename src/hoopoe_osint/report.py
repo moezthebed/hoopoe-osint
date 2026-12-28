@@ -131,7 +131,7 @@ h2{font:600 24px/1.3 Georgia,"Times New Roman",serif;margin:44px 0 10px}h3{font-
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.badge{border:1px solid #6b625a;border-radius:3px;padding:2px 9px;font-size:13.5px;color:#fbfaf8}
 .counts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 8px;padding:0;list-style:none}.counts b{font-size:22px;font-variant-numeric:tabular-nums}
 .find{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:15px 18px;margin:12px 0;break-inside:avoid}
-.find p{margin:.4em 0}.sev{color:var(--c);font-weight:600;font-size:14px}.find .meta{font-size:14px;color:var(--soft)}
+.find p,.find ul{margin:.4em 0}.find ul{padding-left:20px}.sev{color:var(--c);font-weight:600;font-size:14px}.find .meta{font-size:14px;color:var(--soft)}
 .high{--c:var(--high)}.medium{--c:var(--medium)}.low{--c:var(--low)}.info{--c:var(--info)}.gone h3{text-decoration:line-through}
 .box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px;margin:14px 0}.box ul{margin:.4em 0;padding-left:20px}.box li{margin:.35em 0}
 .scroll{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;font-weight:600;color:var(--soft);font-size:13.5px}
@@ -143,6 +143,15 @@ svg{width:100%;height:auto;display:block}.node{fill:var(--ink)}.name{fill:var(--
 footer{margin:52px 0 40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 @page{margin:14mm 12mm}@media print{body{background:#fff;font-size:12px}main,.top>div{padding:0}.top{padding:18px 20px}h1{font-size:24px}h2{margin:26px 0 8px;break-after:avoid}.scroll{overflow:visible}svg{min-width:0!important}figure,tr,.box{break-inside:avoid}summary{list-style:none;break-after:avoid}table{font-size:11px}small,th,.sev,.find .meta,footer{font-size:10.5px!important}th,td{padding:4px 8px 4px 0}code{font-size:9.5px}details:not([open])::details-content{content-visibility:visible;display:block;height:auto}details{border:0;padding:0}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
+
+
+def _credits(used: set[str]) -> str:
+    """Names that a source's terms ask us to show."""
+    return "".join(words for sources, words in (
+        ({"ransomware-posts"}, "Ransomware post data: RansomLook, CC BY 4.0. "),
+        ({"email-breaches"}, 'Breach data: <a href="https://xposedornot.com/" rel="noreferrer noopener">XposedOrNot</a>. '),
+        ({"site-breaches", "hibp-email"}, 'Breach data: <a href="https://haveibeenpwned.com/" rel="noreferrer noopener">Have I Been Pwned</a>, CC BY 4.0. '),
+    ) if sources & used)
 
 
 def _evidence_links(numbers: list[str], limit: int = 12) -> str:
@@ -164,6 +173,10 @@ def _reopened(f: dict) -> str:
     return f"{was['verdict'].capitalize()} by {was['by']} on {was['at'][:10]} ({was['reason']}). Open again because {why}."
 
 
+def _lines(f: dict) -> str:
+    return f"<ul>{''.join(f'<li>{e(x)}</li>' for x in f['lines'])}</ul>" if f["lines"] else ""
+
+
 def _finding(f: dict, run: int = 1) -> str:
     icon, word = SEVERITY[f["severity"]]
     verdict = f["judgement"]
@@ -172,7 +185,7 @@ def _finding(f: dict, run: int = 1) -> str:
     if verdict:
         note = (f'<p class="meta">{"Dismissed" if gone else "Confirmed"} by {e(verdict["by"])} on {e(verdict["at"][:10])}: {e(verdict["reason"])}</p>')
     return (f'<article class="find {f["severity"]}{" gone" if gone else ""}" id="{e(f["id"])}"><div class="sev">{icon} {word}{e(_news(f, run))}</div><h3>{e(f["title"])}</h3>'
-            f'<p class="soft">{e(f["target"])}</p><p>{e(f["why"])}</p><p><b>What to do:</b> {e(f["action"])}</p>{note}'
+            f'<p class="soft">{e(f["target"])}</p><p>{e(f["why"])}</p>{_lines(f)}<p><b>What to do:</b> {e(f["action"])}</p>{note}'
             f'<p class="meta">Confidence: {f["confidence"].lower()} ({e(f["basis"])}). Evidence: {_evidence_links(f["evidence"])}. Finding {e(f["id"])}.</p></article>')
 
 
@@ -259,7 +272,7 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
                  f'<th>SHA-256</th><th>Link</th></tr>{rows}</table></div></details>')
     parts.append(f'<h2>Check this report yourself</h2><div class="box"><p>Seal: <code>{e(seal)}</code></p><p>With the case folder and Hoopoe, and no internet connection, run '
                  f'<code>hoopoe verify {e(case["case_id"])} --seal {e(seal)}</code>. It recomputes every hash and shows anything that was changed, added or removed.</p></div>'
-                 f'<footer>Made with Hoopoe {__version__}. {"Ransomware post data: RansomLook, CC BY 4.0. " if any(c["source"] == "ransomware-posts" for c in asked) else ""}'
+                 f'<footer>Made with Hoopoe {__version__}. {_credits({c["source"] for c in asked})}'
                  'Handle by the TLP label at the top.</footer></main>')
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
@@ -286,7 +299,7 @@ def to_markdown(result: dict, *, seal: str, summary: dict | None, reviewer: str 
         state = f" ({verdict['verdict']} by {_md(verdict['by'])}: {_md(verdict['reason'])})" if verdict else ""
         news = _news(f, result["run"]).removeprefix(" · ")
         extra = " ".join(x for x in (news[:1].upper() + news[1:] + "." if news else "", _reopened(f)) if x)
-        out += [f"### {SEVERITY[f['severity']][1]}: {_md(f['title'])}{state}", "", f"{_md(f['target'])}. {_md(f['why'])}", "",
+        out += [f"### {SEVERITY[f['severity']][1]}: {_md(f['title'])}{state}", "", f"{_md(f['target'])}. {_md(f['why'])}", "", *([*(f"- {_md(x)}" for x in f["lines"]), ""] if f["lines"] else []),
                 f"What to do: {_md(f['action'])}", "",
                 *([_md(extra), ""] if extra else []),
                 f"Confidence: {f['confidence'].lower()} ({_md(f['basis'])}). Evidence: {', '.join(f['evidence'][:12])}. Finding {f['id']}.", ""]

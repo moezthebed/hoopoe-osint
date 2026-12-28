@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+Hoopoe named each breach that lists an email address, but not what it leaked. If you have checked email addresses, run those cases again.
+
+Added:
+
+- **What each breach leaked.** An email finding now lists every breach with its year and the kinds of data in it, puts those with passwords first, and gives advice that fits. It says that a list describes a whole breach, not one address. Website breaches get the same list.
+- **Password-stealing malware.** An address that appears in logs from such malware is now its own urgent finding. Have I Been Pwned already marked these, but Hoopoe did not say so.
+
+Fixed:
+
+- **`--commercial` still used XposedOrNot**, whose free terms do not cover paid work. It is now left out unless you list `xposedornot` as licensed.
+- **One breach could be counted twice** when two lists spell its name differently, such as "ACME" and "Acme".
+- **Maigret's guesses were counted as accounts found.** A name only Maigret reports is now a "might", and a GitHub Gist page no longer counts as a second GitHub account.
+
+Changed:
+
+- A breach that leaked only details such as names or phone numbers is now low, not medium. If a list does not say what leaked, it stays medium.
+- Reports credit XposedOrNot and Have I Been Pwned, as their terms ask.
+- Seven more safety rules in `tests/break_it.py`, 42 in total.
+
 ## 1.2.0 (2026-12-28)
 
 Added:

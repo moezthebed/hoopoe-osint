@@ -46,7 +46,7 @@ The sample case is in this repository with all its evidence.
 
 ```sh
 git clone https://github.com/moezthebed/hoopoe-osint && cd hoopoe-osint
-hoopoe verify docs/sample --seal 151a14297c1d5fda52edeb3a2bddf058f01c4e2536b195a6ea5ef199198b138d
+hoopoe verify docs/sample --seal 2eab3aee5eb99483dae31ec8b41dee777f925fc831bc69e1e7f65147134951a4
 ```
 
 Change one character in any file under `docs/sample/evidence` and run it again.
@@ -57,7 +57,7 @@ Change one character in any file under `docs/sample/evidence` and run it again.
 |---|---|
 | Domain | DNS and email protection, similar names someone else has registered, registration, certificates, subdomains, web archive, past scans, reputation, known breaches, ransomware posts, public code |
 | IP address | Owner, routing, open services seen by others, possible vulnerabilities, reputation, abuse reports, Tor |
-| Email | Known breaches (names of breaches, never passwords), public profile, published encryption key, mail servers |
+| Email | Known breaches and what kinds of data each one leaked (never the passwords themselves), public profile, published encryption key, mail servers |
 | Username | 21 sites checked directly, and about 500 more if [Maigret](https://github.com/soxoj/maigret) is installed |
 | Phone number | Country, line type and first carrier, worked out offline |
 

@@ -70,7 +70,10 @@ def _maigret(name: str, output: str) -> list[Obs]:
     for line in re.sub(r"\x1b\[[0-9;]*m", "", output).splitlines():
         found = re.match(r"\s*\[\+\]\s+([^:]{1,60}):\s+(https?://\S{4,300})\s*$", line)
         if found:
-            out.append(Obs("account", found.group(2), {"site": text(found.group(1), 60), "via": "Maigret"}, "possible"))
+            site, url = text(found.group(1), 60), found.group(2)
+            if url.startswith("https://gist.github.com/"):      # the same account as github.com, not a second one
+                site, url = "GitHub", url.replace("//gist.", "//", 1)
+            out.append(Obs("account", url, {"site": site, "via": "Maigret"}, "possible"))
     return out[:MAX_LIST]
 
 

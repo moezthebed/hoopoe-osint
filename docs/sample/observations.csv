@@ -1,47 +1,47 @@
 target,kind,fact,value,state,confidence,basis,sources,separate_datasets,date,evidence
 203.0.113.10,host,abuse.contact,abuse@example-hosting.example,observed,Medium,one dataset,routing,1,,E0067
-203.0.113.10,host,hostname,web1.kestrel-bakery.example,observed,High,stated by the authoritative record,reverse-dns,1,,E0059
-203.0.113.10,host,network.block,203.0.113.0 to 203.0.113.255,observed,High,stated by the authoritative record,ip-registration,1,,E0060
-203.0.113.10,host,network.owner,Example Hosting,observed,High,stated by the authoritative record,ip-registration,1,,E0060
-203.0.113.10,host,network.route,203.0.113.0/24 announced by AS64500,observed,Medium,one dataset,routing,1,,E0063
-203.0.113.10,host,service,port 22,observed,Medium,one dataset,internetdb,1,,E0069
-203.0.113.10,host,service,port 3306,observed,Medium,one dataset,internetdb,1,,E0069
-203.0.113.10,host,service,port 443,observed,Medium,one dataset,internetdb,1,,E0069
-203.0.113.10,host,service,port 80,observed,Medium,one dataset,internetdb,1,,E0069
-203.0.113.10,host,vulnerability,CVE-2019-0217,possible,Low,"matched from a software version, not tested",internetdb,1,,E0069
-203.0.113.10,host,vulnerability,CVE-2021-41773,possible,Low,"matched from a software version, not tested",internetdb,1,,E0069
-kestrel-bakery.example,domain,archive,first archived 2016-03-09,observed,Medium,one dataset,wayback,1,2016-03-09,E0004
-kestrel-bakery.example,domain,archive,last archived 2026-12-15,observed,Medium,one dataset,wayback,1,2026-12-15,E0011
-kestrel-bakery.example,domain,certificate.issuer,Example CA,observed,Medium,one dataset,certspotter,1,,E0008
-kestrel-bakery.example,domain,dns.caa,none,observed,High,stated by the authoritative record,dns,1,,E0014
-kestrel-bakery.example,domain,dns.dnssec,unsigned,observed,High,stated by the authoritative record,dns,1,,E0023
-kestrel-bakery.example,domain,dns.ns,ns1.dns-host.example,observed,High,stated by the authoritative record,dns,1,,E0012
-kestrel-bakery.example,domain,dns.ns,ns2.dns-host.example,observed,High,stated by the authoritative record,dns,1,,E0012
-kestrel-bakery.example,domain,dns.txt,shop-verification=4471,observed,High,stated by the authoritative record,dns,1,,E0013
-kestrel-bakery.example,domain,hostname,kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-11-02,E0003; E0008
-kestrel-bakery.example,domain,hostname,old-shop.kestrel-bakery.example,observed,Medium,one dataset,urlscan,1,,E0016
-kestrel-bakery.example,domain,hostname,shop.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-11-02,E0003; E0008
-kestrel-bakery.example,domain,hostname,staging.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-08-14,E0003; E0008
+203.0.113.10,host,hostname,web1.kestrel-bakery.example,observed,High,stated by the authoritative record,reverse-dns,1,,E0060
+203.0.113.10,host,network.block,203.0.113.0 to 203.0.113.255,observed,High,stated by the authoritative record,ip-registration,1,,E0062
+203.0.113.10,host,network.owner,Example Hosting,observed,High,stated by the authoritative record,ip-registration,1,,E0062
+203.0.113.10,host,network.route,203.0.113.0/24 announced by AS64500,observed,Medium,one dataset,routing,1,,E0064
+203.0.113.10,host,service,port 22,observed,Medium,one dataset,internetdb,1,,E0066
+203.0.113.10,host,service,port 3306,observed,Medium,one dataset,internetdb,1,,E0066
+203.0.113.10,host,service,port 443,observed,Medium,one dataset,internetdb,1,,E0066
+203.0.113.10,host,service,port 80,observed,Medium,one dataset,internetdb,1,,E0066
+203.0.113.10,host,vulnerability,CVE-2019-0217,possible,Low,"matched from a software version, not tested",internetdb,1,,E0066
+203.0.113.10,host,vulnerability,CVE-2021-41773,possible,Low,"matched from a software version, not tested",internetdb,1,,E0066
+kestrel-bakery.example,domain,archive,first archived 2016-03-09,observed,Medium,one dataset,wayback,1,2016-03-09,E0005
+kestrel-bakery.example,domain,archive,last archived 2026-12-15,observed,Medium,one dataset,wayback,1,2026-12-15,E0010
+kestrel-bakery.example,domain,certificate.issuer,Example CA,observed,Medium,one dataset,certspotter,1,,E0004
+kestrel-bakery.example,domain,dns.caa,none,observed,High,stated by the authoritative record,dns,1,,E0022
+kestrel-bakery.example,domain,dns.dnssec,unsigned,observed,High,stated by the authoritative record,dns,1,,E0030
+kestrel-bakery.example,domain,dns.ns,ns1.dns-host.example,observed,High,stated by the authoritative record,dns,1,,E0018
+kestrel-bakery.example,domain,dns.ns,ns2.dns-host.example,observed,High,stated by the authoritative record,dns,1,,E0018
+kestrel-bakery.example,domain,dns.txt,shop-verification=4471,observed,High,stated by the authoritative record,dns,1,,E0019
+kestrel-bakery.example,domain,hostname,kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",certspotter; crtsh,1,2026-11-02,E0003; E0004
+kestrel-bakery.example,domain,hostname,old-shop.kestrel-bakery.example,observed,Medium,one dataset,urlscan,1,,E0006
+kestrel-bakery.example,domain,hostname,shop.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",certspotter; crtsh,1,2026-11-02,E0003; E0004
+kestrel-bakery.example,domain,hostname,staging.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-08-14,E0003; E0004
 kestrel-bakery.example,domain,hostname,vpn.kestrel-bakery.example,observed,Medium,one dataset,crtsh,1,2026-05-20,E0003
-kestrel-bakery.example,domain,hostname,www.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-11-02,E0003; E0008
+kestrel-bakery.example,domain,hostname,www.kestrel-bakery.example,observed,Medium,"one dataset; 2 sources, but they read the same dataset",crtsh; certspotter,1,2026-11-02,E0003; E0004
 kestrel-bakery.example,domain,ip,203.0.113.10,observed,High,stated by the authoritative record,dns,1,,E0001
-kestrel-bakery.example,domain,lookalike,kestre1-bakery.example,observed,High,stated by the authoritative record,lookalikes,1,,E0007
-kestrel-bakery.example,domain,lookalike,kestrel-bakery-login.example,observed,High,stated by the authoritative record,lookalikes,1,,E0007
-kestrel-bakery.example,domain,mail.dmarc,v=DMARC1; p=none; rua=mailto:reports@kestrel-bakery.example,observed,High,stated by the authoritative record,dns,1,,E0026
-kestrel-bakery.example,domain,mail.server,mail.kestrel-bakery.example,observed,High,stated by the authoritative record,dns,1,,E0010
-kestrel-bakery.example,domain,mail.spf,v=spf1 include:_spf.mail-host.example ~all,observed,High,stated by the authoritative record,dns,1,,E0013
-kestrel-bakery.example,domain,past.ip,198.51.100.7,observed,Medium,one dataset,urlscan,1,2025-06-01,E0016
+kestrel-bakery.example,domain,lookalike,kestre1-bakery.example,observed,High,stated by the authoritative record,lookalikes,1,,E0009
+kestrel-bakery.example,domain,lookalike,kestrel-bakery-login.example,observed,High,stated by the authoritative record,lookalikes,1,,E0009
+kestrel-bakery.example,domain,mail.dmarc,v=DMARC1; p=none; rua=mailto:reports@kestrel-bakery.example,observed,High,stated by the authoritative record,dns,1,,E0031
+kestrel-bakery.example,domain,mail.server,mail.kestrel-bakery.example,observed,High,stated by the authoritative record,dns,1,,E0012
+kestrel-bakery.example,domain,mail.spf,v=spf1 include:_spf.mail-host.example ~all,observed,High,stated by the authoritative record,dns,1,,E0019
+kestrel-bakery.example,domain,past.ip,198.51.100.7,observed,Medium,one dataset,urlscan,1,2025-06-01,E0006
 kestrel-bakery.example,domain,registrar,Example Registrar Ltd,observed,High,stated by the authoritative record,registration,1,,E0002
 kestrel-bakery.example,domain,registration.date,expires 2027-01-23,observed,High,stated by the authoritative record,registration,1,2027-01-23,E0002
 kestrel-bakery.example,domain,registration.date,registered 2016-02-11,observed,High,stated by the authoritative record,registration,1,2016-02-11,E0002
 kestrel-bakery.example,domain,registration.status,active,observed,High,stated by the authoritative record,registration,1,,E0002
-kestrelbakes,username,account,https://dev.to/kestrelbakes,possible,Low,"another profile points to a different account, so this may be someone else",user-devto,1,,E0045
-kestrelbakes,username,account,https://github.com/kestrelbakes,possible,Medium,another profile found here links to this account,user-github,1,2021-03-04,E0025
-kestrelbakes,username,account,https://keybase.io/kestrelbakes,possible,Medium,another profile found here links to this account,user-keybase,1,2021-04-01,E0052
-kestrelbakes,username,account,https://mastodon.social/@kestrelbakes,possible,Low,only the name matches; that does not show it is the same person,user-mastodon,1,2022-11-08,E0051
-kestrelbakes,username,self.link,GitHub:kestrel-photos,observed,Low,one community source,user-devto,1,,E0045
-kestrelbakes,username,self.link,GitHub:kestrelbakes,observed,Low,one community source,user-keybase,1,,E0052
-kestrelbakes,username,self.link,Keybase:kestrelbakes,observed,Low,one community source,user-github,1,,E0025
-orders@kestrel-bakery.example,email,breach,ExampleForum,observed,Medium,one dataset,email-breaches,1,,E0015
-orders@kestrel-bakery.example,email,breach,ExampleRecipes,observed,Medium,one dataset,email-breaches,1,,E0015
-orders@kestrel-bakery.example,email,mail.server,mail.kestrel-bakery.example,observed,High,stated by the authoritative record,mail-domain,1,,E0018
+kestrelbakes,username,account,https://dev.to/kestrelbakes,possible,Low,"another profile points to a different account, so this may be someone else",user-devto,1,,E0052
+kestrelbakes,username,account,https://github.com/kestrelbakes,possible,Medium,another profile found here links to this account,user-github,1,2021-03-04,E0024
+kestrelbakes,username,account,https://keybase.io/kestrelbakes,possible,Medium,another profile found here links to this account,user-keybase,1,2021-04-01,E0050
+kestrelbakes,username,account,https://mastodon.social/@kestrelbakes,possible,Low,only the name matches; that does not show it is the same person,user-mastodon,1,2022-11-08,E0047
+kestrelbakes,username,self.link,GitHub:kestrel-photos,observed,Low,one community source,user-devto,1,,E0052
+kestrelbakes,username,self.link,GitHub:kestrelbakes,observed,Low,one community source,user-keybase,1,,E0050
+kestrelbakes,username,self.link,Keybase:kestrelbakes,observed,Low,one community source,user-github,1,,E0024
+orders@kestrel-bakery.example,email,breach,ExampleForum,observed,Medium,one dataset,email-breaches,1,2019,E0013
+orders@kestrel-bakery.example,email,breach,ExampleRecipes,observed,Medium,one dataset,email-breaches,1,2023,E0013
+orders@kestrel-bakery.example,email,mail.server,mail.kestrel-bakery.example,observed,High,stated by the authoritative record,mail-domain,1,,E0016

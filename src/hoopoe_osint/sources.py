@@ -20,7 +20,7 @@ from typing import Any
 from collections.abc import Callable
 import urllib.parse
 
-from . import lookalike
+from . import breaches, lookalike
 
 MAX_LIST = 300
 UNSTATED = "unstated"      # the origin of a list that does not say where its data comes from
@@ -296,11 +296,22 @@ def _urlscan(name: str, got: dict[str, Any]) -> list[Obs]:
     return out[:MAX_LIST]
 
 
+def _breach(name: object, exposed: list, when: str | None, *, records: object = None, **detail: object) -> Obs:
+    """One breach. Only facts the list states are kept, so an empty field never reads as an answer."""
+    kept: dict[str, Any] = {k: text(v, 100) for k, v in detail.items() if v}
+    labels = [text(x, 60) for x in exposed if str(x).strip()][:40]
+    return Obs("breach", text(name, 120), {**({"exposed": labels} if labels else {}), **kept,
+                                           **({"records": f"{records:,}"} if isinstance(records, int) and records > 0 else {})}, when=when)
+
+
 def _hibp(subject: str, got: dict[str, Any]) -> list[Obs]:
-    return [Obs("breach", text(b.get("Title") or b.get("Name")),
-                {**pick(b, "PwnCount", "IsVerified", "IsStealerLog"),
-                 "exposed": [text(x, 60) for x in b.get("DataClasses", [])][:30]}, when=day(b.get("BreachDate")))
-            for b in rows(got["breaches"])]
+    out = []
+    for b in rows(got["breaches"]):
+        status = "thought to be made up" if b.get("IsFabricated") else "a mailing list, not a hacked website" if b.get("IsSpamList") else \
+            "not verified" if b.get("IsVerified") is False else ""
+        out.append(_breach(b.get("Title") or b.get("Name"), b.get("DataClasses") or [], day(b.get("BreachDate")), website=b.get("Domain"),
+                           records=b.get("PwnCount"), status=status, kind=breaches.MALWARE if b.get("IsStealerLog") else ""))
+    return out
 
 
 def _hibp_domain(name: str, got: dict[str, Any]) -> list[Obs]:
@@ -447,9 +458,18 @@ def _tor(address: str, got: dict[str, Any]) -> list[Obs]:
 # ---------------------------------------------------------------- email
 
 def _xposed(address: str, got: dict[str, Any]) -> list[Obs]:
-    names = got["check"].get("breaches") if isinstance(got["check"], dict) else None
-    flat = [n for group in names or [] for n in (group if isinstance(group, list) else [group])]
-    return [Obs("breach", text(n, 120)) for n in flat[:MAX_LIST]]
+    found = got["analytics"]["ExposedBreaches"]         # a missing field is a broken answer, not "no breaches"
+    out, named = [], set()
+    for b in rows(found["breaches_details"]) if found else []:
+        labels = str(b.get("xposed_data") or "").split(";")
+        stored = breaches.STORAGE.get(str(b.get("password_risk")).lower()) if any("password" in x.lower() for x in labels) else None
+        out.append(_breach(b["breach"], labels, breaches.year(b.get("xposed_date")), website=b.get("domain"), records=b.get("xposed_records"),
+                           status="not verified" if b.get("verified") == "No" else "",
+                           **{"passwords, as XposedOrNot rates them": stored}))
+        named.add(b["breach"])
+    summary = got["analytics"].get("BreachesSummary") or {}
+    out += [_breach(name, [], None) for name in str(summary.get("site") or "").split(";") if name and name not in named]
+    return out[:MAX_LIST]
 
 
 def _links(items) -> list[Obs]:
@@ -717,8 +737,9 @@ SOURCES = {s.name: s for s in [
            lambda s: f"https://ipinfo.io/{q(s)}", key="IPINFO_TOKEN"),
 
     Source("email-breaches", "email", "Breaches listing this address (XposedOrNot)", "breach-catalogues", "aggregator",
-           _one("check", lambda s, k: f"https://api.xposedornot.com/v1/check-email/{q(s)}"), _xposed,
-           lambda s: "https://xposedornot.com/"),
+           _one("analytics", lambda s, k: f"https://api.xposedornot.com/v1/breach-analytics?email={q(s)}"), _xposed,
+           lambda s: "https://xposedornot.com/", terms="non-commercial", licence_name="xposedornot",
+           note="Free for unpaid work that credits XposedOrNot"),
     Source("hibp-email", "email", "Breaches listing this address (Have I Been Pwned)", "breach-catalogues", "aggregator",
            _one("breaches", lambda s, k: f"https://haveibeenpwned.com/api/v3/breachedaccount/{q(s)}?truncateResponse=false",
                 header="hibp-api-key"), _hibp, lambda s: "https://haveibeenpwned.com/", key="HIBP_API_KEY",

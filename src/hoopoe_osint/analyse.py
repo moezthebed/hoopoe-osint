@@ -6,6 +6,7 @@ import datetime as dt
 import hashlib
 import re
 
+from . import breaches as breachlist
 from . import lookalike, scope
 from .sources import UNSTATED
 
@@ -68,10 +69,12 @@ def merge(entries: list[dict], run: int) -> list[dict]:
     for e in entries:
         if e["type"] != "observation" or e["run"] != run:
             continue
-        key = (e["target"], e["fact"], e["value"])
+        key = (e["target"], e["fact"], breachlist.same(e["value"]) if e["fact"] == "breach" else e["value"])
         f = facts.setdefault(key, {"kind": e["kind"], "target": e["target"], "fact": e["fact"], "value": e["value"], "detail": {},
                                    "state": "possible", "sources": [], "origins": [], "grades": [], "evidence": [], "dates": []})
-        f["detail"] = {**e["detail"], **f["detail"]}
+        leaked = list(dict.fromkeys([*f["detail"].get("exposed", []), *e["detail"].get("exposed", [])]))
+        f["detail"] = {**e["detail"], **f["detail"], **({"exposed": leaked} if leaked else {})}
+        f["value"] = min(f["value"], e["value"], key=lambda v: (-len(v), v))        # the longer spelling reads better
         if e["state"] == "observed":
             f["state"] = "observed"
         origins = e.get("origins") or [e["origin"]]        # version 1.0 logs hold a single origin
@@ -84,7 +87,7 @@ def merge(entries: list[dict], run: int) -> list[dict]:
     result = list(facts.values())
     _identity(result)
     for f in result:
-        f["dates"].sort()
+        f["dates"] = sorted([d for d in f["dates"] if len(d) == 10] or f["dates"])      # a full date beats a year
         f["confidence"], f["basis"] = confidence(f)
     return sorted(result, key=lambda f: (f["target"], f["fact"], f["value"]))
 
@@ -117,7 +120,7 @@ def _identity(facts: list[dict]) -> None:
 def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
     out: list[dict] = []
 
-    def add(rule, severity, target, title, why, action, support, force=None):
+    def add(rule, severity, target, title, why, action, support, force=None, lines=()):
         support = [s for s in support if s]
         evidence = sorted({e for s in support for e in s["evidence"]})
         best = min(support, key=lambda s: ("High", "Medium", "Low").index(s["confidence"])) if support else None
@@ -125,7 +128,7 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
         out.append({"id": "F-" + hashlib.sha256(f"{rule}|{target}".encode()).hexdigest()[:6], "rule": rule, "severity": severity,
                     "target": target, "title": title, "why": why, "action": action, "confidence": level, "basis": basis,
                     "evidence": evidence, "sources": sorted({x for s in support for x in s["sources"]}),
-                    "items": sorted({s["value"] for s in support if s["fact"] in GROWING})})
+                    "items": sorted({s["value"] for s in support if s["fact"] in GROWING}), "lines": list(lines)})
 
     by: dict[str, dict[str, list[dict]]] = {}
     for f in facts:
@@ -225,14 +228,22 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
                     "Run this case again later. A mail server that appears on one of them is worth a closer look.", similar, sure)
 
         breaches = have.get("breach", [])
+        told = breachlist.explain(breaches)
         if breaches and kind == "domain":
             add("site-breach", "medium", target, f"This website appears in {_count(len(breaches), 'publicly known breach', 'publicly known breaches')}",
-                f"Listed: {_join([b['value'] for b in breaches])}.", "Confirm that users were told and that passwords from that time were reset.", breaches)
+                " ".join(told["why"]), "Confirm that users were told" + (" and that passwords from that time were reset." if told["passwords"] or told["silent"] else "."),
+                breaches, lines=told["lines"])
         elif breaches:
-            passwords = [b for b in breaches if any("password" in str(x).lower() for x in b["detail"].get("exposed", []))]
-            add("email-breach", "medium", target, f"This address is listed in {_count(len(breaches), 'known breach', 'known breaches')}",
-                f"Listed: {_join([b['value'] for b in breaches])}." + (f" {_count(len(passwords), 'breach', 'breaches')} included passwords." if passwords else ""),
-                "Change any password reused from that time and turn on two-step sign-in, starting with email.", breaches)
+            change = "Change the passwords used there, and anywhere they were reused." if told["passwords"] else "Change any password reused from that time." if told["silent"] else ""
+            add("email-breach", told["severity"], target, f"This address is listed in {_count(len(breaches), 'known breach', 'known breaches')}",
+                " ".join([*told["why"], "A list describes a whole breach. It cannot show which of these details belonged to this address."]),
+                " ".join(x for x in (change, "Turn on two-step sign-in, starting with email.", *told["advice"],
+                                     "" if change else "Be wary of messages that quote these details.") if x), breaches, lines=told["lines"])
+            logs = [b for b in breaches if breachlist.from_malware(b)]
+            if logs:
+                add("stealer-log", "high", target, "This address appears in logs from password-stealing malware",
+                    f"Listed: {_join([b['value'] for b in logs])}. Such logs are copied from infected computers. An entry can be old, and it does not show which computer it came from.",
+                    "Check the computers this address is used on for malware first. Then change its passwords from a clean one and sign out everywhere else.", logs)
         if have.get("breach.mailbox"):
             boxes = have["breach.mailbox"]
             add("mailbox-breach", "medium", target, f"{_count(len(boxes), 'mailbox', 'mailboxes')} on this domain appear in known breaches",
@@ -285,11 +296,16 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
         if accounts and kind == "username":
             linked = [a for a in accounts if a.get("identity") == "linked"]
             conflict = [a for a in accounts if a.get("identity") == "conflict"]
+            guessed = [a for a in accounts if a["sources"] == ["maigret"]]
+            checked = len(accounts) - len(guessed)
+            title = f"{_count(checked or len(accounts), 'account')} " + (("uses" if checked == 1 else "use") if checked else "might use") + " this name" \
+                + (f", and {len(guessed)} more might" if checked and guessed else "")
             parts = [f"{len(linked)} are joined by links on the profiles themselves" if linked else "No profile links to another"]
             if conflict:
                 parts.append(f"{len(conflict)} {'points' if len(conflict) == 1 else 'point'} to a different person: " + _join([a["detail"].get("site", "") for a in conflict]))
-            add("accounts", "info", target, f"{_count(len(accounts), 'account')} {'uses' if len(accounts) == 1 else 'use'} this name",
-                "; ".join(parts) + (". The rest share only the name." if linked or conflict else ". They share only the name."),
+            add("accounts", "info", target, title,
+                "; ".join(parts) + (". The rest share only the name." if linked or conflict else ". They share only the name.")
+                + (f" Only Maigret reported {_join([a['detail'].get('site', '') for a in guessed])}. It guesses from the answer a website gives and is sometimes wrong, so open each one before relying on it." if guessed else ""),
                 "Do not treat accounts as one person unless something besides the name connects them.", accounts,
                 ("Medium", "profiles link to each other") if linked else ("Low", "only the name matches"))
     order = {t: i for i, t in enumerate(by)}
@@ -319,6 +335,13 @@ def _worse(now: str, before: str) -> bool:
     return SEVERITIES.index(now) < SEVERITIES.index(before)
 
 
+def _extra(f: dict, before) -> list[str]:
+    """Items that are in this finding and were not there before. Two spellings of one breach are the same item."""
+    key = breachlist.same if f["rule"] in ("email-breach", "site-breach", "stealer-log") else str
+    known = {key(i) for i in before}
+    return [i for i in f["items"] if key(i) not in known]
+
+
 def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
     """Mark what is new, looking back to the last run in which a finding's own sources all answered.
 
@@ -338,7 +361,7 @@ def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
                 past.append(old[f["id"]])
             if all((s, f["target"]) in answered for s in f["sources"]):
                 break
-        f["added"] = sorted(set(f["items"]) - {i for p in past for i in p["items"]}) if past else []
+        f["added"] = _extra(f, [i for p in past for i in p["items"]]) if past else []
         f["new"] = not past or bool(f["added"]) or all(_worse(f["severity"], p["severity"]) for p in past)
 
 
@@ -349,7 +372,7 @@ def _apply_judgements(found: list[dict], entries: list[dict]) -> None:
         verdict = judged.get(f["id"])
         f["judgement"] = f["reopened"] = None
         if verdict:
-            grown = sorted(set(f["items"]) - set(verdict.get("items", f["items"])))      # version 1.0 did not save the items
+            grown = _extra(f, verdict.get("items", f["items"]))      # version 1.0 did not save the items
             field = "reopened" if grown or _worse(f["severity"], verdict.get("severity", f["severity"])) else "judgement"
             f[field] = {**{k: verdict[k] for k in ("verdict", "by", "reason", "at")}, **({"grown": grown} if field == "reopened" else {})}
 

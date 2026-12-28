@@ -71,7 +71,12 @@ def fetch(url: str, headers=None, *, redirects=False, timeout=0):
     if host == "check.torproject.org":
         return ok("192.0.2.1\n192.0.2.2\n")
     if host == "api.xposedornot.com":
-        return ok({"breaches": [["ExampleForum", "ExampleRecipes"]]})
+        def leak(name, when, exposed, risk):
+            return {"breach": name, "xposed_date": when, "xposed_data": exposed, "password_risk": risk, "verified": "Yes",
+                    "domain": name.lower() + ".example", "xposed_records": 48210}
+        return ok({"BreachesSummary": {"site": "ExampleForum;ExampleRecipes"}, "ExposedBreaches": {"breaches_details": [
+            leak("ExampleForum", "2019", "Email addresses;Usernames;Passwords", "easytocrack"),
+            leak("ExampleRecipes", "2023", "Email addresses;Names;Phone numbers", "unknown")]}})
     if host == "steamcommunity.com":        # a site that says yes to every name, to show the made-up name test
         return ok("<profile><steamID64>1</steamID64><steamID><![CDATA[player]]></steamID></profile>")
     if host == "hub.docker.com":

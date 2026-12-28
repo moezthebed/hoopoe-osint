@@ -1,6 +1,6 @@
 {
- "hoopoe": "1.2.0",
- "seal": "151a14297c1d5fda52edeb3a2bddf058f01c4e2536b195a6ea5ef199198b138d",
+ "hoopoe": "1.3.0",
+ "seal": "2eab3aee5eb99483dae31ec8b41dee777f925fc831bc69e1e7f65147134951a4",
  "tlp": "CLEAR",
  "reviewed_by": null,
  "ai_summary": {
@@ -8,13 +8,13 @@
   "digest": "56671c2ab9385f9c",
   "points": [
    {
-    "text": "MySQL port 3306 was seen open to the internet on 203.0.113.10, which allows attackers to target this database service first.",
+    "text": "MySQL on IP 203.0.113.10 was seen open to the internet, which allows attackers to target this database service first.",
     "cites": [
      "F-360f0b"
     ]
    },
    {
-    "text": "Two known vulnerabilities may apply to the system on 203.0.113.10, and attackers are already using one of them.",
+    "text": "Two known vulnerabilities may apply to the system at 203.0.113.10, and attackers are already using one of them.",
     "cites": [
      "F-2c2ffc"
     ]
@@ -43,10 +43,10 @@
  },
  "case": {
   "schema_version": 1,
-  "case_id": "demo-20261228-041835",
-  "created_at": "2026-12-28T04:18:35Z",
-  "expires_at": "2027-01-27T04:18:35Z",
-  "delete_after": "2027-04-27T04:18:35Z",
+  "case_id": "demo-20261228-074624",
+  "created_at": "2026-12-28T07:46:24Z",
+  "expires_at": "2027-01-27T07:46:24Z",
+  "delete_after": "2027-04-27T07:46:24Z",
   "purpose": "Yearly check of what outsiders can see about the bakery",
   "authority": "Requested by the owner (made-up example)",
   "accountable": "Demo analyst",
@@ -70,8 +70,8 @@
   ]
  },
  "run": 1,
- "started": "2026-12-28T04:18:35Z",
- "ended": "2026-12-28T04:18:36Z",
+ "started": "2026-12-28T07:46:24Z",
+ "ended": "2026-12-28T07:46:24Z",
  "findings": [
   {
    "id": "F-360f0b",
@@ -84,7 +84,7 @@
    "confidence": "Medium",
    "basis": "one dataset",
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "sources": [
     "internetdb"
@@ -92,6 +92,7 @@
    "items": [
     "port 3306"
    ],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -108,7 +109,7 @@
    "confidence": "Low",
    "basis": "matched from software versions, not tested",
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "sources": [
     "internetdb"
@@ -117,6 +118,7 @@
     "CVE-2019-0217",
     "CVE-2021-41773"
    ],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -133,12 +135,13 @@
    "confidence": "High",
    "basis": "stated by the authoritative record",
    "evidence": [
-    "E0026"
+    "E0031"
    ],
    "sources": [
     "dns"
    ],
    "items": [],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -161,6 +164,7 @@
     "registration"
    ],
    "items": [],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -172,12 +176,12 @@
    "severity": "medium",
    "target": "orders@kestrel-bakery.example",
    "title": "This address is listed in 2 known breaches",
-   "why": "Listed: ExampleForum, ExampleRecipes.",
-   "action": "Change any password reused from that time and turn on two-step sign-in, starting with email.",
+   "why": "1 of them exposed passwords: ExampleForum. Also leaked: names, phone numbers, usernames. A list describes a whole breach. It cannot show which of these details belonged to this address.",
+   "action": "Change the passwords used there, and anywhere they were reused. Turn on two-step sign-in, starting with email.",
    "confidence": "Medium",
    "basis": "one dataset",
    "evidence": [
-    "E0015"
+    "E0013"
    ],
    "sources": [
     "email-breaches"
@@ -185,6 +189,10 @@
    "items": [
     "ExampleForum",
     "ExampleRecipes"
+   ],
+   "lines": [
+    "ExampleForum (2019): passwords, usernames",
+    "ExampleRecipes (2023): names, phone numbers"
    ],
    "added": [],
    "new": true,
@@ -202,7 +210,7 @@
    "confidence": "High",
    "basis": "DNS shows that these names exist; it does not show who is behind them",
    "evidence": [
-    "E0007"
+    "E0009"
    ],
    "sources": [
     "lookalikes"
@@ -210,6 +218,7 @@
    "items": [
     "kestre1-bakery.example"
    ],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -227,8 +236,8 @@
    "basis": "one dataset",
    "evidence": [
     "E0003",
-    "E0008",
-    "E0016"
+    "E0004",
+    "E0006"
    ],
    "sources": [
     "certspotter",
@@ -240,6 +249,7 @@
     "staging.kestrel-bakery.example",
     "vpn.kestrel-bakery.example"
    ],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -262,6 +272,7 @@
     "registration"
    ],
    "items": [],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -278,12 +289,13 @@
    "confidence": "High",
    "basis": "stated by the authoritative record",
    "evidence": [
-    "E0014"
+    "E0022"
    ],
    "sources": [
     "dns"
    ],
    "items": [],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -300,12 +312,13 @@
    "confidence": "High",
    "basis": "stated by the authoritative record",
    "evidence": [
-    "E0023"
+    "E0030"
    ],
    "sources": [
     "dns"
    ],
    "items": [],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -322,9 +335,9 @@
    "confidence": "Medium",
    "basis": "profiles link to each other",
    "evidence": [
-    "E0025",
-    "E0045",
-    "E0051",
+    "E0024",
+    "E0047",
+    "E0050",
     "E0052"
    ],
    "sources": [
@@ -339,6 +352,7 @@
     "https://keybase.io/kestrelbakes",
     "https://mastodon.social/@kestrelbakes"
    ],
+   "lines": [],
    "added": [],
    "new": true,
    "judgement": null,
@@ -388,7 +402,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0059"
+    "E0060"
    ],
    "dates": [],
    "confidence": "High",
@@ -413,7 +427,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0060"
+    "E0062"
    ],
    "dates": [],
    "confidence": "High",
@@ -436,7 +450,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0060"
+    "E0062"
    ],
    "dates": [],
    "confidence": "High",
@@ -459,7 +473,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0063"
+    "E0064"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -484,7 +498,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -509,7 +523,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -534,7 +548,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -559,7 +573,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -584,7 +598,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Low",
@@ -609,7 +623,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0069"
+    "E0066"
    ],
    "dates": [],
    "confidence": "Low",
@@ -634,7 +648,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0004"
+    "E0005"
    ],
    "dates": [
     "2016-03-09"
@@ -661,7 +675,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0011"
+    "E0010"
    ],
    "dates": [
     "2026-12-15"
@@ -686,7 +700,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0008"
+    "E0004"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -709,7 +723,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0014"
+    "E0022"
    ],
    "dates": [],
    "confidence": "High",
@@ -732,7 +746,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0023"
+    "E0030"
    ],
    "dates": [],
    "confidence": "High",
@@ -755,7 +769,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0012"
+    "E0018"
    ],
    "dates": [],
    "confidence": "High",
@@ -778,7 +792,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0012"
+    "E0018"
    ],
    "dates": [],
    "confidence": "High",
@@ -801,7 +815,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0013"
+    "E0019"
    ],
    "dates": [],
    "confidence": "High",
@@ -817,8 +831,8 @@
    },
    "state": "observed",
    "sources": [
-    "crtsh",
-    "certspotter"
+    "certspotter",
+    "crtsh"
    ],
    "origins": [
     "certificate-logs"
@@ -828,7 +842,7 @@
    ],
    "evidence": [
     "E0003",
-    "E0008"
+    "E0004"
    ],
    "dates": [
     "2026-11-02"
@@ -855,7 +869,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0016"
+    "E0006"
    ],
    "dates": [],
    "confidence": "Medium",
@@ -871,8 +885,8 @@
    },
    "state": "observed",
    "sources": [
-    "crtsh",
-    "certspotter"
+    "certspotter",
+    "crtsh"
    ],
    "origins": [
     "certificate-logs"
@@ -882,7 +896,7 @@
    ],
    "evidence": [
     "E0003",
-    "E0008"
+    "E0004"
    ],
    "dates": [
     "2026-11-02"
@@ -911,7 +925,7 @@
    ],
    "evidence": [
     "E0003",
-    "E0008"
+    "E0004"
    ],
    "dates": [
     "2026-08-14"
@@ -967,7 +981,7 @@
    ],
    "evidence": [
     "E0003",
-    "E0008"
+    "E0004"
    ],
    "dates": [
     "2026-11-02"
@@ -1020,7 +1034,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0007"
+    "E0009"
    ],
    "dates": [],
    "confidence": "High",
@@ -1046,7 +1060,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0007"
+    "E0009"
    ],
    "dates": [],
    "confidence": "High",
@@ -1071,7 +1085,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0026"
+    "E0031"
    ],
    "dates": [],
    "confidence": "High",
@@ -1096,7 +1110,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0010"
+    "E0012"
    ],
    "dates": [],
    "confidence": "High",
@@ -1119,7 +1133,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0013"
+    "E0019"
    ],
    "dates": [],
    "confidence": "High",
@@ -1144,7 +1158,7 @@
     "aggregator"
    ],
    "evidence": [
-    "E0016"
+    "E0006"
    ],
    "dates": [
     "2025-06-01"
@@ -1274,7 +1288,7 @@
     "community"
    ],
    "evidence": [
-    "E0045"
+    "E0052"
    ],
    "dates": [],
    "identity": "conflict",
@@ -1302,7 +1316,7 @@
     "community"
    ],
    "evidence": [
-    "E0025"
+    "E0024"
    ],
    "dates": [
     "2021-03-04"
@@ -1331,7 +1345,7 @@
     "community"
    ],
    "evidence": [
-    "E0052"
+    "E0050"
    ],
    "dates": [
     "2021-04-01"
@@ -1360,7 +1374,7 @@
     "community"
    ],
    "evidence": [
-    "E0051"
+    "E0047"
    ],
    "dates": [
     "2022-11-08"
@@ -1387,7 +1401,7 @@
     "community"
    ],
    "evidence": [
-    "E0045"
+    "E0052"
    ],
    "dates": [],
    "confidence": "Low",
@@ -1412,7 +1426,7 @@
     "community"
    ],
    "evidence": [
-    "E0052"
+    "E0050"
    ],
    "dates": [],
    "confidence": "Low",
@@ -1437,7 +1451,7 @@
     "community"
    ],
    "evidence": [
-    "E0025"
+    "E0024"
    ],
    "dates": [],
    "confidence": "Low",
@@ -1448,7 +1462,16 @@
    "target": "orders@kestrel-bakery.example",
    "fact": "breach",
    "value": "ExampleForum",
-   "detail": {},
+   "detail": {
+    "exposed": [
+     "Email addresses",
+     "Usernames",
+     "Passwords"
+    ],
+    "passwords, as XposedOrNot rates them": "easy to crack",
+    "records": "48,210",
+    "website": "exampleforum.example"
+   },
    "state": "observed",
    "sources": [
     "email-breaches"
@@ -1460,9 +1483,11 @@
     "aggregator"
    ],
    "evidence": [
-    "E0015"
+    "E0013"
    ],
-   "dates": [],
+   "dates": [
+    "2019"
+   ],
    "confidence": "Medium",
    "basis": "one dataset"
   },
@@ -1471,7 +1496,15 @@
    "target": "orders@kestrel-bakery.example",
    "fact": "breach",
    "value": "ExampleRecipes",
-   "detail": {},
+   "detail": {
+    "exposed": [
+     "Email addresses",
+     "Names",
+     "Phone numbers"
+    ],
+    "records": "48,210",
+    "website": "examplerecipes.example"
+   },
    "state": "observed",
    "sources": [
     "email-breaches"
@@ -1483,9 +1516,11 @@
     "aggregator"
    ],
    "evidence": [
-    "E0015"
+    "E0013"
    ],
-   "dates": [],
+   "dates": [
+    "2023"
+   ],
    "confidence": "Medium",
    "basis": "one dataset"
   },
@@ -1506,7 +1541,7 @@
     "authoritative"
    ],
    "evidence": [
-    "E0018"
+    "E0016"
    ],
    "dates": [],
    "confidence": "High",
@@ -1515,7 +1550,7 @@
  ],
  "cves": [
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "chance": 0.06,
    "cve": "CVE-2019-0217",
    "evidence": [
@@ -1523,15 +1558,15 @@
     "E0072"
    ],
    "exploited": false,
-   "hash": "b83dc3b3a9327ff7d5c658ce9664881242c81948fd45eced8fec75a705257a7c",
+   "hash": "e5b87589485e67d62f35b5d5d2d8adcc8a309597fe430eb1f8e93825fcd969b0",
    "n": 178,
    "name": "",
-   "prev": "588cb15e824851a097a2300b1018502f779ea8312034db808f470cf92ff30ab6",
+   "prev": "5734f9bc2b53f69a56486b511653115625360bfceab4319618058fb4c551b56a",
    "run": 1,
    "type": "cve"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "chance": 0.94,
    "cve": "CVE-2021-41773",
    "evidence": [
@@ -1539,24 +1574,24 @@
     "E0072"
    ],
    "exploited": true,
-   "hash": "d713a5f57f02e4d56ab9a2df21f8dfa4c4d775f99908136bde13594097476d52",
+   "hash": "b89d40b67b486e764fc6c477c00c63be3f2b7a69653c56d78c7a60a5b6d56457",
    "n": 179,
    "name": "Apache HTTP Server Path Traversal Vulnerability",
-   "prev": "b83dc3b3a9327ff7d5c658ce9664881242c81948fd45eced8fec75a705257a7c",
+   "prev": "e5b87589485e67d62f35b5d5d2d8adcc8a309597fe430eb1f8e93825fcd969b0",
    "run": 1,
    "type": "cve"
   }
  ],
  "checks": [
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [],
    "found": 0,
-   "hash": "8cf4f0685906bf2b7d3c7054a9aa4802efc9b4b627e7c1e1aec3274c04766ae1",
+   "hash": "7ea68d0f147d28e155d1b609ead4ae9788b6919fceacccc13d2131737bb25b9c",
    "kind": "domain",
-   "n": 6,
+   "n": 4,
    "note": "no VirusTotal key saved",
-   "prev": "6146ccaeab96c777aee298b9a3995c14e0a7c5a15d09075baef019699110618f",
+   "prev": "ae3386ef809b38f6a58155a0d3028014e7d39096b476abe3500063a0be1a4c5b",
    "run": 1,
    "source": "virustotal-domain",
    "status": "skipped",
@@ -1564,14 +1599,14 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [],
    "found": 0,
-   "hash": "23aed9714c751f267e2219c144e526754dc9d84037f7cc09d65bce478e96669c",
+   "hash": "2389023424d5834d19c3eb19b1b12667972e46c0dd66cf956010678b7d16071f",
    "kind": "domain",
    "n": 12,
    "note": "no Shodan key saved",
-   "prev": "ca22f131dd02705996bff324b7ca636023645c50040d7415c24a1b5f82b95928",
+   "prev": "ac816bc10c3c6f7e19f06f11a521b35c0941b6e9898e447774e5990f7cf14882",
    "run": 1,
    "source": "shodan-dns",
    "status": "skipped",
@@ -1579,130 +1614,17 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0002"
-   ],
-   "found": 4,
-   "hash": "f58439fac5eb2fb36c1e25febbf5a2fabccc8fc8cca907a2e4ace239cacb3e3a",
-   "kind": "domain",
-   "n": 17,
-   "note": "",
-   "prev": "baf4011e200a99017d78989f6dfa4b489576458088e1e75ef4c7210355cd3ba9",
-   "run": 1,
-   "source": "registration",
-   "status": "found",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0005"
-   ],
-   "found": 0,
-   "hash": "846649250a170b318eda1716bf8df02c2f6e4e3545f79c3e88716188ff653f26",
-   "kind": "domain",
-   "n": 26,
-   "note": "",
-   "prev": "baa1b89cc783bcc6b85d82bd2eb980d67959444d4541cf3daa0c63ae531b9e5c",
-   "run": 1,
-   "source": "site-breaches",
-   "status": "nothing",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0006"
-   ],
-   "found": 0,
-   "hash": "963dbba2e4446b2680b8ffa64c987f54e9e94eeaad9b0f1218e84842e81612bf",
-   "kind": "domain",
-   "n": 27,
-   "note": "",
-   "prev": "846649250a170b318eda1716bf8df02c2f6e4e3545f79c3e88716188ff653f26",
-   "run": 1,
-   "source": "ransomware-posts",
-   "status": "nothing",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "e85a5ec408589547935d3526605f0f59d99faa7c120e357180fd7e79c8209385",
-   "kind": "domain",
-   "n": 28,
-   "note": "no GitHub key saved",
-   "prev": "963dbba2e4446b2680b8ffa64c987f54e9e94eeaad9b0f1218e84842e81612bf",
-   "run": 1,
-   "source": "github-code",
-   "status": "skipped",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "c8accbb8f13b1f0e5f0195fce5922eae8bb22834622a9365f5a71adda23415cb",
-   "kind": "domain",
-   "n": 32,
-   "note": "no Have I Been Pwned key saved",
-   "prev": "1adbb6fe68aa9e8d99a768ecd1cb315d5f685465ea7a13c12ccd29d75deec87e",
-   "run": 1,
-   "source": "domain-mailboxes",
-   "status": "skipped",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "6bda5059b057354d67c4c4418b4268c6b82f2db73c86feb2e900325d8ba76ce9",
-   "kind": "domain",
-   "n": 35,
-   "note": "external tools are turned off for this run",
-   "prev": "0ad7ef918929a342798159117a1e161e59e49020d28d81fbaf2de1d98ac124a1",
-   "run": 1,
-   "source": "subfinder",
-   "status": "skipped",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0003"
-   ],
-   "found": 5,
-   "hash": "d3824347406cbe35631e934563520949521fad0ee2a4abf0f136d9f868b9bc8b",
-   "kind": "domain",
-   "n": 40,
-   "note": "",
-   "prev": "b1c5b5e6114cd4a3db5745ce39c02367e082169dd57a32175b5615a9db26a186",
-   "run": 1,
-   "source": "crtsh",
-   "status": "found",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0004",
-    "E0011"
+    "E0005",
+    "E0010"
    ],
    "found": 2,
-   "hash": "3149f764990e976c5b6ebe6a760e1e605d75d84bb6844ffa3dd0abeec11e07f2",
+   "hash": "49d0cee0fcf01b945d01a3b2f5a3fdfc14de59d14323701fd36b83840fffe476",
    "kind": "domain",
-   "n": 42,
+   "n": 21,
    "note": "",
-   "prev": "6ca152a7da33993b70b5dac5e6ffa93b7d76463b1b6c72f2954db68a1f8a00c1",
+   "prev": "73b6dd982bf75da2965c10e8c8fc98ff3c4faa1dcc8238e234ce65d6c21591ef",
    "run": 1,
    "source": "wayback",
    "status": "found",
@@ -1710,48 +1632,112 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "c07ae05f9c10e54d8fbf49e4381212b8ef481b066fbc930c2fcda60bb68077bc",
-   "kind": "email",
-   "n": 43,
-   "note": "no Have I Been Pwned key saved",
-   "prev": "3149f764990e976c5b6ebe6a760e1e605d75d84bb6844ffa3dd0abeec11e07f2",
-   "run": 1,
-   "source": "hibp-email",
-   "status": "skipped",
-   "target": "orders@kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0015"
-   ],
-   "found": 2,
-   "hash": "6cc0b32276eaf83629da1b69c3b52a07b9beb98e30def532afe2b5b06c9e6c52",
-   "kind": "email",
-   "n": 46,
-   "note": "",
-   "prev": "bccaa5ffd17bfa9cf77a3e03808da659246e924bbdbe0bfe4ab24e11d26e0f92",
-   "run": 1,
-   "source": "email-breaches",
-   "status": "found",
-   "target": "orders@kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
     "E0007"
    ],
-   "found": 2,
-   "hash": "9ad26610f67a476a2698cb68fcf2c316a4d55a1956ebc87f1499142fe0b5ee46",
+   "found": 0,
+   "hash": "a6cfe7f2f14653f6486a50dd7be42ad1affb1d5b9e5fa28528395d6e1dda2cf9",
    "kind": "domain",
-   "n": 51,
+   "n": 27,
    "note": "",
-   "prev": "e2a105ffcf4cd7ab4cf791ac2f300715ff4b8e0acf4c0e2155e536e488c50e37",
+   "prev": "b79c216fe325808f7eb693cfb331199ace31626e9a451227a8c8ecf9cbfc66a1",
+   "run": 1,
+   "source": "site-breaches",
+   "status": "nothing",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0008"
+   ],
+   "found": 0,
+   "hash": "6233b4ec277fbe93208d92c076a2f8577b863aab47703d124b9c26583efc0c4a",
+   "kind": "domain",
+   "n": 28,
+   "note": "",
+   "prev": "a6cfe7f2f14653f6486a50dd7be42ad1affb1d5b9e5fa28528395d6e1dda2cf9",
+   "run": 1,
+   "source": "ransomware-posts",
+   "status": "nothing",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "fcfba9043ab982426fd518615d25e27da5a7e268c8cec0a8e61bea9a6c761710",
+   "kind": "domain",
+   "n": 29,
+   "note": "no GitHub key saved",
+   "prev": "6233b4ec277fbe93208d92c076a2f8577b863aab47703d124b9c26583efc0c4a",
+   "run": 1,
+   "source": "github-code",
+   "status": "skipped",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "5ff866ab48cd30c15480c546c90fb9b94ee10b50caefa8a1cdb1aebd38e374b2",
+   "kind": "domain",
+   "n": 30,
+   "note": "no Have I Been Pwned key saved",
+   "prev": "fcfba9043ab982426fd518615d25e27da5a7e268c8cec0a8e61bea9a6c761710",
+   "run": 1,
+   "source": "domain-mailboxes",
+   "status": "skipped",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0003"
+   ],
+   "found": 5,
+   "hash": "7f90419f21504dfbaa1a3d62bd15f738b9efd2b1f7afe800772f469fe0880ad4",
+   "kind": "domain",
+   "n": 36,
+   "note": "",
+   "prev": "a8e52e85de4f0dd59f20efd8ddc817141991636731ca7ffadb38ccf4efbe298e",
+   "run": 1,
+   "source": "crtsh",
+   "status": "found",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "e0a40e2709a293ce0fb34ebbcd337af67c0e4c251dc1f618e86f5670cd866e65",
+   "kind": "domain",
+   "n": 37,
+   "note": "external tools are turned off for this run",
+   "prev": "7f90419f21504dfbaa1a3d62bd15f738b9efd2b1f7afe800772f469fe0880ad4",
+   "run": 1,
+   "source": "subfinder",
+   "status": "skipped",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0009"
+   ],
+   "found": 2,
+   "hash": "e984eb31677921d2fd6730f880c6c2ce32cec462f5244645f1579d6a9a694b0b",
+   "kind": "domain",
+   "n": 40,
+   "note": "",
+   "prev": "c3a1585d8607bdb9d337df251497a2ba9896baad37a9fd12a579a1407e8cae7b",
    "run": 1,
    "source": "lookalikes",
    "status": "found",
@@ -1759,16 +1745,48 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "c1b60131fe86911bc5a51b4cbd25ba7a283cee2fee4e0928bf8d9b2baef0a269",
+   "kind": "email",
+   "n": 44,
+   "note": "no Have I Been Pwned key saved",
+   "prev": "afd128895c5cb4d2daece024ef5e4517389214bdd63ff2259a3f79e715cecedb",
+   "run": 1,
+   "source": "hibp-email",
+   "status": "skipped",
+   "target": "orders@kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0017"
+    "E0002"
+   ],
+   "found": 4,
+   "hash": "b6fb45249d747748a0c10c31a3266812035568f31d5433d41a9f842dcba6c4bd",
+   "kind": "domain",
+   "n": 47,
+   "note": "",
+   "prev": "e4d484d3adc23c17c394a2c6a6354230bbcf866b4d42dbf9d762fcf5db7dcccd",
+   "run": 1,
+   "source": "registration",
+   "status": "found",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0014"
    ],
    "found": 0,
-   "hash": "6580b411607d2765f1a05d06c42828f10228a86401852a13ea372b389ec812ea",
+   "hash": "848703877656df63040ea3226b776a3314f46c3e1044b430a368e60f9b35ae9c",
    "kind": "email",
-   "n": 54,
+   "n": 52,
    "note": "",
-   "prev": "dd49a01c224b5deeb3cdb8db9efaaa2e37ab131c883c775d6630f3ff4ab357ea",
+   "prev": "a0ad066860c47d28db2023b085b10ba2ae63def10f58e10474d9dc048d9c1bd0",
    "run": 1,
    "source": "email-gravatar",
    "status": "nothing",
@@ -1776,16 +1794,16 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0016"
+    "E0006"
    ],
    "found": 2,
-   "hash": "dbf6ff793b13944c4514488bd0cd2cebdf2c246be86e91602272edb92f279397",
+   "hash": "051a4750d6178ff34df0618d46e0cbcaf55ee79e973d957f3c75c4d36859203b",
    "kind": "domain",
-   "n": 61,
+   "n": 55,
    "note": "",
-   "prev": "2295c14b8b384527c27739c5d4fb162c38a13b20b4c040b8d90e7edcf5f248a6",
+   "prev": "3a7afb3bfac4215cfb0dc76dbf979de05bace48042aff3669b1747aa5d4d1938",
    "run": 1,
    "source": "urlscan",
    "status": "found",
@@ -1793,14 +1811,31 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0013"
+   ],
+   "found": 2,
+   "hash": "22930905e81f63425676d97dc31f02c92a55a8d9486b20a4194d4384d1050f24",
+   "kind": "email",
+   "n": 59,
+   "note": "",
+   "prev": "699d19b6135464a77767f9a632d660d20a9798a9c8fb9dd78ff5701d80b7f3a3",
+   "run": 1,
+   "source": "email-breaches",
+   "status": "found",
+   "target": "orders@kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [],
    "found": 0,
-   "hash": "d68bc5a738c3ec77199c65ed3b41d5e6f49e90cdd3af17939936f698553736dc",
+   "hash": "aefe83e0f6c4c2e7680eaf9940517de79d2fb501309ff09de7800605f4608088",
    "kind": "username",
    "n": 62,
    "note": "HTTP 429: rate limit reached; try again later",
-   "prev": "dbf6ff793b13944c4514488bd0cd2cebdf2c246be86e91602272edb92f279397",
+   "prev": "1a9c6ad592318c52af76fa3697a2719a4fc02b267060c0d28f897dd932067d07",
    "run": 1,
    "source": "user-dockerhub",
    "status": "failed",
@@ -1808,33 +1843,16 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0018"
-   ],
-   "found": 1,
-   "hash": "fa733a2be16de80964838c63e1a72d1fe31f1d6ebeef464a3bac047baca2ba2e",
-   "kind": "email",
-   "n": 64,
-   "note": "",
-   "prev": "83396f275eccbc2bfe82e25d2e2cb3ed713d82582b0b11e7592b541fc099c44f",
-   "run": 1,
-   "source": "mail-domain",
-   "status": "found",
-   "target": "orders@kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "evidence": [
-    "E0019"
+    "E0015"
    ],
    "found": 0,
-   "hash": "648584c60654a6d3dcdb1d8c917937cec7180f0faf0efb3e146f3692421fa14e",
+   "hash": "44a04e748d0cdffd3fe280b0c8f53477de95fb2f09c4a9847276bb9c956a22d0",
    "kind": "email",
-   "n": 68,
+   "n": 63,
    "note": "",
-   "prev": "3acf4caee5514eab233cacb0f2f5767abb20a7c667cd2eebae35b815ff634fe9",
+   "prev": "aefe83e0f6c4c2e7680eaf9940517de79d2fb501309ff09de7800605f4608088",
    "run": 1,
    "source": "pgp-key",
    "status": "nothing",
@@ -1842,16 +1860,33 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0008"
+    "E0016"
+   ],
+   "found": 1,
+   "hash": "7f58af8f483585281930c77705819bfabd0e5935660075404fd2b8c421a8e93a",
+   "kind": "email",
+   "n": 65,
+   "note": "",
+   "prev": "b9bbe2a79d9390e0868ea08c8d6aac988254474535d49780107a2904e454c5f7",
+   "run": 1,
+   "source": "mail-domain",
+   "status": "found",
+   "target": "orders@kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0004"
    ],
    "found": 5,
-   "hash": "f940c4a0937b6e11bc665d9bea0f5cbc1baba54df9cd8c385e0d1bbb92b539b1",
+   "hash": "15596a1a416bb00f60f12d2b9e5d3ec23bb703aaa8e592bfe7686c631be25aed",
    "kind": "domain",
-   "n": 72,
+   "n": 67,
    "note": "",
-   "prev": "b714341bb0c2ca5a34eecc13292b29a23af71d9329c82b1ac88ca1f66f2e1270",
+   "prev": "8191e1689fcd6feb4be4f22db7decb0a30af6393034a2894fb7213df4da99b13",
    "run": 1,
    "source": "certspotter",
    "status": "found",
@@ -1859,71 +1894,17 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0030",
-    "E0034"
-   ],
-   "found": 0,
-   "hash": "bfe95fff08b6391739781ac2b7363483740fd5c661c631a0e603b4cf7462bed3",
-   "kind": "username",
-   "n": 77,
-   "note": "",
-   "prev": "30af3cb44923d208c295da2b81725b50bf65ec4e5f10fc7f1efca2f248874130",
-   "run": 1,
-   "source": "user-stackoverflow",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0022",
-    "E0031"
-   ],
-   "found": 0,
-   "hash": "7895c588408cc4950b378776998bda454d47fcb957fb62f82d76e2113b5d9f06",
-   "kind": "username",
-   "n": 79,
-   "note": "",
-   "prev": "72135a27c983fd07aa12b7a37131ae9dc8a2436c34996387b66147b5e889e9aa",
-   "run": 1,
-   "source": "user-codeberg",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
     "E0020",
     "E0025"
    ],
-   "found": 2,
-   "hash": "e6706202f81e460b538a999558e9786fbaa9317c98d49fe10e1bd667f50c305a",
-   "kind": "username",
-   "n": 84,
-   "note": "",
-   "prev": "4cea96eeeea883b4a618ae0aed7d0bdd70677a5371403fd927564bc75ddecbc8",
-   "run": 1,
-   "source": "user-github",
-   "status": "found",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0021",
-    "E0033"
-   ],
    "found": 0,
-   "hash": "6ecbd9dd387c704956335b0910a8f5bdc822e1d88ef9f1771ef9a1abeb5fe676",
+   "hash": "baaa422db7f890f2e45fb8fffadf8efce9d8f89528c4d4ac1c940976daafc854",
    "kind": "username",
-   "n": 96,
+   "n": 77,
    "note": "",
-   "prev": "a932df4fd808fe8d79b127027a9ffe9461d8800c705f2b61303be1179b708617",
+   "prev": "9cab4731e61c30e44cd9a44db364df5cb7e078e46af3c7bca5e0f2f84beafa6c",
    "run": 1,
    "source": "user-gitlab",
    "status": "nothing",
@@ -1931,78 +1912,35 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0001",
-    "E0009",
-    "E0010",
-    "E0012",
-    "E0013",
-    "E0014",
-    "E0023",
-    "E0026",
-    "E0027"
+    "E0017",
+    "E0024"
    ],
-   "found": 9,
-   "hash": "13f8623fab0cebdcf02810629d0558a7d56b05995169980c9faf3e8a473ab179",
-   "kind": "domain",
-   "n": 99,
+   "found": 2,
+   "hash": "b0964a4ba9d63ef46f0f96f378ae2b6088e68d10ee0c18154ab79bd95e7c013a",
+   "kind": "username",
+   "n": 80,
    "note": "",
-   "prev": "0c9fec60be44289e64a6f051d281439416e6b642bffac012b6126470ea440b1d",
+   "prev": "fb1dc8af59760e0bec309f8eea3af08622fd11a89c34f349941d2dd476e56d71",
    "run": 1,
-   "source": "dns",
+   "source": "user-github",
    "status": "found",
-   "target": "kestrel-bakery.example",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0028",
-    "E0035"
-   ],
-   "found": 0,
-   "hash": "abc2ff872bf3b82bde2ac4c1229bd2eb1bf69d79f7cbe8f915eefbef9c0701a5",
-   "kind": "username",
-   "n": 100,
-   "note": "",
-   "prev": "13f8623fab0cebdcf02810629d0558a7d56b05995169980c9faf3e8a473ab179",
-   "run": 1,
-   "source": "user-npm",
-   "status": "nothing",
    "target": "kestrelbakes",
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0038",
-    "E0043"
+    "E0023",
+    "E0034"
    ],
    "found": 0,
-   "hash": "8a6dc33be5aa8fa5561743cf6557b02a3365da115c32ff3a44b07d893782fa8d",
+   "hash": "0e0f6600c974c988753a0d0270375dc5e2dcbd294a0fa2313a61cca50615405b",
    "kind": "username",
-   "n": 106,
+   "n": 84,
    "note": "",
-   "prev": "4f4fb25a177d6adae504cfb7e53d51c27e2b121f19360c8b795ba251eae072a8",
-   "run": 1,
-   "source": "user-hackernews",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0024",
-    "E0042"
-   ],
-   "found": 0,
-   "hash": "ae61eb1ead40bdacb68e43875c00104180f3eb56a33f1ab998ab3a4ef58e0ea7",
-   "kind": "username",
-   "n": 109,
-   "note": "",
-   "prev": "4de3ad95a0d4ccfbf83f5b0c995fcf38335f747f2f0968133ee1e15e0e200656",
+   "prev": "26e4251f4908de7f211fcd49aae02f9e4d6e8bf5cb3ebdde51534f4297b13f18",
    "run": 1,
    "source": "user-launchpad",
    "status": "nothing",
@@ -2010,160 +1948,89 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0037",
-    "E0047"
-   ],
-   "found": 0,
-   "hash": "987afe2a01ab4e3f2198b8b5fe8b3381dd403862bcf9d5bdd9440f176ca01e75",
-   "kind": "username",
-   "n": 118,
-   "note": "",
-   "prev": "ce748aacf9d3a93635c3fa7389bf335310e169e668085813b55d3aef21e1b805",
-   "run": 1,
-   "source": "user-codeforces",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0048",
-    "E0052"
-   ],
-   "found": 2,
-   "hash": "5e830c14caa02e2cf6b320a64a97bbd3ae76eabfa06a3d1b524692a037252a11",
-   "kind": "username",
-   "n": 122,
-   "note": "",
-   "prev": "dc69cfc12c73e07179c0ee37d85fed60842b4a0315d0456cfeeb7891620c5ce6",
-   "run": 1,
-   "source": "user-keybase",
-   "status": "found",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0036",
-    "E0045"
-   ],
-   "found": 2,
-   "hash": "5a848bde516341d3f2d2930775f68339196837901098050ddcedac8a7bd254a9",
-   "kind": "username",
-   "n": 124,
-   "note": "",
-   "prev": "9de1cf684046cf97869f7d7b3e13c7ab35ef5feeb2abde8e98ce21b68c6bad39",
-   "run": 1,
-   "source": "user-devto",
-   "status": "found",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0046",
-    "E0054"
-   ],
-   "found": 0,
-   "hash": "98daf5d5f35071fb65b7e0e6a3914091ab71f53fd646858cf446ac11a7453856",
-   "kind": "username",
-   "n": 125,
-   "note": "",
-   "prev": "5a848bde516341d3f2d2930775f68339196837901098050ddcedac8a7bd254a9",
-   "run": 1,
-   "source": "user-telegram",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "a167bf0c914a2683da10dd76e53e11740ec8d2021a9daff27865bc3b2f38f6ac",
-   "kind": "username",
-   "n": 126,
-   "note": "external tools are turned off for this run",
-   "prev": "98daf5d5f35071fb65b7e0e6a3914091ab71f53fd646858cf446ac11a7453856",
-   "run": 1,
-   "source": "maigret",
-   "status": "skipped",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0039",
-    "E0044"
-   ],
-   "found": 0,
-   "hash": "3ae56328be91f632d3757af5cfaa87df14690020e6a05269811a6e3d6df2cac8",
-   "kind": "username",
-   "n": 127,
-   "note": "",
-   "prev": "a167bf0c914a2683da10dd76e53e11740ec8d2021a9daff27865bc3b2f38f6ac",
-   "run": 1,
-   "source": "user-bluesky",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0049",
-    "E0057"
-   ],
-   "found": 0,
-   "hash": "90907d0c2a0edbd80dd1b424f64587544639e542b9d1867ea3247af8dab409ae",
-   "kind": "username",
-   "n": 130,
-   "note": "",
-   "prev": "1c865fd0c07e9589ff1a52d1c890d0f18ea3b860c0184b63c7bff9ac84887ecb",
-   "run": 1,
-   "source": "user-wikipedia",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
     "E0029",
-    "E0032",
-    "E0041",
-    "E0050"
+    "E0037"
    ],
    "found": 0,
-   "hash": "0fd51287cd20fb86f320ef4834d1165435439643cfc642afbe938fc9f4cc12ee",
+   "hash": "ae48288322639d258095a429447da09b85fcdf0b28ec76aa7750930c054eb9ed",
    "kind": "username",
-   "n": 134,
+   "n": 87,
    "note": "",
-   "prev": "c9455f978900b3da932dbddb1fd541f6fe29fdf11fc8688611834edc004e455e",
+   "prev": "fae65a095694ec6e45bbef735f5bad64ddb2f26f3e9b1bb7873e11db7f4849e2",
    "run": 1,
-   "source": "user-huggingface",
+   "source": "user-stackoverflow",
    "status": "nothing",
    "target": "kestrelbakes",
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0040",
-    "E0051"
+    "E0026",
+    "E0042"
+   ],
+   "found": 0,
+   "hash": "a2819b1047f0fab5f398f7223c11a9163d45f0d79628411751550c806788d913",
+   "kind": "username",
+   "n": 89,
+   "note": "",
+   "prev": "b6b69081365b817421af6ca215e7e8eceb64c951057469012077a88daaad9ae5",
+   "run": 1,
+   "source": "user-npm",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0021",
+    "E0027"
+   ],
+   "found": 0,
+   "hash": "c52a031b02883783513a57b0cfb90e25fa86581291539c21af40d4215e8bcb49",
+   "kind": "username",
+   "n": 96,
+   "note": "",
+   "prev": "49907548ca024acd782cba241b66ce1ee09101c322812b6c4734e7a768873d82",
+   "run": 1,
+   "source": "user-codeberg",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0032",
+    "E0039"
+   ],
+   "found": 0,
+   "hash": "2484767a2c02826e7ad9bdcba183c7bfd0cf8d4ef8b65b6c9d3706c4a6ed7b95",
+   "kind": "username",
+   "n": 99,
+   "note": "",
+   "prev": "4ebe0fa86b11b72f73747e8b56dbad96c118b8805029c585e4b49842838a6092",
+   "run": 1,
+   "source": "user-hackernews",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0043",
+    "E0047"
    ],
    "found": 1,
-   "hash": "5a312bcf5f30aa3f71d0035ee45101dc0d0125cf5ddb27c2da9b3ff3f5ad5fd6",
+   "hash": "d852dc16180a473885b8d1c4a5b9f477b54ac350b44266e81541ef63f797ea8e",
    "kind": "username",
-   "n": 136,
+   "n": 108,
    "note": "",
-   "prev": "a99cdddaec1422e0ae2479d1e6153bcbe663c2b9113d3035a7932b6d4a33529e",
+   "prev": "edf46c4ac850f968d8fc8380158c30d2dbc2870d09cc5ed552c8d5e281098dfb",
    "run": 1,
    "source": "user-mastodon",
    "status": "found",
@@ -2171,16 +2038,77 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0056"
+    "E0044",
+    "E0046"
    ],
    "found": 0,
-   "hash": "75c1cab307e0c74ba89f37efde7d3e41834aae89175efbadb9df7967410898ea",
+   "hash": "ec814ab5d1ac90825345db9640152072892dfc5161f36d7e4823d1ea424173e2",
    "kind": "username",
-   "n": 138,
+   "n": 111,
+   "note": "",
+   "prev": "e7b85c8ad2bb495ea0d183b20e715680eda0c3d06ee1fcca7431cad970a86fd9",
+   "run": 1,
+   "source": "user-telegram",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0001",
+    "E0011",
+    "E0012",
+    "E0018",
+    "E0019",
+    "E0022",
+    "E0030",
+    "E0031",
+    "E0035"
+   ],
+   "found": 9,
+   "hash": "063401d885bef6d7e561b82e2d29f17ba5c7920c265c5ec0f6f6c7b39b61b625",
+   "kind": "domain",
+   "n": 115,
+   "note": "",
+   "prev": "4c05880549823fd6407849e6b7432a4d9df86312e9729fbd2e6839d81ff537b0",
+   "run": 1,
+   "source": "dns",
+   "status": "found",
+   "target": "kestrel-bakery.example",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0033",
+    "E0052"
+   ],
+   "found": 2,
+   "hash": "635c1f385b677ec28b5187f5a2a95d94cf5ee2aef129d1a9bc24c555f642c1cf",
+   "kind": "username",
+   "n": 121,
+   "note": "",
+   "prev": "7066342f22dc6ffdc084ad0b1cd3064d29b67d96070181d82417d509789dd8ab",
+   "run": 1,
+   "source": "user-devto",
+   "status": "found",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0054"
+   ],
+   "found": 0,
+   "hash": "aa1923c8191c97a0ee9433104f6662555c08e3cbef8157357fb91b797d9d3b6a",
+   "kind": "username",
+   "n": 124,
    "note": "it also reported an account for a made-up name, so its answer was not used",
-   "prev": "d089ec2803912e3cac909d253b23fb32bb6dd62a41d429f5dcb099d3c66b489e",
+   "prev": "112a3aacd1afb66240388238016124e833e6d12494142384e0defac4b7303cf0",
    "run": 1,
    "source": "user-steam",
    "status": "unreliable",
@@ -2188,17 +2116,106 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0053",
-    "E0061"
+    "E0040",
+    "E0055"
    ],
    "found": 0,
-   "hash": "cde679dd5c3021105b72bf83de5839c5c8bfc9a0c5321b99e4ba0f895a72249f",
+   "hash": "17b2fffb72a58c7f6ed47c62a7ec6cc0de33aca8d3d103e9121bc2bddfdf86a2",
    "kind": "username",
-   "n": 141,
+   "n": 126,
    "note": "",
-   "prev": "6d6eb8a12fd2de31cce1752d8e4ff5f5db9427c07c4198440975e997190e3b3d",
+   "prev": "f723058ee592c394703a354fca5a088e91333b7c90ffaec89a838258daefad9e",
+   "run": 1,
+   "source": "user-bluesky",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0028",
+    "E0036",
+    "E0041",
+    "E0048"
+   ],
+   "found": 0,
+   "hash": "b6ac089e8040e166bc9a92dfe9783e87a45617256081687fcb80022ed7fa561b",
+   "kind": "username",
+   "n": 128,
+   "note": "",
+   "prev": "0482fdd1f54ef7e1db4d1e17e6f36d493f3ab54277e5a71a7cc3e3e325543c79",
+   "run": 1,
+   "source": "user-huggingface",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0038",
+    "E0053"
+   ],
+   "found": 0,
+   "hash": "ca848bb790c5376234de91c42f89504f742b79eb70ed618535ca781146a88df1",
+   "kind": "username",
+   "n": 130,
+   "note": "",
+   "prev": "26538e8d6b6e797c862f2735b975d3c526429c847c16721413bc812a7cb708f2",
+   "run": 1,
+   "source": "user-codeforces",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0049",
+    "E0058"
+   ],
+   "found": 0,
+   "hash": "29f8c386fba06fe90a40ba030156c0ca700f4b0d7bb7cd18ee5833ec77b43e6b",
+   "kind": "username",
+   "n": 133,
+   "note": "",
+   "prev": "2695542fd4d3380853f9fb059f08d64e0d6c902498c97ff3d407e042f3826c18",
+   "run": 1,
+   "source": "user-wikipedia",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "5548dd55fc19e6c81b3144bb3e4a0285fab119644285f148ece482d0bf5ff38b",
+   "kind": "username",
+   "n": 134,
+   "note": "external tools are turned off for this run",
+   "prev": "29f8c386fba06fe90a40ba030156c0ca700f4b0d7bb7cd18ee5833ec77b43e6b",
+   "run": 1,
+   "source": "maigret",
+   "status": "skipped",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0051",
+    "E0059"
+   ],
+   "found": 0,
+   "hash": "98050903043f1bbc918e92f66fa8fd8cd064ba8d82fa57632fe7831c0e8bd1f1",
+   "kind": "username",
+   "n": 138,
+   "note": "",
+   "prev": "4fe8d336cb07307148b6cc9643d07ff7e2a978c688703817b64b146da072356d",
    "run": 1,
    "source": "user-lichess",
    "status": "nothing",
@@ -2206,32 +2223,17 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "5437f6fdf802469b46e94f605416c146e051cfd7e4b94f731b328b280f8193c5",
-   "kind": "host",
-   "n": 142,
-   "note": "no Shodan key saved",
-   "prev": "cde679dd5c3021105b72bf83de5839c5c8bfc9a0c5321b99e4ba0f895a72249f",
-   "run": 1,
-   "source": "shodan-host",
-   "status": "skipped",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0055",
-    "E0064"
+    "E0056",
+    "E0061"
    ],
    "found": 0,
-   "hash": "1a8fa0ea39a9e1cc331618f8d3bb3ac4ae413d5e9419611075d593a185c681a7",
+   "hash": "710ea856afddaa23eac9f4f7eff67ab1b16be41c706dd2c25c7c3df93dc29ae4",
    "kind": "username",
-   "n": 145,
+   "n": 140,
    "note": "",
-   "prev": "13e5af986676f57df2f4bf0bfcf532c1f3fb987e68071bb6e200c6d67c53279b",
+   "prev": "e44e7f2eb38b6f28b2cd9bfe055d942163432cf5068509aec64f1d7429f6d3eb",
    "run": 1,
    "source": "user-chesscom",
    "status": "nothing",
@@ -2239,180 +2241,49 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "3ded8602bd160cfe4b95d0558feff44630a9a351633ffd3a0193074ab4aa1fa0",
+   "kind": "host",
+   "n": 148,
+   "note": "no Shodan key saved",
+   "prev": "6458409d554b29fce349bf7eb0ff357b18baab2fee035bbb3bfa7e62dc9d3064",
+   "run": 1,
+   "source": "shodan-host",
+   "status": "skipped",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0060"
+    "E0045",
+    "E0050"
    ],
    "found": 2,
-   "hash": "368b558bb51d7352fef3af15dfebaf9e9b38554abcb36f5f93fec92466086721",
-   "kind": "host",
-   "n": 149,
-   "note": "",
-   "prev": "4eb1c45cc171109ddf6224aed1921bf8df0612c9a32115fcc48d4c88adaabbb8",
-   "run": 1,
-   "source": "ip-registration",
-   "status": "found",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "5c032cb13abc8c8446250d8bb7b099ffc54ba002b5462cb2195137bd8b694093",
-   "kind": "host",
-   "n": 150,
-   "note": "no Censys key saved",
-   "prev": "368b558bb51d7352fef3af15dfebaf9e9b38554abcb36f5f93fec92466086721",
-   "run": 1,
-   "source": "censys-host",
-   "status": "skipped",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "ee20c367c9d191510438b0f26a9cf3bf8dc905ee30cc0efda3c75b004f6d09e2",
-   "kind": "host",
-   "n": 152,
-   "note": "no VirusTotal key saved",
-   "prev": "4f53fdf1656aba121d8c4ee80cb13e1135640f3814d11043fb46bc6c58897046",
-   "run": 1,
-   "source": "virustotal-ip",
-   "status": "skipped",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0059"
-   ],
-   "found": 1,
-   "hash": "3881fa64236636cc89b31c1aa4f3e15d3588e624d2261ebb30afd2f2effa615a",
-   "kind": "host",
-   "n": 153,
-   "note": "",
-   "prev": "ee20c367c9d191510438b0f26a9cf3bf8dc905ee30cc0efda3c75b004f6d09e2",
-   "run": 1,
-   "source": "reverse-dns",
-   "status": "found",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "65f63d1d594171336a6658bbc2c372109d1e1ac1bc4f95b8820a1856e17261df",
-   "kind": "host",
-   "n": 157,
-   "note": "no IPinfo Lite key saved",
-   "prev": "6ff168a7617381dc58698a50ef088a7aac77d1e63651caa8beb7f9ee26523de3",
-   "run": 1,
-   "source": "ipinfo",
-   "status": "skipped",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0058",
-    "E0065"
-   ],
-   "found": 0,
-   "hash": "e785aa467782ea650aa9bab1771a915cd8e5d419fb0bd5d47726ac71bda7c9f0",
+   "hash": "aa0fa575956f7e7141aa43d1d36bd424adbbb13621684ad115c0b9aa83e57ff9",
    "kind": "username",
-   "n": 159,
+   "n": 151,
    "note": "",
-   "prev": "12e3107e044bf7e0d9ec3cef998559fa9868493bf4d37bee2f62bcc4c46d8b46",
+   "prev": "d305882609f6ef85936471a3e756062a7ecb1b1745556341e1f84cac484b8467",
    "run": 1,
-   "source": "user-gravatar",
-   "status": "nothing",
+   "source": "user-keybase",
+   "status": "found",
    "target": "kestrelbakes",
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0068"
-   ],
-   "found": 0,
-   "hash": "8e130388499b936a2fe1af3eb78fbaa87fa4e80867286c22f62aa3ad93f3fb31",
-   "kind": "host",
-   "n": 161,
-   "note": "",
-   "prev": "ad3be887932b32eb608f4f2db9e49f423beec31a1981c78e7437204e81e8ed69",
-   "run": 1,
-   "source": "greynoise",
-   "status": "nothing",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [],
-   "found": 0,
-   "hash": "13623470c189598e383f6f7828211a83db72a906869b31b3fb28b97032b64d9c",
-   "kind": "host",
-   "n": 162,
-   "note": "no AbuseIPDB key saved",
-   "prev": "8e130388499b936a2fe1af3eb78fbaa87fa4e80867286c22f62aa3ad93f3fb31",
-   "run": 1,
-   "source": "abuseipdb",
-   "status": "skipped",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
     "E0066"
    ],
-   "found": 0,
-   "hash": "889f7521ade1e15e5519393fd4629ef193c983c848ae1a3cdc54270c54e34988",
-   "kind": "host",
-   "n": 168,
-   "note": "",
-   "prev": "3742149c475f6c92dd65456c22de0adc7c1543410a390baffe1ad31622d49a15",
-   "run": 1,
-   "source": "tor-exits",
-   "status": "nothing",
-   "target": "203.0.113.10",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0062",
-    "E0070"
-   ],
-   "found": 0,
-   "hash": "48eafcad6f2f24cadd99d30a47b477052ddff18dc90f4f6b140ab1654719db3b",
-   "kind": "username",
-   "n": 170,
-   "note": "",
-   "prev": "183cea3c8d2dd5b179bcb3c15d7495400ef2a9037d75a1e4a8c6dbc38e278ed7",
-   "run": 1,
-   "source": "user-soundcloud",
-   "status": "nothing",
-   "target": "kestrelbakes",
-   "type": "check"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "evidence": [
-    "E0069"
-   ],
    "found": 6,
-   "hash": "1276891bd23d30a574176675663ee34487da433de65d8faae0f7f80991d444d2",
+   "hash": "6de38e74c9e7f1bf756217d8b898176aec0e5a25207a94cb7b57ecd3739ad545",
    "kind": "host",
-   "n": 172,
+   "n": 157,
    "note": "",
-   "prev": "18525dc924f0e754b92fba803c6260ee91da827d5bc6c94f29f138760d90a67f",
+   "prev": "9355b066d4e829daacf12dc9352af3520b74e87c23754cba7bc10e9a1a89bfac",
    "run": 1,
    "source": "internetdb",
    "status": "found",
@@ -2420,17 +2291,35 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
-    "E0063",
+    "E0057",
+    "E0065"
+   ],
+   "found": 0,
+   "hash": "65e62cf89df7d0f4514891a1c3d25667c7bcecb5eb4979a864d2135c62b45227",
+   "kind": "username",
+   "n": 158,
+   "note": "",
+   "prev": "6de38e74c9e7f1bf756217d8b898176aec0e5a25207a94cb7b57ecd3739ad545",
+   "run": 1,
+   "source": "user-soundcloud",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0064",
     "E0067"
    ],
    "found": 2,
-   "hash": "0f06d6b74c6a7735c84add1ab8bb8209fd3ac250556ff81a0e3fc894e7563a1a",
+   "hash": "5f85d86ee471593112c0088edfceca9370a84efd71b9428b676694cc139bd089",
    "kind": "host",
-   "n": 175,
+   "n": 161,
    "note": "",
-   "prev": "7c82b9b70814d51202c642bfcff0fa949c97690837c8a1491b73b2e4c163b1d8",
+   "prev": "087cdae879d7d922d87c5d9fae259fd27fa0cb93f19ed25ae7e0a0710ff789c4",
    "run": 1,
    "source": "routing",
    "status": "found",
@@ -2438,17 +2327,163 @@
    "type": "check"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0060"
+   ],
+   "found": 1,
+   "hash": "082825702447052902691697eada06f9f676994d2f7372034fd9ece285fbcf53",
+   "kind": "host",
+   "n": 163,
+   "note": "",
+   "prev": "e4fdde06ed33e2c66cd1602c9aa00d3e67c1772616e909598b0f2520346785e3",
+   "run": 1,
+   "source": "reverse-dns",
+   "status": "found",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "ab56cadc9720995b76bba3dd2cb6854bd0b2ab72556e88bf96c56c194320b9cb",
+   "kind": "host",
+   "n": 165,
+   "note": "no Censys key saved",
+   "prev": "27214018f6eec48745914a9ddd3326d8aeaddc3be3e23a98e78199cba129948a",
+   "run": 1,
+   "source": "censys-host",
+   "status": "skipped",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0063",
+    "E0069"
+   ],
+   "found": 0,
+   "hash": "34aeaa0d670bb1ea38783e0ca3ecced2dc2cb00c1c00f214a1ebee4ac7da60bf",
+   "kind": "username",
+   "n": 167,
+   "note": "",
+   "prev": "157e4c64bd1ec70d016bd7a3c156b542223cf0adc4d01dd636d3f9ef60119061",
+   "run": 1,
+   "source": "user-gravatar",
+   "status": "nothing",
+   "target": "kestrelbakes",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "78310a67381d15fe728f35fc8cc70fa3896a103d7d3bb6992f63356f47bb6830",
+   "kind": "host",
+   "n": 168,
+   "note": "no IPinfo Lite key saved",
+   "prev": "34aeaa0d670bb1ea38783e0ca3ecced2dc2cb00c1c00f214a1ebee4ac7da60bf",
+   "run": 1,
+   "source": "ipinfo",
+   "status": "skipped",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "30b3dd2df07cf6b5b059898a32e54080aca72c9a00ed6f9c245d8e9a3a90dffa",
+   "kind": "host",
+   "n": 169,
+   "note": "no VirusTotal key saved",
+   "prev": "78310a67381d15fe728f35fc8cc70fa3896a103d7d3bb6992f63356f47bb6830",
+   "run": 1,
+   "source": "virustotal-ip",
+   "status": "skipped",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0068"
+   ],
+   "found": 0,
+   "hash": "8ab1b81a52f72388555b1003bdd54306bd4753236bad203da31a04feefd1adea",
+   "kind": "host",
+   "n": 170,
+   "note": "",
+   "prev": "30b3dd2df07cf6b5b059898a32e54080aca72c9a00ed6f9c245d8e9a3a90dffa",
+   "run": 1,
+   "source": "greynoise",
+   "status": "nothing",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0062"
+   ],
+   "found": 2,
+   "hash": "e02ec056027f2992028b60e504ee0d1a0e0bd002f92fe80ae33a41372436417e",
+   "kind": "host",
+   "n": 173,
+   "note": "",
+   "prev": "9b9466094a362430810f08fbf59f25ca53f2b62c3a2d06623aebf69bdb99b4ed",
+   "run": 1,
+   "source": "ip-registration",
+   "status": "found",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [
+    "E0070"
+   ],
+   "found": 0,
+   "hash": "ddab5f8f2fa8a3bd289c268b5880b2ea689b21d0c97422840430311e9a7825fc",
+   "kind": "host",
+   "n": 174,
+   "note": "",
+   "prev": "e02ec056027f2992028b60e504ee0d1a0e0bd002f92fe80ae33a41372436417e",
+   "run": 1,
+   "source": "tor-exits",
+   "status": "nothing",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "evidence": [],
+   "found": 0,
+   "hash": "c9c2bc120f7065924841b70a19baf5d21db332eb89e9a1129988b9e97f61b5dd",
+   "kind": "host",
+   "n": 175,
+   "note": "no AbuseIPDB key saved",
+   "prev": "ddab5f8f2fa8a3bd289c268b5880b2ea689b21d0c97422840430311e9a7825fc",
+   "run": 1,
+   "source": "abuseipdb",
+   "status": "skipped",
+   "target": "203.0.113.10",
+   "type": "check"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "evidence": [
     "E0071",
     "E0072"
    ],
    "found": 2,
-   "hash": "669e752c2ea2440d6e82123757628a28270bfa535a465b6409af1411086921e3",
+   "hash": "9a00f41d30e334fa79d99d1e410426d81e9db4f46a094293a5817663da1fd1c6",
    "kind": "host",
    "n": 180,
    "note": "",
-   "prev": "d713a5f57f02e4d56ab9a2df21f8dfa4c4d775f99908136bde13594097476d52",
+   "prev": "b89d40b67b486e764fc6c477c00c63be3f2b7a69653c56d78c7a60a5b6d56457",
    "run": 1,
    "source": "cve-priority",
    "status": "found",
@@ -2459,88 +2494,16 @@
  "changes": null,
  "evidence": [
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 325,
-   "cite": "https://crt.sh/?q=kestrel-bakery.example",
-   "evidence": "E0003",
-   "file": "E0003-crtsh-certs.txt",
-   "hash": "4075c70c375d6ca590570fa31c675f1b14d7c1e75f03a8d5a8eefb7cbe149a8a",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 385,
+   "cite": "https://sslmate.com/certspotter/",
+   "evidence": "E0004",
+   "file": "E0004-certspotter-certs.txt",
+   "hash": "ae3386ef809b38f6a58155a0d3028014e7d39096b476abe3500063a0be1a4c5b",
    "http_status": 200,
    "label": "certs",
    "n": 3,
-   "prev": "f54374aeff137816cb41215788d36a72fe7b86ea8590bd71ef68aa3d02d934d6",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "310de1ed0e7595f571e36a233a28e28e1ace023a456330e661a3cbd252decc92",
-   "source": "crtsh",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 96,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0001",
-   "file": "E0001-dns-A.txt",
-   "hash": "3b54ed32b4aef02034446d2c86baaf43802da0fccfc5a198c5535319695b3eb0",
-   "http_status": 200,
-   "label": "A",
-   "n": 4,
-   "prev": "4075c70c375d6ca590570fa31c675f1b14d7c1e75f03a8d5a8eefb7cbe149a8a",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "c881de0f5160a156274e9e1dca1991ba3b9f54188d1f4da0e75720e99c0d1856",
-   "source": "dns",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 81,
-   "cite": "https://web.archive.org/web/*/kestrel-bakery.example",
-   "evidence": "E0004",
-   "file": "E0004-wayback-first.txt",
-   "hash": "6146ccaeab96c777aee298b9a3995c14e0a7c5a15d09075baef019699110618f",
-   "http_status": 200,
-   "label": "first",
-   "n": 5,
-   "prev": "3b54ed32b4aef02034446d2c86baaf43802da0fccfc5a198c5535319695b3eb0",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "e6ec7a155439b548b27c9fc5313706941a631a3eb50ce81a1f2b9bfacb9c4e3e",
-   "source": "wayback",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 284,
-   "cite": "https://rdap.org/domain/kestrel-bakery.example",
-   "evidence": "E0002",
-   "file": "E0002-registration-rdap.txt",
-   "hash": "6c6f1722d08d5a7b85b6d2c7a74c051b895d21863aa1e68b5131b8eb3fd80ec7",
-   "http_status": 200,
-   "label": "rdap",
-   "n": 7,
-   "prev": "8cf4f0685906bf2b7d3c7054a9aa4802efc9b4b627e7c1e1aec3274c04766ae1",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "a5e8a40c626c7191164580c5f4371b945efdd946b0fc7a77a84518f4775a9da6",
-   "source": "registration",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 385,
-   "cite": "https://sslmate.com/certspotter/",
-   "evidence": "E0008",
-   "file": "E0008-certspotter-certs.txt",
-   "hash": "4c4d6ac5ac2017efa9de4effb2302287396530d5245d74c475a8ced0cba577a6",
-   "http_status": 200,
-   "label": "certs",
-   "n": 8,
-   "prev": "6c6f1722d08d5a7b85b6d2c7a74c051b895d21863aa1e68b5131b8eb3fd80ec7",
+   "prev": "2c336afe864fecd2e495d3758e4184eb80b11445da5cd28731569fb92446f47b",
    "purpose": "target",
    "run": 1,
    "sha256": "d02f1740cb6112ac0acc3fcea3262b63aebf2a35b9a8aace68cf88eda6b3af5a",
@@ -2549,142 +2512,34 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 27,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0009",
-   "file": "E0009-dns-AAAA.txt",
-   "hash": "d555c1fd977c3974a7b63b067a7392e8c10a8f1cd421652b2095c09d02e29c54",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 284,
+   "cite": "https://rdap.org/domain/kestrel-bakery.example",
+   "evidence": "E0002",
+   "file": "E0002-registration-rdap.txt",
+   "hash": "1f83bf7732f51c2a547d888705434e7a82d4b7388420a7fed7c5aa4425cfdf55",
    "http_status": 200,
-   "label": "AAAA",
-   "n": 9,
-   "prev": "4c4d6ac5ac2017efa9de4effb2302287396530d5245d74c475a8ced0cba577a6",
+   "label": "rdap",
+   "n": 5,
+   "prev": "7ea68d0f147d28e155d1b609ead4ae9788b6919fceacccc13d2131737bb25b9c",
    "purpose": "target",
    "run": 1,
-   "sha256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8",
-   "source": "dns",
+   "sha256": "813c4c8b159139aafd23721d5d523ed08b6e8d59c27c608cd89a05c4eb3f0c1b",
+   "source": "registration",
    "target": "kestrel-bakery.example",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 2,
-   "cite": "https://haveibeenpwned.com/PwnedWebsites",
-   "evidence": "E0005",
-   "file": "E0005-site-breaches-breaches.txt",
-   "hash": "260c8d0af17af71866240a05475cea8243ddc3da943500c0af4686d1cbad1f90",
-   "http_status": 200,
-   "label": "breaches",
-   "n": 10,
-   "prev": "d555c1fd977c3974a7b63b067a7392e8c10a8f1cd421652b2095c09d02e29c54",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-   "source": "site-breaches",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 13,
-   "cite": "https://www.ransomlook.io/",
-   "evidence": "E0006",
-   "file": "E0006-ransomware-posts-search.txt",
-   "hash": "ca22f131dd02705996bff324b7ca636023645c50040d7415c24a1b5f82b95928",
-   "http_status": 200,
-   "label": "search",
-   "n": 11,
-   "prev": "260c8d0af17af71866240a05475cea8243ddc3da943500c0af4686d1cbad1f90",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "0483b75c04b81bc96eae11b900c64716121db4d206d991c48129ce6878d3e419",
-   "source": "ransomware-posts",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 116,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0010",
-   "file": "E0010-dns-MX.txt",
-   "hash": "804c155836cbfb3758fc6bda46d310a048bdd656b5d81e2e975e1807c5fe45e8",
-   "http_status": 200,
-   "label": "MX",
-   "n": 18,
-   "prev": "f58439fac5eb2fb36c1e25febbf5a2fabccc8fc8cca907a2e4ace239cacb3e3a",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "f46b56f889f67ec7b2afb105af66b2cea80bbdd305e7a393574ecb22284f6a27",
-   "source": "dns",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 185,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0012",
-   "file": "E0012-dns-NS.txt",
-   "hash": "a7858e5dba43176e397bdab685a584b5674acb56321c363679cab7724cd78781",
-   "http_status": 200,
-   "label": "NS",
-   "n": 19,
-   "prev": "804c155836cbfb3758fc6bda46d310a048bdd656b5d81e2e975e1807c5fe45e8",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "4cb80d4e5997bedfc4d81104d79f6ab9528184270d5c8e2001ecab126f6e0c27",
-   "source": "dns",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 209,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0013",
-   "file": "E0013-dns-TXT.txt",
-   "hash": "804a2477a058e35bd3e9227e9368998fe6f2f1e5ad41b752727df100db1346e3",
-   "http_status": 200,
-   "label": "TXT",
-   "n": 20,
-   "prev": "a7858e5dba43176e397bdab685a584b5674acb56321c363679cab7724cd78781",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "70d95b81b07a82a9f2272f731848c8d3d904ff1f48f06029a149063214172d15",
-   "source": "dns",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 81,
-   "cite": "https://web.archive.org/web/*/kestrel-bakery.example",
-   "evidence": "E0011",
-   "file": "E0011-wayback-last.txt",
-   "hash": "baa1b89cc783bcc6b85d82bd2eb980d67959444d4541cf3daa0c63ae531b9e5c",
-   "http_status": 200,
-   "label": "last",
-   "n": 25,
-   "prev": "d26d70dc5da272d3120f82b66f9494e3ed8596ca51f927924a0cecf9c9bcd190",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "5f775fba3d847bae2790f2fc13e55b13fc76d45aef33dff49b48426b14f43957",
-   "source": "wayback",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 4737,
    "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0007",
-   "file": "E0007-lookalikes-answers.txt",
-   "hash": "e7575ab2087d90ecfef52f72b28585c4e9e419bc8c4000e062f51d7f2bb129b6",
+   "evidence": "E0009",
+   "file": "E0009-lookalikes-answers.txt",
+   "hash": "15fa6448b40aff7de8d46b309a20c45c77e2a9ed36b073b57d242a24889c25b1",
    "http_status": 200,
    "label": "answers",
-   "n": 29,
-   "prev": "e85a5ec408589547935d3526605f0f59d99faa7c120e357180fd7e79c8209385",
+   "n": 6,
+   "prev": "1f83bf7732f51c2a547d888705434e7a82d4b7388420a7fed7c5aa4425cfdf55",
    "purpose": "target",
    "run": 1,
    "sha256": "a87fd3da2467b3c15cc74aecccd6cf5f1fd5262abdc5cdc0a63779ccfae34949",
@@ -2693,34 +2548,106 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 50,
-   "cite": "https://xposedornot.com/",
-   "evidence": "E0015",
-   "file": "E0015-email-breaches-check.txt",
-   "hash": "4f207bbbeb0da095b782f3f925c759ba187f01901a6499ad3b9920e9ab0001d5",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 96,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
+   "evidence": "E0001",
+   "file": "E0001-dns-A.txt",
+   "hash": "d4985513bd4302b9dc7349557dda7a71a28b4302054d9f3336bf54a733466839",
    "http_status": 200,
-   "label": "check",
-   "n": 36,
-   "prev": "6bda5059b057354d67c4c4418b4268c6b82f2db73c86feb2e900325d8ba76ce9",
+   "label": "A",
+   "n": 7,
+   "prev": "15fa6448b40aff7de8d46b309a20c45c77e2a9ed36b073b57d242a24889c25b1",
    "purpose": "target",
    "run": 1,
-   "sha256": "b452398df5bae4562465cc93a2d4f193e399a03380e6668c818e680cfa77721e",
-   "source": "email-breaches",
-   "target": "orders@kestrel-bakery.example",
+   "sha256": "c881de0f5160a156274e9e1dca1991ba3b9f54188d1f4da0e75720e99c0d1856",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 153,
-   "cite": "https://urlscan.io/domain/kestrel-bakery.example",
-   "evidence": "E0016",
-   "file": "E0016-urlscan-search.txt",
-   "hash": "b1c5b5e6114cd4a3db5745ce39c02367e082169dd57a32175b5615a9db26a186",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 81,
+   "cite": "https://web.archive.org/web/*/kestrel-bakery.example",
+   "evidence": "E0005",
+   "file": "E0005-wayback-first.txt",
+   "hash": "a1050a7d87dd646596e08608bfd7cd40e3f3607142bc624ca4d609ff852f2f69",
+   "http_status": 200,
+   "label": "first",
+   "n": 9,
+   "prev": "7a5d25a3a1e968e6348fa0d4cdb9b0fd7926f8d071a1fee02927d8771d5eca01",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "e6ec7a155439b548b27c9fc5313706941a631a3eb50ce81a1f2b9bfacb9c4e3e",
+   "source": "wayback",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 81,
+   "cite": "https://web.archive.org/web/*/kestrel-bakery.example",
+   "evidence": "E0010",
+   "file": "E0010-wayback-last.txt",
+   "hash": "1a3862994876110632a6d155c6a44dbcd2e6b6e364b337c6e405db8fad1cab9e",
+   "http_status": 200,
+   "label": "last",
+   "n": 10,
+   "prev": "a1050a7d87dd646596e08608bfd7cd40e3f3607142bc624ca4d609ff852f2f69",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "5f775fba3d847bae2790f2fc13e55b13fc76d45aef33dff49b48426b14f43957",
+   "source": "wayback",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 13,
+   "cite": "https://www.ransomlook.io/",
+   "evidence": "E0008",
+   "file": "E0008-ransomware-posts-search.txt",
+   "hash": "ac816bc10c3c6f7e19f06f11a521b35c0941b6e9898e447774e5990f7cf14882",
    "http_status": 200,
    "label": "search",
-   "n": 39,
-   "prev": "5ea89261bdaa258a9b07c88840fdc397e6c84e902125539b5bc3618b928016c3",
+   "n": 11,
+   "prev": "1a3862994876110632a6d155c6a44dbcd2e6b6e364b337c6e405db8fad1cab9e",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "0483b75c04b81bc96eae11b900c64716121db4d206d991c48129ce6878d3e419",
+   "source": "ransomware-posts",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 325,
+   "cite": "https://crt.sh/?q=kestrel-bakery.example",
+   "evidence": "E0003",
+   "file": "E0003-crtsh-certs.txt",
+   "hash": "0ff3b9e4f9ea26fe5205db834cff2411031809737f233572ad4da8249ae41dfa",
+   "http_status": 200,
+   "label": "certs",
+   "n": 14,
+   "prev": "742dd45e134b5352e7a9691281e220b429b49604ba6a6f12168190355200888c",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "310de1ed0e7595f571e36a233a28e28e1ace023a456330e661a3cbd252decc92",
+   "source": "crtsh",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 153,
+   "cite": "https://urlscan.io/domain/kestrel-bakery.example",
+   "evidence": "E0006",
+   "file": "E0006-urlscan-search.txt",
+   "hash": "3655f74c51396eff9c880c603aadb46b62b06a4e3aaaba09014a8ec4549fa22d",
+   "http_status": 200,
+   "label": "search",
+   "n": 17,
+   "prev": "de2562ef6373d23b4884484c75c18e196703ff033cef7c9dae0ce9bf101cf626",
    "purpose": "target",
    "run": 1,
    "sha256": "875689624eda741a6a16c9c702b7e43c8508c219caf49f1456c95deb10e8d9fc",
@@ -2729,16 +2656,34 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://haveibeenpwned.com/PwnedWebsites",
+   "evidence": "E0007",
+   "file": "E0007-site-breaches-breaches.txt",
+   "hash": "6816a3f1063dab089ffb8d242c4e43b9da25db77356e7dbd6970a5cf201738ed",
+   "http_status": 200,
+   "label": "breaches",
+   "n": 18,
+   "prev": "3655f74c51396eff9c880c603aadb46b62b06a4e3aaaba09014a8ec4549fa22d",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "source": "site-breaches",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 27,
    "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0014",
-   "file": "E0014-dns-CAA.txt",
-   "hash": "e2a105ffcf4cd7ab4cf791ac2f300715ff4b8e0acf4c0e2155e536e488c50e37",
+   "evidence": "E0011",
+   "file": "E0011-dns-AAAA.txt",
+   "hash": "b6953181240e5f3a6d95fbf38976141acb5677c5f3b8ba6e33b9ebf1e4db1cd7",
    "http_status": 200,
-   "label": "CAA",
-   "n": 50,
-   "prev": "113f54599401f043d4fbc6fa401bfcf2c235932e3f28cf462840d17c031c425c",
+   "label": "AAAA",
+   "n": 25,
+   "prev": "994d296700cda8c389cf2521bee4c5fb2c600041e02acd4bbfeb307f66c28acf",
    "purpose": "target",
    "run": 1,
    "sha256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8",
@@ -2747,16 +2692,88 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 116,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
+   "evidence": "E0012",
+   "file": "E0012-dns-MX.txt",
+   "hash": "b79c216fe325808f7eb693cfb331199ace31626e9a451227a8c8ecf9cbfc66a1",
+   "http_status": 200,
+   "label": "MX",
+   "n": 26,
+   "prev": "b6953181240e5f3a6d95fbf38976141acb5677c5f3b8ba6e33b9ebf1e4db1cd7",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "f46b56f889f67ec7b2afb105af66b2cea80bbdd305e7a393574ecb22284f6a27",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 533,
+   "cite": "https://xposedornot.com/",
+   "evidence": "E0013",
+   "file": "E0013-email-breaches-analytics.txt",
+   "hash": "23f3e9aae0fe00367f797806fdb769e5e5a3206d6ca5ad7c8bee75f061f3cb10",
+   "http_status": 200,
+   "label": "analytics",
+   "n": 38,
+   "prev": "e0a40e2709a293ce0fb34ebbcd337af67c0e4c251dc1f618e86f5670cd866e65",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "61f48e74d894868a35c18a048cbbd7e0f3e5139b8d63c315a85534f59a54443c",
+   "source": "email-breaches",
+   "target": "orders@kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 185,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
+   "evidence": "E0018",
+   "file": "E0018-dns-NS.txt",
+   "hash": "0cffae96c8c13c9c58f9149c5d610e897219a43b78c4115346f16d1178123e02",
+   "http_status": 200,
+   "label": "NS",
+   "n": 49,
+   "prev": "f7ecf00eb9051b00ff3f326c8314588c2b59b38ecd88309507dfae1a2b30dc64",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "4cb80d4e5997bedfc4d81104d79f6ab9528184270d5c8e2001ecab126f6e0c27",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 209,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
+   "evidence": "E0019",
+   "file": "E0019-dns-TXT.txt",
+   "hash": "8048f1ed02a07aa49a555b929c251e2b253dc746891e10247e8217781bb312ee",
+   "http_status": 200,
+   "label": "TXT",
+   "n": 50,
+   "prev": "0cffae96c8c13c9c58f9149c5d610e897219a43b78c4115346f16d1178123e02",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "70d95b81b07a82a9f2272f731848c8d3d904ff1f48f06029a149063214172d15",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
    "cite": "https://gravatar.com/417c757fef2934cd56e80e4891746d6b91021e3d3922483f748087279bc5b194",
-   "evidence": "E0017",
-   "file": "E0017-email-gravatar-profile.txt",
-   "hash": "dd49a01c224b5deeb3cdb8db9efaaa2e37ab131c883c775d6630f3ff4ab357ea",
+   "evidence": "E0014",
+   "file": "E0014-email-gravatar-profile.txt",
+   "hash": "a0ad066860c47d28db2023b085b10ba2ae63def10f58e10474d9dc048d9c1bd0",
    "http_status": 404,
    "label": "profile",
-   "n": 53,
-   "prev": "a5e5621b4aee003083076e97ad69087f0dc486fec34e54597e9d169115b7ec50",
+   "n": 51,
+   "prev": "8048f1ed02a07aa49a555b929c251e2b253dc746891e10247e8217781bb312ee",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -2765,34 +2782,34 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 116,
-   "cite": "https://dns.google/query?rr_type=MX&name=kestrel-bakery.example",
-   "evidence": "E0018",
-   "file": "E0018-mail-domain-MX.txt",
-   "hash": "a1b50a4f9da1cbdab166a0a41eb8d310fd09d1e1aff4506dfa89edfb770114ab",
-   "http_status": 200,
-   "label": "MX",
-   "n": 55,
-   "prev": "6580b411607d2765f1a05d06c42828f10228a86401852a13ea372b389ec812ea",
-   "purpose": "target",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://github.com/zzec51fc7632c2",
+   "evidence": "E0017",
+   "file": "E0017-user-github-profile.txt",
+   "hash": "ba15e1ad7b6d5b2f62f80ccd876389c379cc1e3d3b4c9517f1142f76c3303b75",
+   "http_status": 404,
+   "label": "profile",
+   "n": 53,
+   "prev": "848703877656df63040ea3226b776a3314f46c3e1044b430a368e60f9b35ae9c",
+   "purpose": "control",
    "run": 1,
-   "sha256": "f46b56f889f67ec7b2afb105af66b2cea80bbdd305e7a393574ecb22284f6a27",
-   "source": "mail-domain",
-   "target": "orders@kestrel-bakery.example",
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-github",
+   "target": "zzec51fc7632c2",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
    "cite": "https://keys.openpgp.org/",
-   "evidence": "E0019",
-   "file": "E0019-pgp-key-key.txt",
-   "hash": "9340be934b52d2c57d984f111b333486bbddcb5c3745543e24029831338d295b",
+   "evidence": "E0015",
+   "file": "E0015-pgp-key-key.txt",
+   "hash": "1c01fb946e7987ba287c741ebd1329b0b38feac931807a1dfe113e380283db7f",
    "http_status": 404,
    "label": "key",
    "n": 56,
-   "prev": "a1b50a4f9da1cbdab166a0a41eb8d310fd09d1e1aff4506dfa89edfb770114ab",
+   "prev": "051a4750d6178ff34df0618d46e0cbcaf55ee79e973d957f3c75c4d36859203b",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -2801,70 +2818,70 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 2,
-   "cite": "https://github.com/zz2449da3b3cd2",
-   "evidence": "E0020",
-   "file": "E0020-user-github-profile.txt",
-   "hash": "6cf9e40aa6cb2f00864f8678a2164168a8c96d1304f1555cde9d70fdd930b74d",
-   "http_status": 404,
-   "label": "profile",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 116,
+   "cite": "https://dns.google/query?rr_type=MX&name=kestrel-bakery.example",
+   "evidence": "E0016",
+   "file": "E0016-mail-domain-MX.txt",
+   "hash": "6881856a0377522409d842855705c6d63dae7d6544a4755a001ced8db6690952",
+   "http_status": 200,
+   "label": "MX",
    "n": 57,
-   "prev": "9340be934b52d2c57d984f111b333486bbddcb5c3745543e24029831338d295b",
-   "purpose": "control",
+   "prev": "1c01fb946e7987ba287c741ebd1329b0b38feac931807a1dfe113e380283db7f",
+   "purpose": "target",
    "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-github",
-   "target": "zz2449da3b3cd2",
+   "sha256": "f46b56f889f67ec7b2afb105af66b2cea80bbdd305e7a393574ecb22284f6a27",
+   "source": "mail-domain",
+   "target": "orders@kestrel-bakery.example",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
-   "cite": "https://gitlab.com/zz9f2f9906184d",
-   "evidence": "E0021",
-   "file": "E0021-user-gitlab-profile.txt",
-   "hash": "e8098bd7e6b4ffd7c4c74d950ea0221402142d00c3ab26678d71f5fd290b1c0b",
+   "cite": "https://gitlab.com/zzbbdd3530f9bf",
+   "evidence": "E0020",
+   "file": "E0020-user-gitlab-profile.txt",
+   "hash": "699d19b6135464a77767f9a632d660d20a9798a9c8fb9dd78ff5701d80b7f3a3",
    "http_status": 200,
    "label": "profile",
    "n": 58,
-   "prev": "6cf9e40aa6cb2f00864f8678a2164168a8c96d1304f1555cde9d70fdd930b74d",
+   "prev": "6881856a0377522409d842855705c6d63dae7d6544a4755a001ced8db6690952",
    "purpose": "control",
    "run": 1,
    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "source": "user-gitlab",
-   "target": "zz9f2f9906184d",
+   "target": "zzbbdd3530f9bf",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
-   "cite": "https://codeberg.org/zz9f8265c0e54a",
-   "evidence": "E0022",
-   "file": "E0022-user-codeberg-profile.txt",
-   "hash": "b8536b5c25c8075b8c08a21dbc4c9c50777374b627d2d179056999b3ce3cd6c6",
+   "cite": "https://codeberg.org/zzd9561edbc869",
+   "evidence": "E0021",
+   "file": "E0021-user-codeberg-profile.txt",
+   "hash": "09daeb5cca4f440e64e3de8e91fe4e18024e75789d45ee0139dacf4740fcf241",
    "http_status": 404,
    "label": "profile",
-   "n": 59,
-   "prev": "e8098bd7e6b4ffd7c4c74d950ea0221402142d00c3ab26678d71f5fd290b1c0b",
+   "n": 60,
+   "prev": "22930905e81f63425676d97dc31f02c92a55a8d9486b20a4194d4384d1050f24",
    "purpose": "control",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "source": "user-codeberg",
-   "target": "zz9f8265c0e54a",
+   "target": "zzd9561edbc869",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 151,
    "cite": "https://github.com/kestrelbakes",
-   "evidence": "E0025",
-   "file": "E0025-user-github-profile.txt",
-   "hash": "4b53cc835538abae34af048940fa929bf49a1998b8a07d0108f4d136ea59db77",
+   "evidence": "E0024",
+   "file": "E0024-user-github-profile.txt",
+   "hash": "1a9c6ad592318c52af76fa3697a2719a4fc02b267060c0d28f897dd932067d07",
    "http_status": 200,
    "label": "profile",
-   "n": 65,
-   "prev": "fa733a2be16de80964838c63e1a72d1fe31f1d6ebeef464a3bac047baca2ba2e",
+   "n": 61,
+   "prev": "09daeb5cca4f440e64e3de8e91fe4e18024e75789d45ee0139dacf4740fcf241",
    "purpose": "target",
    "run": 1,
    "sha256": "6d331fd2cf50604e9c8684f4ec27eca7cac26ea69f907f9a6ae8fd65d19f2a59",
@@ -2873,16 +2890,34 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://launchpad.net/~zze2c50dd98513",
+   "evidence": "E0023",
+   "file": "E0023-user-launchpad-profile.txt",
+   "hash": "8191e1689fcd6feb4be4f22db7decb0a30af6393034a2894fb7213df4da99b13",
+   "http_status": 404,
+   "label": "profile",
+   "n": 66,
+   "prev": "7f58af8f483585281930c77705819bfabd0e5935660075404fd2b8c421a8e93a",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-launchpad",
+   "target": "zze2c50dd98513",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 27,
    "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0023",
-   "file": "E0023-dns-DS.txt",
-   "hash": "1f49ad70a508f52d1256b4aa794b048f0a0b4b880823b440825f5f1df4fb48e7",
+   "evidence": "E0022",
+   "file": "E0022-dns-CAA.txt",
+   "hash": "3f6b5d9eee1285b87345a0e69ab0347d45a9dbae8a74e41f228a3d8d192c1d65",
    "http_status": 200,
-   "label": "DS",
-   "n": 66,
-   "prev": "4b53cc835538abae34af048940fa929bf49a1998b8a07d0108f4d136ea59db77",
+   "label": "CAA",
+   "n": 69,
+   "prev": "1e9b51b387ccc557ec65e80c858d78a2dc9dfb1003ab8dc1311926c98bdd29d9",
    "purpose": "target",
    "run": 1,
    "sha256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8",
@@ -2891,16 +2926,34 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 27,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
+   "evidence": "E0030",
+   "file": "E0030-dns-DS.txt",
+   "hash": "28090aa10fea7fb7c9925abde67ba7994bf611935a7df10cb389a0712646135e",
+   "http_status": 200,
+   "label": "DS",
+   "n": 70,
+   "prev": "3f6b5d9eee1285b87345a0e69ab0347d45a9dbae8a74e41f228a3d8d192c1d65",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 151,
    "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0026",
-   "file": "E0026-dns-DMARC0.txt",
-   "hash": "3acf4caee5514eab233cacb0f2f5767abb20a7c667cd2eebae35b815ff634fe9",
+   "evidence": "E0031",
+   "file": "E0031-dns-DMARC0.txt",
+   "hash": "34cb215de3cabd294ac7f01376841a057c4fd85b99997c91c9b66f3cf32617fb",
    "http_status": 200,
    "label": "DMARC0",
-   "n": 67,
-   "prev": "1f49ad70a508f52d1256b4aa794b048f0a0b4b880823b440825f5f1df4fb48e7",
+   "n": 71,
+   "prev": "28090aa10fea7fb7c9925abde67ba7994bf611935a7df10cb389a0712646135e",
    "purpose": "target",
    "run": 1,
    "sha256": "8aba66d194078a26826a951445174d297e705fc1ff987bb179bdcbe453d6f2a5",
@@ -2909,124 +2962,16 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 12,
-   "cite": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=zzf62db963b25a",
-   "evidence": "E0030",
-   "file": "E0030-user-stackoverflow-profile.txt",
-   "hash": "8bb084f0b650af9e8b6f1e5c80aa7cd24c40073eae14fd44aaaa5e77d2f96470",
-   "http_status": 200,
-   "label": "profile",
-   "n": 69,
-   "prev": "648584c60654a6d3dcdb1d8c917937cec7180f0faf0efb3e146f3692421fa14e",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
-   "source": "user-stackoverflow",
-   "target": "zzf62db963b25a",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 2,
-   "cite": "https://launchpad.net/~zz59f6bf752d65",
-   "evidence": "E0024",
-   "file": "E0024-user-launchpad-profile.txt",
-   "hash": "b714341bb0c2ca5a34eecc13292b29a23af71d9329c82b1ac88ca1f66f2e1270",
-   "http_status": 404,
-   "label": "profile",
-   "n": 71,
-   "prev": "9fa929f7f0c218759a68cf3b1db30922a21816c8325c3c7fcc47e364859812f0",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-launchpad",
-   "target": "zz59f6bf752d65",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 27,
-   "cite": "https://dns.google/query?name=kestrel-bakery.example",
-   "evidence": "E0027",
-   "file": "E0027-dns-MTASTS.txt",
-   "hash": "672eb8064a72be88c480508f3f4f1d12050e783379aeb0fa2aa1c8277c644a6c",
-   "http_status": 200,
-   "label": "MTASTS",
-   "n": 73,
-   "prev": "f940c4a0937b6e11bc665d9bea0f5cbc1baba54df9cd8c385e0d1bbb92b539b1",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "ec58c21ee09f10c04ff6ae1d9d49ef1beceaeb87a53a6479dd30f1d60219fa12",
-   "source": "dns",
-   "target": "kestrel-bakery.example",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 14,
-   "cite": "https://www.npmjs.com/~zz290e2adb3fee",
-   "evidence": "E0028",
-   "file": "E0028-user-npm-profile.txt",
-   "hash": "1e29b1a02d2329fa148918647569d6c9878952cdf39b4204b7e989b3a45a4e41",
-   "http_status": 200,
-   "label": "profile",
-   "n": 74,
-   "prev": "672eb8064a72be88c480508f3f4f1d12050e783379aeb0fa2aa1c8277c644a6c",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "736520c9db846d6eb9b018e064d7db14c108b04d27d92032fe34dd4a34710741",
-   "source": "user-npm",
-   "target": "zz290e2adb3fee",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:35Z",
-   "bytes": 2,
-   "cite": "https://huggingface.co/zzcde66ebeb01f",
-   "evidence": "E0029",
-   "file": "E0029-user-huggingface-profile.txt",
-   "hash": "4b103912f29f95703bb42d6742f34757e49eb09c46080af7a49e0358cf7c383f",
-   "http_status": 404,
-   "label": "profile",
-   "n": 75,
-   "prev": "1e29b1a02d2329fa148918647569d6c9878952cdf39b4204b7e989b3a45a4e41",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-huggingface",
-   "target": "zzcde66ebeb01f",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 12,
-   "cite": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=kestrelbakes",
-   "evidence": "E0034",
-   "file": "E0034-user-stackoverflow-profile.txt",
-   "hash": "30af3cb44923d208c295da2b81725b50bf65ec4e5f10fc7f1efca2f248874130",
-   "http_status": 200,
-   "label": "profile",
-   "n": 76,
-   "prev": "4b103912f29f95703bb42d6742f34757e49eb09c46080af7a49e0358cf7c383f",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
-   "source": "user-stackoverflow",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
    "cite": "https://codeberg.org/kestrelbakes",
-   "evidence": "E0031",
-   "file": "E0031-user-codeberg-profile.txt",
-   "hash": "72135a27c983fd07aa12b7a37131ae9dc8a2436c34996387b66147b5e889e9aa",
+   "evidence": "E0027",
+   "file": "E0027-user-codeberg-profile.txt",
+   "hash": "bfde1c654b016bb1b6ea05ae5dbf46a3faa969d6320828cbca9fed4d19d9680d",
    "http_status": 404,
    "label": "profile",
-   "n": 78,
-   "prev": "bfe95fff08b6391739781ac2b7363483740fd5c661c631a0e603b4cf7462bed3",
+   "n": 72,
+   "prev": "34cb215de3cabd294ac7f01376841a057c4fd85b99997c91c9b66f3cf32617fb",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -3035,34 +2980,70 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://huggingface.co/zzcde66ebeb01f",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 4,
+   "cite": "https://news.ycombinator.com/user?id=zz75ee5bdc5363",
    "evidence": "E0032",
-   "file": "E0032-user-huggingface-organisation.txt",
-   "hash": "8730b22f4beb4455b98e0c49d6f6c06d6cf3bf71e1c9849b7ba18ac325c77470",
+   "file": "E0032-user-hackernews-profile.txt",
+   "hash": "7daee65499f70d0ea9e75ebb8a2cea47b174a1a6a7fac1360348036850c7f0de",
+   "http_status": 200,
+   "label": "profile",
+   "n": 73,
+   "prev": "bfde1c654b016bb1b6ea05ae5dbf46a3faa969d6320828cbca9fed4d19d9680d",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "source": "user-hackernews",
+   "target": "zz75ee5bdc5363",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://huggingface.co/zz6f87f37f88da",
+   "evidence": "E0028",
+   "file": "E0028-user-huggingface-profile.txt",
+   "hash": "faaa5c72517145a461d0dea0d758d42b8a00cf3fb20e7c7228ca834368c93668",
    "http_status": 404,
-   "label": "organisation",
-   "n": 81,
-   "prev": "d66dbe3ac29ec4ed5b82564461ec2c9b72799e839ebce33c16e1015025fc8e75",
+   "label": "profile",
+   "n": 74,
+   "prev": "7daee65499f70d0ea9e75ebb8a2cea47b174a1a6a7fac1360348036850c7f0de",
    "purpose": "control",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "source": "user-huggingface",
-   "target": "zzcde66ebeb01f",
+   "target": "zz6f87f37f88da",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://gitlab.com/kestrelbakes",
-   "evidence": "E0033",
-   "file": "E0033-user-gitlab-profile.txt",
-   "hash": "89de34ac86d08c71d79605832c1f0e02aadb99c6290cd5dfc8f66321ec935c37",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 12,
+   "cite": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=zz631251a645f2",
+   "evidence": "E0029",
+   "file": "E0029-user-stackoverflow-profile.txt",
+   "hash": "bf538415da69fbb52c6bf9c5f993065743de1b36153417164073904a83e4d8b3",
    "http_status": 200,
    "label": "profile",
-   "n": 82,
-   "prev": "8730b22f4beb4455b98e0c49d6f6c06d6cf3bf71e1c9849b7ba18ac325c77470",
+   "n": 75,
+   "prev": "faaa5c72517145a461d0dea0d758d42b8a00cf3fb20e7c7228ca834368c93668",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+   "source": "user-stackoverflow",
+   "target": "zz631251a645f2",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://gitlab.com/kestrelbakes",
+   "evidence": "E0025",
+   "file": "E0025-user-gitlab-profile.txt",
+   "hash": "9cab4731e61c30e44cd9a44db364df5cb7e078e46af3c7bca5e0f2f84beafa6c",
+   "http_status": 200,
+   "label": "profile",
+   "n": 76,
+   "prev": "bf538415da69fbb52c6bf9c5f993065743de1b36153417164073904a83e4d8b3",
    "purpose": "target",
    "run": 1,
    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3071,124 +3052,70 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://codeforces.com/profile/zz4e84e1aa00d9",
-   "evidence": "E0037",
-   "file": "E0037-user-codeforces-profile.txt",
-   "hash": "4e178d51b5a1491a0a306bb4531bfa263de40c1263c5bbdd352150c32d73ad6a",
-   "http_status": 404,
-   "label": "profile",
-   "n": 91,
-   "prev": "aab334284b23b214cfbfcd644084a7cdb3a0e03bfcd52b31beda1bba488f386d",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-codeforces",
-   "target": "zz4e84e1aa00d9",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 4,
-   "cite": "https://news.ycombinator.com/user?id=zzc05c5980b4fe",
-   "evidence": "E0038",
-   "file": "E0038-user-hackernews-profile.txt",
-   "hash": "d8c79f91958ddbd1bd9cd6f5222ac24435160e44c9b5dbab451b884120fc5be5",
-   "http_status": 200,
-   "label": "profile",
-   "n": 92,
-   "prev": "4e178d51b5a1491a0a306bb4531bfa263de40c1263c5bbdd352150c32d73ad6a",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-   "source": "user-hackernews",
-   "target": "zzc05c5980b4fe",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://bsky.app/profile/zza252fdbaa8bc.bsky.social",
-   "evidence": "E0039",
-   "file": "E0039-user-bluesky-profile.txt",
-   "hash": "152c18582a5f964779a5df9d10e46d5a17a7eb34de46a9f251dc4e1bd9324f6d",
-   "http_status": 404,
-   "label": "profile",
-   "n": 93,
-   "prev": "d8c79f91958ddbd1bd9cd6f5222ac24435160e44c9b5dbab451b884120fc5be5",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-bluesky",
-   "target": "zza252fdbaa8bc",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 14,
-   "cite": "https://www.npmjs.com/~kestrelbakes",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 27,
+   "cite": "https://dns.google/query?name=kestrel-bakery.example",
    "evidence": "E0035",
-   "file": "E0035-user-npm-profile.txt",
-   "hash": "5c68133603236526ecb65f88b380a58fcd74a18b4a0f00f21d0e1a3ce259af49",
+   "file": "E0035-dns-MTASTS.txt",
+   "hash": "18853a230dab0009c71e79ee4989083097060d0e87e36518cfa4e81092a848b2",
+   "http_status": 200,
+   "label": "MTASTS",
+   "n": 78,
+   "prev": "baaa422db7f890f2e45fb8fffadf8efce9d8f89528c4d4ac1c940976daafc854",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "ec58c21ee09f10c04ff6ae1d9d49ef1beceaeb87a53a6479dd30f1d60219fa12",
+   "source": "dns",
+   "target": "kestrel-bakery.example",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 12,
+   "cite": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=kestrelbakes",
+   "evidence": "E0037",
+   "file": "E0037-user-stackoverflow-profile.txt",
+   "hash": "186c25ce4bcb7a7724fa60038b0a7c7a4f4571b209bc102d96bba6ce0a9c5308",
    "http_status": 200,
    "label": "profile",
-   "n": 94,
-   "prev": "152c18582a5f964779a5df9d10e46d5a17a7eb34de46a9f251dc4e1bd9324f6d",
+   "n": 81,
+   "prev": "b0964a4ba9d63ef46f0f96f378ae2b6088e68d10ee0c18154ab79bd95e7c013a",
    "purpose": "target",
+   "run": 1,
+   "sha256": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+   "source": "user-stackoverflow",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 14,
+   "cite": "https://www.npmjs.com/~zz42d24ca59ef6",
+   "evidence": "E0026",
+   "file": "E0026-user-npm-profile.txt",
+   "hash": "3a16eef9e2d4f8a5f5871417243865bb6b56930bf260393b24c821861851deb8",
+   "http_status": 200,
+   "label": "profile",
+   "n": 82,
+   "prev": "186c25ce4bcb7a7724fa60038b0a7c7a4f4571b209bc102d96bba6ce0a9c5308",
+   "purpose": "control",
    "run": 1,
    "sha256": "736520c9db846d6eb9b018e064d7db14c108b04d27d92032fe34dd4a34710741",
    "source": "user-npm",
-   "target": "kestrelbakes",
+   "target": "zz42d24ca59ef6",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://dev.to/zz601cd3ded4e2",
-   "evidence": "E0036",
-   "file": "E0036-user-devto-profile.txt",
-   "hash": "a932df4fd808fe8d79b127027a9ffe9461d8800c705f2b61303be1179b708617",
-   "http_status": 404,
-   "label": "profile",
-   "n": 95,
-   "prev": "5c68133603236526ecb65f88b380a58fcd74a18b4a0f00f21d0e1a3ce259af49",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-devto",
-   "target": "zz601cd3ded4e2",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://huggingface.co/kestrelbakes",
-   "evidence": "E0041",
-   "file": "E0041-user-huggingface-profile.txt",
-   "hash": "9a2fab5c803560587c375fb89626f747da70a8d1419780a9f6ad455691cb5d36",
-   "http_status": 404,
-   "label": "profile",
-   "n": 101,
-   "prev": "abc2ff872bf3b82bde2ac4c1229bd2eb1bf69d79f7cbe8f915eefbef9c0701a5",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-huggingface",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
    "cite": "https://launchpad.net/~kestrelbakes",
-   "evidence": "E0042",
-   "file": "E0042-user-launchpad-profile.txt",
-   "hash": "9561cd95d498169bcb7e75d2edc268479e542e92e72e7a121ba0020f7cee26bc",
+   "evidence": "E0034",
+   "file": "E0034-user-launchpad-profile.txt",
+   "hash": "26e4251f4908de7f211fcd49aae02f9e4d6e8bf5cb3ebdde51534f4297b13f18",
    "http_status": 404,
    "label": "profile",
-   "n": 102,
-   "prev": "9a2fab5c803560587c375fb89626f747da70a8d1419780a9f6ad455691cb5d36",
+   "n": 83,
+   "prev": "3a16eef9e2d4f8a5f5871417243865bb6b56930bf260393b24c821861851deb8",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -3197,214 +3124,52 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
-   "cite": "https://mastodon.social/@zz814a683b5128",
-   "evidence": "E0040",
-   "file": "E0040-user-mastodon-profile.txt",
-   "hash": "413508b53935c4303efce75b88e7ab0675c6508089a9c016d09a05762e4c7439",
-   "http_status": 404,
-   "label": "profile",
-   "n": 103,
-   "prev": "9561cd95d498169bcb7e75d2edc268479e542e92e72e7a121ba0020f7cee26bc",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-mastodon",
-   "target": "zz814a683b5128",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 11,
-   "cite": "https://keybase.io/zzed97f79210a4",
-   "evidence": "E0048",
-   "file": "E0048-user-keybase-profile.txt",
-   "hash": "87e490565a0017a30b90896aca7b33e50784befdf8e47f857a99e6c7294663ed",
-   "http_status": 200,
-   "label": "profile",
-   "n": 104,
-   "prev": "413508b53935c4303efce75b88e7ab0675c6508089a9c016d09a05762e4c7439",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "3dd1d01478bcadc5e81d1e5f0a9faf819176e03dfe6508f2a90a51134ee22d85",
-   "source": "user-keybase",
-   "target": "zzed97f79210a4",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 4,
-   "cite": "https://news.ycombinator.com/user?id=kestrelbakes",
-   "evidence": "E0043",
-   "file": "E0043-user-hackernews-profile.txt",
-   "hash": "4f4fb25a177d6adae504cfb7e53d51c27e2b121f19360c8b795ba251eae072a8",
-   "http_status": 200,
-   "label": "profile",
-   "n": 105,
-   "prev": "87e490565a0017a30b90896aca7b33e50784befdf8e47f857a99e6c7294663ed",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-   "source": "user-hackernews",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 118,
-   "cite": "https://dev.to/kestrelbakes",
-   "evidence": "E0045",
-   "file": "E0045-user-devto-profile.txt",
-   "hash": "4ee8f006250154c51c4fdfee82222ebe4fd9fccf3f9bcd4f20e45e9d4ac38f26",
-   "http_status": 200,
-   "label": "profile",
-   "n": 107,
-   "prev": "8a6dc33be5aa8fa5561743cf6557b02a3365da115c32ff3a44b07d893782fa8d",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "92c6875206c52ccde7dac2234b49dce39f882ab9fc8e5e04201b8740055f2cb4",
-   "source": "user-devto",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 13,
-   "cite": "https://t.me/zz55fe1fe43444",
-   "evidence": "E0046",
-   "file": "E0046-user-telegram-profile.txt",
-   "hash": "4de3ad95a0d4ccfbf83f5b0c995fcf38335f747f2f0968133ee1e15e0e200656",
-   "http_status": 200,
-   "label": "profile",
-   "n": 108,
-   "prev": "4ee8f006250154c51c4fdfee82222ebe4fd9fccf3f9bcd4f20e45e9d4ac38f26",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
-   "source": "user-telegram",
-   "target": "zz55fe1fe43444",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://codeforces.com/profile/kestrelbakes",
-   "evidence": "E0047",
-   "file": "E0047-user-codeforces-profile.txt",
-   "hash": "e27f982c1ff42d0be74c1d40ee8ea2e47da4387038b3f28b38b04dc278fb6e57",
-   "http_status": 404,
-   "label": "profile",
-   "n": 110,
-   "prev": "ae61eb1ead40bdacb68e43875c00104180f3eb56a33f1ab998ab3a4ef58e0ea7",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-codeforces",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 198,
-   "cite": "https://keybase.io/kestrelbakes",
-   "evidence": "E0052",
-   "file": "E0052-user-keybase-profile.txt",
-   "hash": "0f03ff9985888f864c68a2d52934a77d8a34bcbfecd1b469ffb472be42b16771",
-   "http_status": 200,
-   "label": "profile",
-   "n": 112,
-   "prev": "273fea9a243fc34c75e131278758e2ddb82f4ae9380784f77e3078e6277601f0",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "b4bffe50f1da662278f1277272f8bba9743580d070fa94b5e50de8b20103e496",
-   "source": "user-keybase",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 36,
-   "cite": "https://en.wikipedia.org/wiki/User:zz30828312335b",
-   "evidence": "E0049",
-   "file": "E0049-user-wikipedia-profile.txt",
-   "hash": "7e941cb31925e8819c9309727c0366d5a07044f6f658e568553f0b7b69669162",
-   "http_status": 200,
-   "label": "profile",
-   "n": 113,
-   "prev": "0f03ff9985888f864c68a2d52934a77d8a34bcbfecd1b469ffb472be42b16771",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "da68ea5866572e96e322fb72df226d3d43b4425225d3e75239980a5d5dfb5211",
-   "source": "user-wikipedia",
-   "target": "zz30828312335b",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 13,
-   "cite": "https://t.me/kestrelbakes",
-   "evidence": "E0054",
-   "file": "E0054-user-telegram-profile.txt",
-   "hash": "2a118c3931072263ddf0fcc5af4e2968d49aad176a965368d1430ef54c3648e0",
-   "http_status": 200,
-   "label": "profile",
-   "n": 116,
-   "prev": "39e263bf16c5cfb64eda4ba9daa43b2953ef43d0880426b3b96489033468bb2a",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
-   "source": "user-telegram",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 112,
-   "cite": "https://mastodon.social/@kestrelbakes",
-   "evidence": "E0051",
-   "file": "E0051-user-mastodon-profile.txt",
-   "hash": "ce748aacf9d3a93635c3fa7389bf335310e169e668085813b55d3aef21e1b805",
-   "http_status": 200,
-   "label": "profile",
-   "n": 117,
-   "prev": "2a118c3931072263ddf0fcc5af4e2968d49aad176a965368d1430ef54c3648e0",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "a2056ea8dfa8ab34f77825392338cca23594a267d838d5ff797b1f6b9bd9ef0c",
-   "source": "user-mastodon",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://bsky.app/profile/kestrelbakes.bsky.social",
-   "evidence": "E0044",
-   "file": "E0044-user-bluesky-profile.txt",
-   "hash": "56b5e698db4c15d50d64cb0e7106183d4d787d734fcbbe989f57f8f8156eac65",
-   "http_status": 404,
-   "label": "profile",
-   "n": 119,
-   "prev": "987afe2a01ab4e3f2198b8b5fe8b3381dd403862bcf9d5bdd9440f176ca01e75",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-bluesky",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://huggingface.co/kestrelbakes",
-   "evidence": "E0050",
-   "file": "E0050-user-huggingface-organisation.txt",
-   "hash": "9de1cf684046cf97869f7d7b3e13c7ab35ef5feeb2abde8e98ce21b68c6bad39",
+   "cite": "https://huggingface.co/zz6f87f37f88da",
+   "evidence": "E0036",
+   "file": "E0036-user-huggingface-organisation.txt",
+   "hash": "fae65a095694ec6e45bbef735f5bad64ddb2f26f3e9b1bb7873e11db7f4849e2",
    "http_status": 404,
    "label": "organisation",
-   "n": 123,
-   "prev": "5e830c14caa02e2cf6b320a64a97bbd3ae76eabfa06a3d1b524692a037252a11",
+   "n": 86,
+   "prev": "a24c9ab29cbc1187c1dab3b69647c048fc5d0b42a87218c030b6be0f0bbea16e",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-huggingface",
+   "target": "zz6f87f37f88da",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 14,
+   "cite": "https://www.npmjs.com/~kestrelbakes",
+   "evidence": "E0042",
+   "file": "E0042-user-npm-profile.txt",
+   "hash": "b6b69081365b817421af6ca215e7e8eceb64c951057469012077a88daaad9ae5",
+   "http_status": 200,
+   "label": "profile",
+   "n": 88,
+   "prev": "ae48288322639d258095a429447da09b85fcdf0b28ec76aa7750930c054eb9ed",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "736520c9db846d6eb9b018e064d7db14c108b04d27d92032fe34dd4a34710741",
+   "source": "user-npm",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://huggingface.co/kestrelbakes",
+   "evidence": "E0041",
+   "file": "E0041-user-huggingface-profile.txt",
+   "hash": "f20ef615830c1320c707ae812ed414cabaee4610dc1ccfff0684b5fddf65fca0",
+   "http_status": 404,
+   "label": "profile",
+   "n": 94,
+   "prev": "e507558239615700c91fb65f02620ee63991f9ae3ba3863c91a14b919e100f06",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -3413,34 +3178,268 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 13,
+   "cite": "https://t.me/zz11f190f4c69c",
+   "evidence": "E0044",
+   "file": "E0044-user-telegram-profile.txt",
+   "hash": "49907548ca024acd782cba241b66ce1ee09101c322812b6c4734e7a768873d82",
+   "http_status": 200,
+   "label": "profile",
+   "n": 95,
+   "prev": "f20ef615830c1320c707ae812ed414cabaee4610dc1ccfff0684b5fddf65fca0",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
+   "source": "user-telegram",
+   "target": "zz11f190f4c69c",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
-   "cite": "https://lichess.org/@/zz98ca7544c293",
-   "evidence": "E0053",
-   "file": "E0053-user-lichess-profile.txt",
-   "hash": "5234052bb3683009b07cee7c19d25b95f25bdb961ce03bfa32acce256156e81d",
+   "cite": "https://mastodon.social/@zz8286a389f104",
+   "evidence": "E0043",
+   "file": "E0043-user-mastodon-profile.txt",
+   "hash": "1d596e052db3a3bad74b6e32fc7fe4bef89de729edca006a86889299e78cc497",
    "http_status": 404,
    "label": "profile",
-   "n": 128,
-   "prev": "3ae56328be91f632d3757af5cfaa87df14690020e6a05269811a6e3d6df2cac8",
+   "n": 97,
+   "prev": "c52a031b02883783513a57b0cfb90e25fa86581291539c21af40d4215e8bcb49",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-mastodon",
+   "target": "zz8286a389f104",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 4,
+   "cite": "https://news.ycombinator.com/user?id=kestrelbakes",
+   "evidence": "E0039",
+   "file": "E0039-user-hackernews-profile.txt",
+   "hash": "4ebe0fa86b11b72f73747e8b56dbad96c118b8805029c585e4b49842838a6092",
+   "http_status": 200,
+   "label": "profile",
+   "n": 98,
+   "prev": "1d596e052db3a3bad74b6e32fc7fe4bef89de729edca006a86889299e78cc497",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "source": "user-hackernews",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://dev.to/zz1fa80dc26e59",
+   "evidence": "E0033",
+   "file": "E0033-user-devto-profile.txt",
+   "hash": "8e2463e3dffb5ad8032482369301fcbc45fda4a52f8a7cc5347a410c969fc5d5",
+   "http_status": 404,
+   "label": "profile",
+   "n": 100,
+   "prev": "2484767a2c02826e7ad9bdcba183c7bfd0cf8d4ef8b65b6c9d3706c4a6ed7b95",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-devto",
+   "target": "zz1fa80dc26e59",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 13,
+   "cite": "https://t.me/kestrelbakes",
+   "evidence": "E0046",
+   "file": "E0046-user-telegram-profile.txt",
+   "hash": "b4d529ff5c97383a86de129b62e314080cae32c276e6f79f1b48161663fd625a",
+   "http_status": 200,
+   "label": "profile",
+   "n": 104,
+   "prev": "26fbfbb3d1a7c7097c80ba626b20e549e102ba0bc3c00b19282f517fc5c4a33a",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
+   "source": "user-telegram",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 11,
+   "cite": "https://keybase.io/zz3f7bb5222ad5",
+   "evidence": "E0045",
+   "file": "E0045-user-keybase-profile.txt",
+   "hash": "01fc07aea3814d0608759973fcbce24b4bc8234c4aa4a39172ae5eb67f76025a",
+   "http_status": 200,
+   "label": "profile",
+   "n": 105,
+   "prev": "b4d529ff5c97383a86de129b62e314080cae32c276e6f79f1b48161663fd625a",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "3dd1d01478bcadc5e81d1e5f0a9faf819176e03dfe6508f2a90a51134ee22d85",
+   "source": "user-keybase",
+   "target": "zz3f7bb5222ad5",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 112,
+   "cite": "https://mastodon.social/@kestrelbakes",
+   "evidence": "E0047",
+   "file": "E0047-user-mastodon-profile.txt",
+   "hash": "c4dcf6a653b89a2d3334bf4e9762407c577e9c0391ce3f510f9d7f76305822b3",
+   "http_status": 200,
+   "label": "profile",
+   "n": 106,
+   "prev": "01fc07aea3814d0608759973fcbce24b4bc8234c4aa4a39172ae5eb67f76025a",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "a2056ea8dfa8ab34f77825392338cca23594a267d838d5ff797b1f6b9bd9ef0c",
+   "source": "user-mastodon",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://codeforces.com/profile/zzee254485da08",
+   "evidence": "E0038",
+   "file": "E0038-user-codeforces-profile.txt",
+   "hash": "8166d5da8773ae19917b3f06421f5efbc4e77d1ba184aefb45229ddbc5c6ff2f",
+   "http_status": 404,
+   "label": "profile",
+   "n": 109,
+   "prev": "d852dc16180a473885b8d1c4a5b9f477b54ac350b44266e81541ef63f797ea8e",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-codeforces",
+   "target": "zzee254485da08",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://bsky.app/profile/zz0ef7396b0449.bsky.social",
+   "evidence": "E0040",
+   "file": "E0040-user-bluesky-profile.txt",
+   "hash": "222e7af0fdf6123759a8ad7a2c7530c7af3a5c60af87d31e2fca0fb43e36bdb2",
+   "http_status": 404,
+   "label": "profile",
+   "n": 112,
+   "prev": "ec814ab5d1ac90825345db9640152072892dfc5161f36d7e4823d1ea424173e2",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-bluesky",
+   "target": "zz0ef7396b0449",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 118,
+   "cite": "https://dev.to/kestrelbakes",
+   "evidence": "E0052",
+   "file": "E0052-user-devto-profile.txt",
+   "hash": "6cdc895a1b91cd12021587a652940566791c718c40b0a4af1e61622d9d808dd4",
+   "http_status": 200,
+   "label": "profile",
+   "n": 113,
+   "prev": "222e7af0fdf6123759a8ad7a2c7530c7af3a5c60af87d31e2fca0fb43e36bdb2",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "92c6875206c52ccde7dac2234b49dce39f882ab9fc8e5e04201b8740055f2cb4",
+   "source": "user-devto",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://huggingface.co/kestrelbakes",
+   "evidence": "E0048",
+   "file": "E0048-user-huggingface-organisation.txt",
+   "hash": "4c05880549823fd6407849e6b7432a4d9df86312e9729fbd2e6839d81ff537b0",
+   "http_status": 404,
+   "label": "organisation",
+   "n": 114,
+   "prev": "6cdc895a1b91cd12021587a652940566791c718c40b0a4af1e61622d9d808dd4",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-huggingface",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 36,
+   "cite": "https://en.wikipedia.org/wiki/User:zzb212e67b3153",
+   "evidence": "E0049",
+   "file": "E0049-user-wikipedia-profile.txt",
+   "hash": "53e0617aee07187ba6a8561f010653d27d422cc00249cc2dfa781e92efe13e86",
+   "http_status": 200,
+   "label": "profile",
+   "n": 116,
+   "prev": "063401d885bef6d7e561b82e2d29f17ba5c7920c265c5ec0f6f6c7b39b61b625",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "da68ea5866572e96e322fb72df226d3d43b4425225d3e75239980a5d5dfb5211",
+   "source": "user-wikipedia",
+   "target": "zzb212e67b3153",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 80,
+   "cite": "https://steamcommunity.com/id/zzc75273aa9379",
+   "evidence": "E0054",
+   "file": "E0054-user-steam-profile.txt",
+   "hash": "e499ebbaf59a23fdc5a68bd985d33d618e6c06367dea13b216d976b3cdbdb431",
+   "http_status": 200,
+   "label": "profile",
+   "n": 117,
+   "prev": "53e0617aee07187ba6a8561f010653d27d422cc00249cc2dfa781e92efe13e86",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "cd7bdca6bd6d1207022ec6ad1dd58856b238ec21bee40bb9543dac2d0b2a1f64",
+   "source": "user-steam",
+   "target": "zzc75273aa9379",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://lichess.org/@/zz97f10d90a873",
+   "evidence": "E0051",
+   "file": "E0051-user-lichess-profile.txt",
+   "hash": "7a3d545502c21e768b213decda0452771641e3f672f8f076ff7acb59a373eb1b",
+   "http_status": 404,
+   "label": "profile",
+   "n": 118,
+   "prev": "e499ebbaf59a23fdc5a68bd985d33d618e6c06367dea13b216d976b3cdbdb431",
    "purpose": "control",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "source": "user-lichess",
-   "target": "zz98ca7544c293",
+   "target": "zz97f10d90a873",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 36,
    "cite": "https://en.wikipedia.org/wiki/User:kestrelbakes",
-   "evidence": "E0057",
-   "file": "E0057-user-wikipedia-profile.txt",
-   "hash": "1c865fd0c07e9589ff1a52d1c890d0f18ea3b860c0184b63c7bff9ac84887ecb",
+   "evidence": "E0058",
+   "file": "E0058-user-wikipedia-profile.txt",
+   "hash": "112a3aacd1afb66240388238016124e833e6d12494142384e0defac4b7303cf0",
    "http_status": 200,
    "label": "profile",
-   "n": 129,
-   "prev": "5234052bb3683009b07cee7c19d25b95f25bdb961ce03bfa32acce256156e81d",
+   "n": 123,
+   "prev": "cd142262a0454719028f5fe580cd4f103e8adcbe4da94bb85c7873ad750e9c26",
    "purpose": "target",
    "run": 1,
    "sha256": "da68ea5866572e96e322fb72df226d3d43b4425225d3e75239980a5d5dfb5211",
@@ -3449,214 +3448,106 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
-   "cite": "https://www.chess.com/member/zze4bc83450185",
+   "cite": "https://bsky.app/profile/kestrelbakes.bsky.social",
    "evidence": "E0055",
-   "file": "E0055-user-chesscom-profile.txt",
-   "hash": "96e860c975699521eb72c264f1976f7c6e16b317030c2b7f99cddb1a91a40fd2",
+   "file": "E0055-user-bluesky-profile.txt",
+   "hash": "f723058ee592c394703a354fca5a088e91333b7c90ffaec89a838258daefad9e",
+   "http_status": 404,
+   "label": "profile",
+   "n": 125,
+   "prev": "aa1923c8191c97a0ee9433104f6662555c08e3cbef8157357fb91b797d9d3b6a",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-bluesky",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://www.chess.com/member/zz5fb00348a2df",
+   "evidence": "E0056",
+   "file": "E0056-user-chesscom-profile.txt",
+   "hash": "0482fdd1f54ef7e1db4d1e17e6f36d493f3ab54277e5a71a7cc3e3e325543c79",
+   "http_status": 404,
+   "label": "profile",
+   "n": 127,
+   "prev": "17b2fffb72a58c7f6ed47c62a7ec6cc0de33aca8d3d103e9121bc2bddfdf86a2",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-chesscom",
+   "target": "zz5fb00348a2df",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://codeforces.com/profile/kestrelbakes",
+   "evidence": "E0053",
+   "file": "E0053-user-codeforces-profile.txt",
+   "hash": "26538e8d6b6e797c862f2735b975d3c526429c847c16721413bc812a7cb708f2",
+   "http_status": 404,
+   "label": "profile",
+   "n": 129,
+   "prev": "b6ac089e8040e166bc9a92dfe9783e87a45617256081687fcb80022ed7fa561b",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-codeforces",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://soundcloud.com/zze975e9fe4693",
+   "evidence": "E0057",
+   "file": "E0057-user-soundcloud-profile.txt",
+   "hash": "1a6e9d848de5a21fcdb0f223944b15628469b4e63911bbca1be50be9c29e67a1",
    "http_status": 404,
    "label": "profile",
    "n": 131,
-   "prev": "90907d0c2a0edbd80dd1b424f64587544639e542b9d1867ea3247af8dab409ae",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-chesscom",
-   "target": "zze4bc83450185",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 80,
-   "cite": "https://steamcommunity.com/id/zz5e95249b0dcf",
-   "evidence": "E0056",
-   "file": "E0056-user-steam-profile.txt",
-   "hash": "c9455f978900b3da932dbddb1fd541f6fe29fdf11fc8688611834edc004e455e",
-   "http_status": 200,
-   "label": "profile",
-   "n": 133,
-   "prev": "532398bf62d5d09814f762dac4c8d3d389ff3757b6fcd845485c8c70cb1ed8c5",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "cd7bdca6bd6d1207022ec6ad1dd58856b238ec21bee40bb9543dac2d0b2a1f64",
-   "source": "user-steam",
-   "target": "zz5e95249b0dcf",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://gravatar.com/zz8baf2c7d54e7",
-   "evidence": "E0058",
-   "file": "E0058-user-gravatar-profile.txt",
-   "hash": "a99cdddaec1422e0ae2479d1e6153bcbe663c2b9113d3035a7932b6d4a33529e",
-   "http_status": 404,
-   "label": "profile",
-   "n": 135,
-   "prev": "0fd51287cd20fb86f320ef4834d1165435439643cfc642afbe938fc9f4cc12ee",
-   "purpose": "control",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-gravatar",
-   "target": "zz8baf2c7d54e7",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 116,
-   "cite": "https://dns.google/query?name=203.0.113.10&rr_type=PTR",
-   "evidence": "E0059",
-   "file": "E0059-reverse-dns-ptr.txt",
-   "hash": "d089ec2803912e3cac909d253b23fb32bb6dd62a41d429f5dcb099d3c66b489e",
-   "http_status": 200,
-   "label": "ptr",
-   "n": 137,
-   "prev": "5a312bcf5f30aa3f71d0035ee45101dc0d0125cf5ddb27c2da9b3ff3f5ad5fd6",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "0acbf0a73f34c3aba9475c60230d92df8bd17ed89115f13aa9102406d658993b",
-   "source": "reverse-dns",
-   "target": "203.0.113.10",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 192,
-   "cite": "https://rdap.org/ip/203.0.113.10",
-   "evidence": "E0060",
-   "file": "E0060-ip-registration-rdap.txt",
-   "hash": "e5713861901286f0add838b20504a8a48bd05791cfb5ac61cf66e6bdf93d6801",
-   "http_status": 200,
-   "label": "rdap",
-   "n": 139,
-   "prev": "75c1cab307e0c74ba89f37efde7d3e41834aae89175efbadb9df7967410898ea",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "bde102137dd3c493e62384fd5a6844bb41553de86a98513344f8ee10ce2eb81e",
-   "source": "ip-registration",
-   "target": "203.0.113.10",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://lichess.org/@/kestrelbakes",
-   "evidence": "E0061",
-   "file": "E0061-user-lichess-profile.txt",
-   "hash": "6d6eb8a12fd2de31cce1752d8e4ff5f5db9427c07c4198440975e997190e3b3d",
-   "http_status": 404,
-   "label": "profile",
-   "n": 140,
-   "prev": "e5713861901286f0add838b20504a8a48bd05791cfb5ac61cf66e6bdf93d6801",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-lichess",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 57,
-   "cite": "https://stat.ripe.net/203.0.113.10",
-   "evidence": "E0063",
-   "file": "E0063-routing-network.txt",
-   "hash": "30c884b445d68d2b68db4c05119eed92cd18a8b89a5bca463b319295a1e781c1",
-   "http_status": 200,
-   "label": "network",
-   "n": 143,
-   "prev": "5437f6fdf802469b46e94f605416c146e051cfd7e4b94f731b328b280f8193c5",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "80042385aa93136fd7f19e0003bffa6b30b362c49682b6a95411415f57cc160e",
-   "source": "routing",
-   "target": "203.0.113.10",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://www.chess.com/member/kestrelbakes",
-   "evidence": "E0064",
-   "file": "E0064-user-chesscom-profile.txt",
-   "hash": "13e5af986676f57df2f4bf0bfcf532c1f3fb987e68071bb6e200c6d67c53279b",
-   "http_status": 404,
-   "label": "profile",
-   "n": 144,
-   "prev": "30c884b445d68d2b68db4c05119eed92cd18a8b89a5bca463b319295a1e781c1",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-chesscom",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://gravatar.com/kestrelbakes",
-   "evidence": "E0065",
-   "file": "E0065-user-gravatar-profile.txt",
-   "hash": "4f53fdf1656aba121d8c4ee80cb13e1135640f3814d11043fb46bc6c58897046",
-   "http_status": 404,
-   "label": "profile",
-   "n": 151,
-   "prev": "5c032cb13abc8c8446250d8bb7b099ffc54ba002b5462cb2195137bd8b694093",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "user-gravatar",
-   "target": "kestrelbakes",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 20,
-   "cite": "https://check.torproject.org/torbulkexitlist",
-   "evidence": "E0066",
-   "file": "E0066-tor-exits-list.txt",
-   "hash": "be0d6b0bd460805ca3e871f36660b8c29724666ef1e6bf5a3bd65aa057d7fa84",
-   "http_status": 200,
-   "label": "list",
-   "n": 154,
-   "prev": "3881fa64236636cc89b31c1aa4f3e15d3588e624d2261ebb30afd2f2effa615a",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "edc912c3b411d6eee7de26229f6ebc3309bb12bb82906a7400ac8fbeafd22d27",
-   "source": "tor-exits",
-   "target": "203.0.113.10",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://soundcloud.com/zz06d3300b01e0",
-   "evidence": "E0062",
-   "file": "E0062-user-soundcloud-profile.txt",
-   "hash": "bf38bc1b36d378681c79999611370a70b353cf7fa148879b92eb2ac09d2be4c4",
-   "http_status": 404,
-   "label": "profile",
-   "n": 155,
-   "prev": "be0d6b0bd460805ca3e871f36660b8c29724666ef1e6bf5a3bd65aa057d7fa84",
+   "prev": "ca848bb790c5376234de91c42f89504f742b79eb70ed618535ca781146a88df1",
    "purpose": "control",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
    "source": "user-soundcloud",
-   "target": "zz06d3300b01e0",
+   "target": "zze975e9fe4693",
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 198,
+   "cite": "https://keybase.io/kestrelbakes",
+   "evidence": "E0050",
+   "file": "E0050-user-keybase-profile.txt",
+   "hash": "2695542fd4d3380853f9fb059f08d64e0d6c902498c97ff3d407e042f3826c18",
+   "http_status": 200,
+   "label": "profile",
+   "n": 132,
+   "prev": "1a6e9d848de5a21fcdb0f223944b15628469b4e63911bbca1be50be9c29e67a1",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "b4bffe50f1da662278f1277272f8bba9743580d070fa94b5e50de8b20103e496",
+   "source": "user-keybase",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 88,
    "cite": "https://internetdb.shodan.io/203.0.113.10",
-   "evidence": "E0069",
-   "file": "E0069-internetdb-host.txt",
-   "hash": "6ff168a7617381dc58698a50ef088a7aac77d1e63651caa8beb7f9ee26523de3",
+   "evidence": "E0066",
+   "file": "E0066-internetdb-host.txt",
+   "hash": "c63813e727f89a66454dedca069026c74d92c941f639c328a530d5a769db47e5",
    "http_status": 200,
    "label": "host",
-   "n": 156,
-   "prev": "bf38bc1b36d378681c79999611370a70b353cf7fa148879b92eb2ac09d2be4c4",
+   "n": 136,
+   "prev": "96096be2b6a35e7f764a47d9fbd287b409c3c629e50a09daee8aba358714074d",
    "purpose": "target",
    "run": 1,
    "sha256": "3e461adc9684f4dd725fc8aa25651ce5e6437f9c64e6a4b22d4a6902d26cafbf",
@@ -3665,16 +3556,88 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://lichess.org/@/kestrelbakes",
+   "evidence": "E0059",
+   "file": "E0059-user-lichess-profile.txt",
+   "hash": "4fe8d336cb07307148b6cc9643d07ff7e2a978c688703817b64b146da072356d",
+   "http_status": 404,
+   "label": "profile",
+   "n": 137,
+   "prev": "c63813e727f89a66454dedca069026c74d92c941f639c328a530d5a769db47e5",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-lichess",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://www.chess.com/member/kestrelbakes",
+   "evidence": "E0061",
+   "file": "E0061-user-chesscom-profile.txt",
+   "hash": "e44e7f2eb38b6f28b2cd9bfe055d942163432cf5068509aec64f1d7429f6d3eb",
+   "http_status": 404,
+   "label": "profile",
+   "n": 139,
+   "prev": "98050903043f1bbc918e92f66fa8fd8cd064ba8d82fa57632fe7831c0e8bd1f1",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-chesscom",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://gravatar.com/zz00dd8dfddff3",
+   "evidence": "E0063",
+   "file": "E0063-user-gravatar-profile.txt",
+   "hash": "feca4490881beaae3fdd59d895f67fa7c267014cdb7c95ef0a72f855631e3173",
+   "http_status": 404,
+   "label": "profile",
+   "n": 141,
+   "prev": "710ea856afddaa23eac9f4f7eff67ab1b16be41c706dd2c25c7c3df93dc29ae4",
+   "purpose": "control",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-gravatar",
+   "target": "zz00dd8dfddff3",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 57,
+   "cite": "https://stat.ripe.net/203.0.113.10",
+   "evidence": "E0064",
+   "file": "E0064-routing-network.txt",
+   "hash": "834fa59e613ec1ea63d0af514dbc0836f5393140ec6cf868a3d705e0b1ec9bac",
+   "http_status": 200,
+   "label": "network",
+   "n": 142,
+   "prev": "feca4490881beaae3fdd59d895f67fa7c267014cdb7c95ef0a72f855631e3173",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "80042385aa93136fd7f19e0003bffa6b30b362c49682b6a95411415f57cc160e",
+   "source": "routing",
+   "target": "203.0.113.10",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 63,
    "cite": "https://stat.ripe.net/203.0.113.10",
    "evidence": "E0067",
    "file": "E0067-routing-abuse.txt",
-   "hash": "12e3107e044bf7e0d9ec3cef998559fa9868493bf4d37bee2f62bcc4c46d8b46",
+   "hash": "2415c5e97d4f7e6399d7dff2c7aad6185a38fc91ce64c6b9835751258c3fe2cf",
    "http_status": 200,
    "label": "abuse",
-   "n": 158,
-   "prev": "65f63d1d594171336a6658bbc2c372109d1e1ac1bc4f95b8820a1856e17261df",
+   "n": 143,
+   "prev": "834fa59e613ec1ea63d0af514dbc0836f5393140ec6cf868a3d705e0b1ec9bac",
    "purpose": "target",
    "run": 1,
    "sha256": "6e1cf4b6a2db4cb01f7e2fb263cba48fb48e3e87de88b60abd55c89ced76c643",
@@ -3683,34 +3646,16 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
-   "bytes": 2,
-   "cite": "https://viz.greynoise.io/ip/203.0.113.10",
-   "evidence": "E0068",
-   "file": "E0068-greynoise-ip.txt",
-   "hash": "ad3be887932b32eb608f4f2db9e49f423beec31a1981c78e7437204e81e8ed69",
-   "http_status": 404,
-   "label": "ip",
-   "n": 160,
-   "prev": "e785aa467782ea650aa9bab1771a915cd8e5d419fb0bd5d47726ac71bda7c9f0",
-   "purpose": "target",
-   "run": 1,
-   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-   "source": "greynoise",
-   "target": "203.0.113.10",
-   "type": "evidence"
-  },
-  {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 2,
    "cite": "https://soundcloud.com/kestrelbakes",
-   "evidence": "E0070",
-   "file": "E0070-user-soundcloud-profile.txt",
-   "hash": "183cea3c8d2dd5b179bcb3c15d7495400ef2a9037d75a1e4a8c6dbc38e278ed7",
+   "evidence": "E0065",
+   "file": "E0065-user-soundcloud-profile.txt",
+   "hash": "f1a0781d7a56ec9ede31a0a431bfa09ef441efb1842f7ac5c266e8ddf22915b7",
    "http_status": 404,
    "label": "profile",
-   "n": 169,
-   "prev": "889f7521ade1e15e5519393fd4629ef193c983c848ae1a3cdc54270c54e34988",
+   "n": 149,
+   "prev": "3ded8602bd160cfe4b95d0558feff44630a9a351633ffd3a0193074ab4aa1fa0",
    "purpose": "target",
    "run": 1,
    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -3719,15 +3664,105 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://viz.greynoise.io/ip/203.0.113.10",
+   "evidence": "E0068",
+   "file": "E0068-greynoise-ip.txt",
+   "hash": "c4bff44971bb20d9e849484133141158dabd4cfba9166739de58f62ac0e3dba3",
+   "http_status": 404,
+   "label": "ip",
+   "n": 152,
+   "prev": "aa0fa575956f7e7141aa43d1d36bd424adbbb13621684ad115c0b9aa83e57ff9",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "greynoise",
+   "target": "203.0.113.10",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 116,
+   "cite": "https://dns.google/query?name=203.0.113.10&rr_type=PTR",
+   "evidence": "E0060",
+   "file": "E0060-reverse-dns-ptr.txt",
+   "hash": "008325eda91cd6459fc55a64a3c6793ef83490e9b441c26d46e3f92469f1b4da",
+   "http_status": 200,
+   "label": "ptr",
+   "n": 153,
+   "prev": "c4bff44971bb20d9e849484133141158dabd4cfba9166739de58f62ac0e3dba3",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "0acbf0a73f34c3aba9475c60230d92df8bd17ed89115f13aa9102406d658993b",
+   "source": "reverse-dns",
+   "target": "203.0.113.10",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 192,
+   "cite": "https://rdap.org/ip/203.0.113.10",
+   "evidence": "E0062",
+   "file": "E0062-ip-registration-rdap.txt",
+   "hash": "505e62798075449256c86cd1e610987b74cd38c4a7f4802b7eba1b212f5f5730",
+   "http_status": 200,
+   "label": "rdap",
+   "n": 154,
+   "prev": "008325eda91cd6459fc55a64a3c6793ef83490e9b441c26d46e3f92469f1b4da",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "bde102137dd3c493e62384fd5a6844bb41553de86a98513344f8ee10ce2eb81e",
+   "source": "ip-registration",
+   "target": "203.0.113.10",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 2,
+   "cite": "https://gravatar.com/kestrelbakes",
+   "evidence": "E0069",
+   "file": "E0069-user-gravatar-profile.txt",
+   "hash": "157e4c64bd1ec70d016bd7a3c156b542223cf0adc4d01dd636d3f9ef60119061",
+   "http_status": 404,
+   "label": "profile",
+   "n": 166,
+   "prev": "ab56cadc9720995b76bba3dd2cb6854bd0b2ab72556e88bf96c56c194320b9cb",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "source": "user-gravatar",
+   "target": "kestrelbakes",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
+   "bytes": 20,
+   "cite": "https://check.torproject.org/torbulkexitlist",
+   "evidence": "E0070",
+   "file": "E0070-tor-exits-list.txt",
+   "hash": "0c92af53e550fa0c19950993fadbe81e5705be7f02aa17a308767c81a344a714",
+   "http_status": 200,
+   "label": "list",
+   "n": 171,
+   "prev": "8ab1b81a52f72388555b1003bdd54306bd4753236bad203da31a04feefd1adea",
+   "purpose": "target",
+   "run": 1,
+   "sha256": "edc912c3b411d6eee7de26229f6ebc3309bb12bb82906a7400ac8fbeafd22d27",
+   "source": "tor-exits",
+   "target": "203.0.113.10",
+   "type": "evidence"
+  },
+  {
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 142,
    "cite": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "evidence": "E0071",
    "file": "E0071-cve-priority-kev.txt",
-   "hash": "7bef94029ea26c7dabeadde63f35b3476e295d1ae8a4fca00c69820c3313fa44",
+   "hash": "8ffecb3ef4466db3f4218f46338e5fa903f07cee5bec8e5c93555134f504a9ae",
    "label": "kev",
    "n": 176,
-   "prev": "0f06d6b74c6a7735c84add1ab8bb8209fd3ac250556ff81a0e3fc894e7563a1a",
+   "prev": "c9c2bc120f7065924841b70a19baf5d21db332eb89e9a1129988b9e97f61b5dd",
    "purpose": "derived",
    "run": 1,
    "sha256": "6699977f6a6cdc0284fc52011f39c660c01c4d4cb8642558a78901cca2a9de8c",
@@ -3736,15 +3771,15 @@
    "type": "evidence"
   },
   {
-   "at": "2026-12-28T04:18:36Z",
+   "at": "2026-12-28T07:46:24Z",
    "bytes": 87,
    "cite": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
    "evidence": "E0072",
    "file": "E0072-cve-priority-epss0.txt",
-   "hash": "588cb15e824851a097a2300b1018502f779ea8312034db808f470cf92ff30ab6",
+   "hash": "5734f9bc2b53f69a56486b511653115625360bfceab4319618058fb4c551b56a",
    "label": "epss0",
    "n": 177,
-   "prev": "7bef94029ea26c7dabeadde63f35b3476e295d1ae8a4fca00c69820c3313fa44",
+   "prev": "8ffecb3ef4466db3f4218f46338e5fa903f07cee5bec8e5c93555134f504a9ae",
    "purpose": "derived",
    "run": 1,
    "sha256": "b2e50ff867371aa01f018fa56682252c96837c35aa829c17a3d526d8326a09ff",
