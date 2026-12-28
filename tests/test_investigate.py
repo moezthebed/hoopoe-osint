@@ -24,7 +24,7 @@ class Running(TempCase):
         self.assertIn("no VirusTotal key", self.checks(case)[0]["note"])
         case = self.run_case(self.case(commercial=True, case_id="paid"), never, "virustotal-domain", held=KEYS)
         self.assertIn("commercial", self.checks(case)[0]["note"])
-        case = self.run_case(self.case(commercial=True, licensed=["virustotal"], case_id="licensed"), answer({"data": {}}), "virustotal-domain", held=KEYS)
+        case = self.run_case(self.case(commercial=True, licensed=["virustotal"], case_id="licensed"), answer({"data": {"attributes": {"last_analysis_stats": {}}}}), "virustotal-domain", held=KEYS)
         self.assertEqual(self.checks(case)[0]["status"], "nothing")
 
     def test_private_addresses_are_never_sent(self):
@@ -51,7 +51,9 @@ class Running(TempCase):
         self.assertEqual(self.checks(case, "reverse-dns"), [])
 
     def test_a_site_that_finds_everyone_is_discarded(self):
-        case = self.run_case(self.case(("username", "kestrel")), answer({"login": "anyone", "name": "Anyone"}), "user-github")
+        def echo(url, headers=None, **k):
+            return 200, json.dumps({"login": url.rpartition("/")[2], "name": "Anyone"}).encode()
+        case = self.run_case(self.case(("username", "kestrel")), echo, "user-github")
         self.assertEqual((self.checks(case)[0]["status"], self.facts(case)), ("unreliable", []))
 
     def test_a_hidden_rate_limit_is_a_failure_not_an_absence(self):
@@ -68,7 +70,7 @@ class Running(TempCase):
                 return 200, b'["wrong shape"]'
             return 500, b""
         case = self.run_case(self.case(), fetch, {"crtsh", "registration", "dns"})
-        self.assertEqual({c["source"]: c["status"] for c in self.checks(case)}, {"crtsh": "nothing", "registration": "failed", "dns": "failed"})
+        self.assertEqual({c["source"]: c["status"] for c in self.checks(case)}, {"crtsh": "failed", "registration": "failed", "dns": "failed"})
         self.assertTrue(store.verify(case.folder)["ok"])
 
     def test_maigret_uses_a_fixed_command_and_drops_sites_that_match_a_made_up_name(self):

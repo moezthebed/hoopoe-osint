@@ -44,6 +44,14 @@ def e(value: object) -> str:
     return html.escape(str(value), quote=True)
 
 
+def _derived(result: dict) -> str:
+    """Names that were asked about although they are not targets."""
+    if not any(c["source"] == "lookalikes" and c["status"] != "skipped" for c in result["checks"]):
+        return ""
+    return ("Beyond the exact targets, public DNS was asked whether similar names exist. Those names are not targets, and nothing else was looked up "
+            "about them. Use --skip lookalikes to leave this out.")
+
+
 def _names(result: dict) -> str:
     return ", ".join(t["value"] for t in result["case"]["targets"])
 
@@ -65,9 +73,19 @@ def _headline(result: dict) -> str:
         first = act[0]
         rest = f" {len(act) - 1} more also need{'s' if len(act) == 2 else ''} attention." if len(act) > 1 else ""
         return f"Most urgent: {first['title']} ({first['target']}).{rest}"
+    asked, answered, gaps = coverage(result)
+    if not answered:
+        return "No source answered, so this shows nothing either way. Run it again." if asked else "No source was asked, so this shows nothing either way."
+    missing = f" {gaps} of {asked} checks did not answer fully." if gaps else ""
     if live:
-        return "Nothing urgent was found in the sources that answered."
-    return "The sources that answered held nothing to report."
+        return "Nothing urgent was found in the sources that answered." + missing
+    return "The sources that answered held nothing to report." + missing
+
+
+def coverage(result: dict) -> tuple[int, int, int]:
+    """How many checks were asked, how many answered at least in part, and how many left a gap."""
+    asked = [c["status"] for c in result["checks"] if c["status"] != "skipped"]
+    return len(asked), sum(s in ("found", "nothing", "partial") for s in asked), sum(s not in ("found", "nothing") for s in asked)
 
 
 # ---------------------------------------------------------------- pictures
@@ -169,7 +187,8 @@ def _reopened(f: dict) -> str:
     was = f["reopened"]
     if not was:
         return ""
-    why = "it now also covers " + ", ".join(was["grown"][:5]) if was["grown"] else "it is more serious now"
+    why = "it now also covers " + ", ".join(was["grown"][:5]) if was["grown"] else \
+        "its score rose from {} to {}".format(*was["rose"]) if was["rose"] else "it is more serious now"
     return f"{was['verdict'].capitalize()} by {was['by']} on {was['at'][:10]} ({was['reason']}). Open again because {why}."
 
 
@@ -262,7 +281,8 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
     basis = f'<li>Basis for looking at personal identifiers: {e(scope.PERSON_BASIS[case["person_basis"]])}</li>' if case["person_basis"] else ""
     parts.append(f'<h2>Purpose and limits</h2><div class="box"><ul><li>Purpose: {e(case["purpose"])}</li><li>Authority: {e(case["authority"])}</li>{basis}'
                  f'<li>Accountable: {e(case["accountable"])}</li><li>Case open until {e(case["expires_at"][:10])}. Delete after {e(case["delete_after"][:10])}.</li>'
-                 f'<li>{"Commercial case: sources whose free terms do not cover paid work were left out." if case["commercial"] else "Not marked as commercial work. Some sources used here do not allow paid use on free terms."}</li></ul></div>'
+                 f'<li>{"Commercial case: sources whose free terms do not cover paid work were left out." if case["commercial"] else "Not marked as commercial work. Some sources used here do not allow paid use on free terms."}</li>'
+                 f'{f"<li>{e(_derived(result))}</li>" if _derived(result) else ""}</ul></div>'
                  f'<ul>{"".join(f"<li>{e(x)}</li>" for x in LIMITS)}</ul>')
     rows = "".join(f'<tr id="{e(x["evidence"])}"><td class="id"><a href="evidence/{e(x["file"])}">{e(x["evidence"])}</a></td><td>{e(_title(x["source"]))}, {e(x["label"])}'
                    f'{" (made-up name test)" if x["purpose"] == "control" else " (worked out by Hoopoe)" if x["purpose"] == "derived" else ""}</td>'
@@ -270,8 +290,9 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
                    for x in result["evidence"])
     parts.append(f'<h2>Evidence</h2><details><summary>{len(result["evidence"])} saved answers</summary><div class="scroll"><table><tr><th>Number</th><th>Source</th><th>Collected (UTC)</th>'
                  f'<th>SHA-256</th><th>Link</th></tr>{rows}</table></div></details>')
-    parts.append(f'<h2>Check this report yourself</h2><div class="box"><p>Seal: <code>{e(seal)}</code></p><p>With the case folder and Hoopoe, and no internet connection, run '
-                 f'<code>hoopoe verify {e(case["case_id"])} --seal {e(seal)}</code>. It recomputes every hash and shows anything that was changed, added or removed.</p></div>'
+    parts.append(f'<h2>Check this report yourself</h2><div class="box"><p>Hoopoe printed a seal when it wrote this report. Ask for it from the person who gave you the report. With the case folder and no internet connection, run '
+                 f'<code>hoopoe verify {e(case["case_id"])} --seal SEAL</code>. It recomputes every hash and shows anything that was changed, added, removed or replaced.</p>'
+                 f'<p class="soft">That seal is not shown here, because a file cannot vouch for itself. The evidence behind this report has its own: <code>{e(seal)}</code></p></div>'
                  f'<footer>Made with Hoopoe {__version__}. {_credits({c["source"] for c in asked})}'
                  'Handle by the TLP label at the top.</footer></main>')
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -305,8 +326,9 @@ def to_markdown(result: dict, *, seal: str, summary: dict | None, reviewer: str 
                 f"Confidence: {f['confidence'].lower()} ({_md(f['basis'])}). Evidence: {', '.join(f['evidence'][:12])}. Finding {f['id']}.", ""]
     missed = [c for c in result["checks"] if c["status"] in ("failed", "partial", "skipped", "unreliable", "refused")]
     out += ["## What was not fully checked", ""] + [f"- {_md(_title(c['source']))} for {_md(c['target']) or 'all'}: {_md(c['note']) or STATUS[c['status']]}" for c in missed] + [""]
-    out += ["## Purpose and limits", "", f"- Purpose: {_md(case['purpose'])}", f"- Authority: {_md(case['authority'])}", f"- Accountable: {_md(case['accountable'])}"]
-    out += [f"- {x}" for x in LIMITS] + ["", f"Seal: `{seal}`", ""]
+    out += ["## Purpose and limits", "", f"- Purpose: {_md(case['purpose'])}", f"- Authority: {_md(case['authority'])}", f"- Accountable: {_md(case['accountable'])}",
+            *([f"- {_derived(result)}"] if _derived(result) else [])]
+    out += [f"- {x}" for x in LIMITS] + ["", f"Evidence seal: `{seal}`. It covers the evidence, not this file. To check the report, use the seal Hoopoe printed when it wrote it.", ""]
     return "\n".join(out)
 
 
@@ -323,7 +345,10 @@ def to_csv(result: dict) -> str:
 
 
 def write(case: store.Case, result: dict, *, summary: dict | None = None, reviewer: str | None = None, tlp: str = "AMBER", demo: bool = False) -> dict:
-    """Write every format, then record their hashes. The printed seal covers everything up to the report."""
+    """Write every format, then record their hashes. The seal returned covers the report files too.
+
+    That seal cannot be inside the files, because it is worked out from them. The one inside covers the evidence.
+    """
     if tlp not in TLP:
         raise store.StoreError("the TLP label must be one of: " + ", ".join(TLP))
     if summary:
@@ -332,13 +357,8 @@ def write(case: store.Case, result: dict, *, summary: dict | None = None, review
     public = {k: result[k] for k in ("case", "run", "started", "ended", "findings", "facts", "cves", "checks", "changes", "evidence")}
     files = {
         "report.html": to_html(result, **options), "report.md": to_markdown(result, **options), "observations.csv": to_csv(result),
-        "report.json": json.dumps({"hoopoe": __version__, "seal": case.seal, "tlp": tlp, "reviewed_by": reviewer, "ai_summary": summary, **public},
+        "report.json": json.dumps({"hoopoe": __version__, "evidence_seal": options["seal"], "tlp": tlp, "reviewed_by": reviewer, "ai_summary": summary, **public},
                                   indent=1, ensure_ascii=False) + "\n",
         "report.stix.json": json.dumps(stix.bundle(result, tlp=tlp), indent=1, ensure_ascii=False) + "\n"}
-    hashes = {}
-    for name, body in files.items():
-        data = body.encode("utf-8")
-        store.write_private(case.folder / name, data, replace=True)
-        hashes[name] = store.sha256(data)
-    case.log("report", {"run": result["run"], "files": hashes, "tlp": tlp, "reviewed_by": reviewer})
-    return {"folder": str(case.folder), "seal": options["seal"], "files": hashes}
+    entry = case.save_report({name: body.encode("utf-8") for name, body in files.items()}, {"run": result["run"], "tlp": tlp, "reviewed_by": reviewer})
+    return {"folder": str(case.folder), "seal": entry["hash"], "files": entry["files"]}

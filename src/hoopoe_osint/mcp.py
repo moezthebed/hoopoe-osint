@@ -79,7 +79,10 @@ def write_report(arguments):
 
 
 def check(arguments):
-    return store.verify(_case(arguments).folder)
+    seal = arguments.get("seal")
+    if seal is not None and not isinstance(seal, str):
+        raise store.StoreError("the seal must be text")
+    return store.verify(_case(arguments).folder, seal)
 
 
 TOOLS = {
@@ -90,7 +93,7 @@ TOOLS = {
     "hoopoe_findings": (findings, "Findings from the latest run, with confidence, evidence numbers and gaps.", _CASE, True),
     "hoopoe_evidence": (evidence, "Read one saved source answer.", {**_CASE, "evidence": {"type": "string", "description": "For example E0007"}}, True),
     "hoopoe_report": (write_report, "Write the HTML, Markdown, JSON, CSV and STIX report as an unreviewed draft.", _CASE, False),
-    "hoopoe_verify": (check, "Recompute every hash in a case.", _CASE, True),
+    "hoopoe_verify": (check, "Recompute every hash in a case.", {**_CASE, "seal": {"type": "string", "description": "Optional. The seal printed when the report was written"}}, True),
 }
 
 
@@ -111,7 +114,7 @@ def handle(message: dict) -> dict | None:
         result = {}
     elif method == "tools/list":
         result = {"tools": [{"name": n, "description": d, "annotations": {"readOnlyHint": read, "openWorldHint": n == "hoopoe_run"},
-                             "inputSchema": {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}}
+                             "inputSchema": {"type": "object", "properties": p, "required": [name for name in p if name != "seal"], "additionalProperties": False}}
                             for n, (_, d, p, read) in TOOLS.items()]}
     elif method == "tools/call" and params.get("name") in TOOLS:
         try:

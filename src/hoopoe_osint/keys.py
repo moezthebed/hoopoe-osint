@@ -18,6 +18,7 @@ import urllib.parse
 import webbrowser
 
 from . import net
+from .sources import holds
 
 
 class KeyStoreError(Exception):
@@ -76,17 +77,17 @@ KEYS = {spec.name: spec for spec in (
 
 # name -> (URL, header, prefix, describe)
 _CHECKS = {
-    "GITHUB_TOKEN": ("https://api.github.com/rate_limit", "Authorization", "Bearer ", lambda d: "token accepted"),
-    "VIRUSTOTAL_API_KEY": ("https://www.virustotal.com/api/v3/domains/example.com", "x-apikey", "", lambda d: "key accepted"),
+    "GITHUB_TOKEN": ("https://api.github.com/rate_limit", "Authorization", "Bearer ", lambda d: "token accepted", "rate.limit"),
+    "VIRUSTOTAL_API_KEY": ("https://www.virustotal.com/api/v3/domains/example.com", "x-apikey", "", lambda d: "key accepted", "data.id"),
     "CENSYS_PAT": ("https://api.platform.censys.io/v3/accounts/users/credits", "Authorization", "Bearer ",
-                   lambda d: f"token accepted, {(d.get('result') or {}).get('balance', 'unknown')} credits left"),
-    "ABUSEIPDB_API_KEY": ("https://api.abuseipdb.com/api/v2/check?ipAddress=127.0.0.1", "Key", "", lambda d: "key accepted"),
-    "URLSCAN_API_KEY": ("https://urlscan.io/api/v1/quotas", "API-Key", "", lambda d: "key accepted"),
-    "IPINFO_TOKEN": ("https://api.ipinfo.io/lite/8.8.8.8?token={key}", None, "", lambda d: "token accepted"),
+                   lambda d: f"token accepted, {(d.get('result') or {}).get('balance', 'unknown')} credits left", "result.balance"),
+    "ABUSEIPDB_API_KEY": ("https://api.abuseipdb.com/api/v2/check?ipAddress=127.0.0.1", "Key", "", lambda d: "key accepted", "data.abuseConfidenceScore"),
+    "URLSCAN_API_KEY": ("https://urlscan.io/api/v1/quotas", "API-Key", "", lambda d: "key accepted", "limits"),
+    "IPINFO_TOKEN": ("https://api.ipinfo.io/lite/8.8.8.8?token={key}", None, "", lambda d: "token accepted", "asn"),
     "SHODAN_API_KEY": ("https://api.shodan.io/api-info?key={key}", None, "",
-                       lambda d: f"key accepted, plan '{d.get('plan')}', {d.get('query_credits')} query credits left"),
+                       lambda d: f"key accepted, plan '{d.get('plan')}', {d.get('query_credits')} query credits left", "query_credits"),
     "HIBP_API_KEY": ("https://haveibeenpwned.com/api/v3/subscription/status", "hibp-api-key", "",
-                     lambda d: f"key accepted, plan '{d.get('SubscriptionName')}'"),
+                     lambda d: f"key accepted, plan '{d.get('SubscriptionName')}'", "SubscriptionName"),
 }
 
 
@@ -181,7 +182,7 @@ def status() -> dict[str, bool]:
 
 def check(name: str, value: str, *, fetch=net.get) -> tuple[bool, str]:
     """Ask the provider whether a key works. The message never contains the key."""
-    url, header, prefix, describe = _CHECKS[name]
+    url, header, prefix, describe, needs = _CHECKS[name]
     try:
         code, body = fetch(url.replace("{key}", urllib.parse.quote(value, safe="")), {header: prefix + value} if header else {})
     except net.NetError as exc:
@@ -191,9 +192,12 @@ def check(name: str, value: str, *, fetch=net.get) -> tuple[bool, str]:
     if code != 200:
         return False, f"HTTP {code}: try again later"
     try:
-        message = describe(json.loads(body))
+        answer = json.loads(body)
+        if not holds(answer, needs):
+            raise ValueError
+        message = describe(answer)
     except (AttributeError, KeyError, TypeError, ValueError):
-        message = "key accepted"
+        return False, "the answer was not what this service normally sends, so the key could not be confirmed"
     return True, re.sub(r"[^\x20-\x7e]", "?", message.replace(value, "[KEY REMOVED]"))[:200]
 
 

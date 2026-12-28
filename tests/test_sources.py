@@ -6,7 +6,7 @@ import urllib.parse
 
 from helpers import KEYS, SAMPLE, TempCase, answer, investigate
 from hoopoe_osint import keys, net
-from hoopoe_osint.sources import SOURCES, account_from_url, day, text
+from hoopoe_osint.sources import SOURCES, Unusable, account_from_url, day, text
 
 HOSTS = {
     "dns.google", "rdap.org", "crt.sh", "api.certspotter.com", "web.archive.org", "urlscan.io", "haveibeenpwned.com", "www.ransomlook.io", "www.virustotal.com",
@@ -63,7 +63,7 @@ class Registry(unittest.TestCase):
                 try:
                     for o in runner._read(s, SAMPLE[s.kind], got):
                         self.assertIsInstance(o.value, str)
-                except (AttributeError, KeyError, TypeError, ValueError, IndexError):
+                except (Unusable, AttributeError, KeyError, TypeError, ValueError, IndexError):
                     pass        # the runner records these as "failed"
 
     def test_helpers(self):
@@ -111,7 +111,15 @@ class Network(unittest.TestCase):
         for target in ("http://example.com/", "https://127.0.0.1/", "https://[::1]/", "https://169.254.169.254/", "https://localhost/", "https://box.internal/"):
             with self.subTest(target=target), self.assertRaises(net.NetError):
                 net._PublicHttpsRedirect().redirect_request(request, None, 302, "", {}, target)
-        self.assertIsNotNone(net._PublicHttpsRedirect().redirect_request(request, None, 302, "", {}, "https://rdap.example.com/x"))
+        for address, allowed in (("192.0.43.7", True), ("10.0.0.5", False), ("127.0.0.1", False), ("fe80::1%3", False), ("169.254.169.254", False)):
+            with self.subTest(address=address), mock.patch.object(net.socket, "getaddrinfo", return_value=[(0, 0, 0, "", (address, 443))]):
+                redirect = lambda: net._PublicHttpsRedirect().redirect_request(request, None, 302, "", {}, "https://rdap.example.com/x")
+                if allowed:
+                    self.assertIsNotNone(redirect())
+                else:
+                    self.assertRaises(net.NetError, redirect)
+        with mock.patch.object(net.socket, "getaddrinfo", side_effect=OSError), self.assertRaises(net.NetError):
+            net._PublicHttpsRedirect().redirect_request(request, None, 302, "", {}, "https://nowhere.example.com/x")
 
     def test_errors_never_hold_the_address(self):
         with mock.patch.object(net.urllib.request.OpenerDirector, "open", side_effect=urllib.error.URLError(OSError("https://x/?key=SECRET"))), \

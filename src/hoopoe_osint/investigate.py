@@ -9,11 +9,12 @@ import secrets
 import urllib.parse
 
 from . import keys as keystore
-from . import __version__, local, net, scope, store
-from .sources import SOURCES, UNSTATED, Obs, Req, Source, decode, for_kind, rows, text
+from . import __version__, local, lookalike, net, scope, store
+from .sources import SOURCES, UNSTATED, Obs, Req, Source, Unusable, decode, for_kind, holds, rows, text
 
 WORKERS = 10
-MAX_LOST = 5            # failed lookups in one bundle before the rest are left alone
+MAX_LOST = 5            # failed lookups in one bundle before the rest are left alone; one "slow down" is enough
+LEFT_OUT = "left out with --skip"
 _STATUS = {400: "the source rejected the request", 401: "the key was not accepted",
            402: "the account is out of credits or needs a paid plan",
            403: "refused: the plan or the source does not allow this lookup",
@@ -29,14 +30,20 @@ def scrub(body: bytes, key: str | None) -> bytes:
     return body
 
 
+def _code(code: int, body: bytes) -> int:
+    """Some sites say "too many requests" with another number."""
+    return 429 if code in (400, 403) and _THROTTLED.search(body[:2000]) else code
+
+
 class Runner:
     def __init__(self, case: store.Case, *, held: dict[str, str] | None = None, fetch=net.get, tools: bool = True,
-                 only: set[str] | None = None, progress=lambda text: None, public_only: bool = True):
+                 only: set[str] | None = None, skip: set[str] | None = None, progress=lambda text: None, public_only: bool = True):
         self.case = case
         self.held = keystore.load() if held is None else held
         self.fetch = fetch
         self.tools = tools
         self.only = only
+        self.skip = skip or set()
         self.progress = progress
         self.public_only = public_only      # refuse private IPs; the offline demo turns this off
         self.followed: frozenset[str] = frozenset()
@@ -48,6 +55,8 @@ class Runner:
         """Why a source will be skipped, or None when it can run."""
         if self.only is not None and spec.name not in self.only:
             return "not selected"
+        if spec.name in self.skip:
+            return LEFT_OUT
         data = self.case.data
         if data["commercial"] and spec.terms in ("non-commercial", "paid") and spec.licence_name not in data["licensed"]:
             return "free terms do not cover commercial work" if spec.terms == "non-commercial" else "needs a commercial plan"
@@ -84,8 +93,7 @@ class Runner:
                 failures.append(f"{req.label}: {reply}")
                 continue
             code, body = reply
-            if code in (400, 403) and _THROTTLED.search(body[:2000]):
-                code = 429      # some sites say "too many requests" with another number
+            code = _code(code, body)
             if code in req.empty:
                 got[req.label] = None
             elif code != 200:
@@ -104,7 +112,9 @@ class Runner:
                     failures.append(f"{req.label}: the answer was not in the expected format")
                     continue
                 refused = req.refused(answer) if req.refused else None
-                if refused:
+                if req.form == "json" and not holds(answer, req.needs):
+                    failures.append(f"{req.label}: the answer did not hold what this source normally sends")
+                elif refused:
                     failures.append(f"{req.label}: {refused}")
                 else:
                     got[req.label] = answer
@@ -124,10 +134,15 @@ class Runner:
             if spec.bundle and len(lost) >= MAX_LOST:
                 return net.NetError("not asked, because earlier lookups failed")
             try:
-                return self.fetch(req.url, req.headers, redirects=req.redirects)
+                code, body = self.fetch(req.url, req.headers, redirects=req.redirects)
             except net.NetError as exc:
                 lost.append(req.label)
                 return exc
+            if _code(code, body) == 429:
+                lost.extend([req.label] * MAX_LOST)
+            elif code >= 500:
+                lost.append(req.label)
+            return code, body
 
         if not spec.bundle:
             return [send(req) for req in requests]
@@ -174,6 +189,9 @@ class Runner:
                     return
             got, evidence, failures = self._ask(spec, target, key, "target")
             observations = self._read(spec, target, got)
+        except Unusable as exc:
+            self._check(spec.name, spec.kind, target, "failed", str(exc))
+            return
         except (AttributeError, KeyError, TypeError, ValueError, IndexError) as exc:
             self._check(spec.name, spec.kind, target, "failed", f"the answer had an unexpected shape ({type(exc).__name__})")
             return
@@ -181,12 +199,16 @@ class Runner:
             self._check(spec.name, spec.kind, target, "failed", failures[0], evidence.values())
             return
         self._observe(spec, target, observations, evidence)
-        status = "partial" if failures else ("found" if observations else "nothing")
-        note = "; ".join(x for x in (*failures[:1], spec.remark(target, got) if spec.remark else "") if x)
+        remark = spec.remark(target, got) if spec.remark else ""        # what the answers leave open
+        status = "partial" if failures or remark else ("found" if observations else "nothing")
+        note = "; ".join(x for x in (*failures[:1], remark) if x)
         self._check(spec.name, spec.kind, target, status, note, [*control.values(), *dict.fromkeys(evidence.values())], len(observations))
 
     def tool(self, spec: local.LocalTool, target: str) -> None:
         if (self.only is not None and spec.name not in self.only) or not self._allowed(spec.name, spec.kind, target):
+            return
+        if spec.name in self.skip:
+            self._check(spec.name, spec.kind, target, "skipped", LEFT_OUT)
             return
         try:
             if not self.tools:
@@ -217,6 +239,9 @@ class Runner:
 
     def phone(self, target: str) -> None:
         if (self.only is not None and "phone-plan" not in self.only) or not self._allowed("phone-plan", "phone", target):
+            return
+        if "phone-plan" in self.skip:
+            self._check("phone-plan", "phone", target, "skipped", LEFT_OUT)
             return
         if not local.phone_available():
             self._check("phone-plan", "phone", target, "skipped", 'needs the optional extra: pip install "hoopoe-osint[phone]"')
@@ -253,9 +278,10 @@ class Runner:
     def _enrich_cves(self) -> None:
         """Rank possible vulnerabilities with CISA's exploited list and FIRST's exploit forecast."""
         cves = sorted({e["value"] for e in self._facts("vulnerability")})
-        if not cves or (self.only is not None and "cve-priority" not in self.only):
+        if not cves or "cve-priority" in self.skip or (self.only is not None and "cve-priority" not in self.only):
             return
         known, chance, evidence, failures = {}, {}, [], []
+        listed, scored = False, set()       # what was really answered: no answer is not "not on the list"
         requests = [("kev", "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json")]
         requests += [(f"epss{i // 100}", "https://api.first.org/data/v1/epss?cve=" + ",".join(cves[i:i + 100]))
                      for i in range(0, min(len(cves), 500), 100)]
@@ -265,14 +291,15 @@ class Runner:
                 data = json.loads(body) if code == 200 else None
             except (net.NetError, ValueError):
                 data = None
-            if not isinstance(data, dict):
+            if data is None or not holds(data, "vulnerabilities[]" if label == "kev" else "data[]"):
                 failures.append(f"{label} did not answer")
                 continue
             if label == "kev":      # keep only the entries that matter here, not the whole catalogue
                 data = {"catalogVersion": data.get("catalogVersion"),
                         "vulnerabilities": [v for v in rows(data.get("vulnerabilities")) if v.get("cveID") in cves]}
-                known = {v["cveID"]: v for v in data["vulnerabilities"]}
+                known, listed = {v["cveID"]: v for v in data["vulnerabilities"]}, True
             else:
+                scored.update(url.partition("cve=")[2].split(","))
                 chance.update({r.get("cve"): r.get("epss") for r in rows(data.get("data"))})
             evidence.append(self.case.save_evidence("cve-priority", label, store.canonical_json(data), run=self.run_id,
                                                     target="", cite="https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
@@ -280,14 +307,17 @@ class Runner:
         for cve in cves:
             entry = known.get(cve) or {}
             score = str(chance.get(cve) or "")
-            self.case.log("cve", {"run": self.run_id, "cve": cve, "exploited": cve in known, "name": text(entry.get("vulnerabilityName", ""), 160),
+            self.case.log("cve", {"run": self.run_id, "cve": cve, "exploited": cve in known if listed else None, "forecast": cve in scored, "name": text(entry.get("vulnerabilityName", ""), 160),
                                   "chance": float(score) if re.fullmatch(r"[01](\.\d+)?", score) else None, "evidence": evidence})
         self._check("cve-priority", "host", "", "partial" if failures else "found", "; ".join(failures), evidence, len(cves))
 
     def run(self) -> int:
         """Collect everything for the case. Returns the run number."""
         data = self.case.data
-        self.case.log("run", {"run": self.run_id, "hoopoe": __version__, "tools": self.tools, "only": sorted(self.only) if self.only else None})
+        started = self.case.log("run", lambda entries: {      # numbered under the lock, so two programs never share a run
+            "run": 1 + max((e["run"] for e in entries if e["type"] == "run"), default=0), "hoopoe": __version__, "tools": self.tools,
+            "only": sorted(self.only) if self.only else None})
+        self.run_id = started["run"]
         jobs: list[tuple] = []
         for item in data["targets"]:
             kind, value = item["kind"], item["value"]
@@ -334,7 +364,8 @@ def plan(case: dict, held: dict[str, str]) -> list[dict]:
                 blocked = "no key"
             elif spec.unsuitable and spec.unsuitable(item["value"]):
                 blocked = "not suitable"
-            result.append({"target": item["value"], "source": spec.name, "title": spec.title, "skipped": blocked})
+            result.append({"target": item["value"], "source": spec.name, "title": spec.title, "skipped": blocked,
+                           **({"asks_dns_about": list(lookalike.variants(item["value"]))} if spec.name == "lookalikes" and not blocked else {})})
     return result
 
 

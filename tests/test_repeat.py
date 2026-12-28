@@ -59,6 +59,26 @@ class Repeat(TempCase):
         analyse._apply_judgements([found], self.host.entries)
         self.assertIsNone(found["judgement"])
 
+    def score(self, run, value, fact="abuse"):
+        self.host.log("run", {"run": run})
+        detail = {"score": value} if fact == "abuse" else {"malicious": value, "vendors": 92}
+        self.host.log("observation", {"run": run, "kind": "host", "target": "8.8.8.8", "fact": fact, "value": f"score {value}", "detail": detail, "state": "observed", "when": None,
+                                      "source": "abuseipdb", "grade": "community", "origins": ["abuseipdb"], "evidence": ["E0001"]})
+        self.host.log("check", {"run": run, "source": "abuseipdb", "kind": "host", "target": "8.8.8.8", "status": "found", "note": "", "evidence": [], "found": 1})
+        return analyse.analyse(self.host)["findings"][0]
+
+    def test_a_dismissal_does_not_hide_a_higher_score(self):
+        for fact, first, close, high in (("abuse", 80, 85, 100), ("reputation", 6, 8, 30)):
+            with self.subTest(fact=fact):
+                self.host = self.case(("host", "8.8.8.8"), case_id=f"score-{fact}")
+                f = self.score(1, first, fact)
+                self.host.log("judgement", {"finding": f["id"], "verdict": "dismissed", "by": "A", "reason": "Known", "severity": f["severity"], "items": f["items"], "measure": f["measure"]})
+                f = self.score(2, close, fact)
+                self.assertEqual((f["judgement"]["verdict"], f["new"]), ("dismissed", False))
+                f = self.score(3, high, fact)
+                self.assertEqual((f["judgement"], f["new"], f["added"]), (None, True, [f"now {high}, was {close}"]))
+                self.assertIn(f"its score rose from {first} to {high}", report._reopened(f))
+
     def test_decisions_from_version_1_0_still_count(self):
         found = self.ports(3306)[1]
         self.host.log("judgement", {"finding": found["id"], "verdict": "confirmed", "by": "A", "reason": "Seen"})

@@ -38,6 +38,10 @@ class Obs:
     origins: tuple[str, ...] = ()       # datasets behind it, when they differ from the source's own
 
 
+class Unusable(Exception):
+    """A source answered, but not in a way that shows anything. The message is safe to store."""
+
+
 @dataclasses.dataclass(frozen=True)
 class Req:
     label: str
@@ -47,6 +51,7 @@ class Req:
     empty: tuple[int, ...] = (404,)     # status codes that mean "nothing held"
     form: str = "json"
     refused: Callable[[Any], str | None] | None = None      # reads a failure that came with HTTP 200
+    needs: str = ""                     # what a real answer always holds, such as "data.score" or "results[]"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -69,6 +74,17 @@ class Source:
     bundle: bool = False                # many small questions: ask them together and save the answers in one file
     unsuitable: Callable[[str], str | None] | None = None           # why this target cannot be asked about
     remark: Callable[[str, dict[str, Any]], str] | None = None      # what the answers leave out
+
+
+def holds(answer: Any, needs: str) -> bool:
+    """Whether an answer has the part a result would be in. Without it, "nothing found" would be a guess."""
+    if needs == "null":
+        return True         # this source says "nobody" with a bare null
+    for name in filter(None, needs.removesuffix("[]").split(".")):
+        if not isinstance(answer, dict) or name not in answer:
+            return False
+        answer = answer[name]
+    return isinstance(answer, list) if needs.endswith("[]") else answer is not None
 
 
 def q(value: str) -> str:
@@ -199,6 +215,8 @@ def _lookalike_endings(got: dict[str, Any], status: int) -> set[str]:
 def _lookalike_parse(name: str, got: dict[str, Any]) -> list[Obs]:
     """An MX question answers two things at once: whether the name exists, and whether it has a mail server."""
     out, tested = [], _lookalike_endings(got, 3)
+    if not any(o in got and got[o].get("Status") in (0, 3) and o.partition(".")[2] in tested for o in lookalike.variants(name)):
+        raise Unusable("DNS gave no usable answer for any similar name")
     for other, change in lookalike.variants(name).items():
         if other not in got or got[other].get("Status") != 0 or other.partition(".")[2] not in tested:
             continue
@@ -213,7 +231,7 @@ def _lookalike_remark(name: str, got: dict[str, Any]) -> str:
     unclear = sum(got[o].get("Status") not in (0, 3) for o in lookalike.variants(name) if o in got)
     open_ended = sorted(_lookalike_endings(got, 0))
     return "; ".join(x for x in (
-        f"{unclear} similar name{' has' if unclear == 1 else 's have'} broken DNS, so nothing was concluded" if unclear else "",
+        f"{unclear} similar name{' has' if unclear == 1 else 's have'} broken DNS, so nothing is known about {'it' if unclear == 1 else 'them'}" if unclear else "",
         f"names ending in {', '.join('.' + o for o in open_ended)} were not used, because a made-up one existed too" if open_ended else "") if x)
 
 
@@ -228,6 +246,8 @@ def _vcard_name(entity: dict) -> str:
 
 def _rdap_domain(name: str, got: dict[str, Any]) -> list[Obs]:
     d = got["rdap"]
+    if not any(k in d for k in ("objectClassName", "ldhName", "events", "entities")):
+        raise Unusable("the answer was not a registration record")
     out = []
     for entity in rows(d.get("entities")):
         if "registrar" in (entity.get("roles") or []) and _vcard_name(entity):
@@ -315,7 +335,9 @@ def _hibp(subject: str, got: dict[str, Any]) -> list[Obs]:
 
 
 def _hibp_domain(name: str, got: dict[str, Any]) -> list[Obs]:
-    aliases = got["aliases"] if isinstance(got["aliases"], dict) else {}
+    aliases = got["aliases"]
+    if not isinstance(aliases, dict) or not aliases or not all(isinstance(names, list) for names in aliases.values()):
+        raise Unusable("the answer was not a list of mailboxes")
     return [Obs("breach.mailbox", f"{text(alias, 64)}@{name}", {"breaches": [text(b, 60) for b in names][:30]})
             for alias, names in sorted(aliases.items()) if isinstance(names, list)][:MAX_LIST]
 
@@ -450,7 +472,10 @@ def _ipinfo(address: str, got: dict[str, Any]) -> list[Obs]:
 
 
 def _tor(address: str, got: dict[str, Any]) -> list[Obs]:
-    if address in str(got["list"]).split():
+    listed = str(got["list"]).split()
+    if not any(re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", line) for line in listed):
+        raise Unusable("the answer was not a list of addresses")
+    if address in listed:
         return [Obs("tor.exit", "listed as a Tor exit")]
     return []
 
@@ -459,6 +484,8 @@ def _tor(address: str, got: dict[str, Any]) -> list[Obs]:
 
 def _xposed(address: str, got: dict[str, Any]) -> list[Obs]:
     found = got["analytics"]["ExposedBreaches"]         # a missing field is a broken answer, not "no breaches"
+    if found and not isinstance(found["breaches_details"], list):
+        raise Unusable("the answer was not a list of breaches")
     out, named = [], set()
     for b in rows(found["breaches_details"]) if found else []:
         labels = str(b.get("xposed_data") or "").split(";")
@@ -490,7 +517,9 @@ def _gravatar(subject: str, got: dict[str, Any]) -> list[Obs]:
 
 
 def _pgp(address: str, got: dict[str, Any]) -> list[Obs]:
-    return [Obs("pgp.key", "a public encryption key is published for this address")] if got.get("key") else []
+    if "BEGIN PGP PUBLIC KEY BLOCK" not in got["key"]:
+        raise Unusable("the answer was not an encryption key")
+    return [Obs("pgp.key", "a public encryption key is published for this address")]
 
 
 def _mail_domain(address: str, got: dict[str, Any]) -> list[Obs]:
@@ -517,13 +546,18 @@ def account_from_url(url: str) -> str | None:
     return None
 
 
-def _site(slug, title, url, page, read, *, also=None, form="json", empty=(404,), key=None, redirects=False):
+def _site(slug, title, url, page, read, *, also=None, form="json", empty=(404,), key=None, redirects=False, who=(), needs=""):
     """A username site. `read(name, data)` returns (fields, links) or None when there is no such account.
 
-    `also` is a second address, for sites that keep organisations apart from people.
+    `also` is a second address, for sites that keep organisations apart from people. `who` names the fields that
+    repeat the account name. An answer that does not name the account we asked about is not a match.
     """
     def parse(name, got):
         label = next(iter(got))
+        if got[label] is None:
+            return []
+        if who and not any(_same(str(got[label].get(field) or "").removesuffix(".bsky.social"), name) for field in who):
+            raise Unusable("the answer did not name this account")
         result = read(name, got[label])
         if result is None:
             return []
@@ -532,7 +566,7 @@ def _site(slug, title, url, page, read, *, also=None, form="json", empty=(404,),
         return [Obs("account", fields.pop("profile", None) or page(name), {"site": title, **fields}, "possible", when=created, proof=(label,))] + _links(links)
 
     return Source(f"user-{slug}", "username", f"{title} account", slug, "community",
-                  lambda s, k: [Req(label, make(s), {"Authorization": f"Bearer {k}"} if k else {}, redirects, empty, form)
+                  lambda s, k: [Req(label, make(s), {"Authorization": f"Bearer {k}"} if k else {}, redirects, empty, form, needs=needs)
                                 for label, make in (("profile", url), ("organisation", also)) if make],
                   parse, page, key=key, key_required=False, control=True)
 
@@ -554,6 +588,10 @@ def _read_dev(name, d):
 
 
 def _read_keybase(name, d):
+    if "them" not in d and d["status"]["name"] == "INPUT_ERROR":
+        return None         # Keybase does not allow such a name, so nobody has it
+    if not isinstance(d["them"], list):
+        raise Unusable("the answer was not a list of accounts")
     person = next((p for p in rows(d.get("them")) if _same((p.get("basics") or {}).get("username"), name)), None)
     if person is None:
         return None
@@ -570,69 +608,81 @@ def _read_mastodon(name, d):
 
 def _read_telegram(name, page):
     found = re.search(r'property="og:title" content="([^"]*)"', page)
-    if "tgme_page_title" not in page or not found or found.group(1).startswith("Telegram: "):
+    if "tgme_page" not in page or not found:
+        raise Unusable("the answer was not a Telegram page")
+    if "tgme_page_title" not in page or found.group(1).startswith("Telegram: "):
         return None
     return {"name": text(found.group(1), 120)}, []
 
 
 def _read_steam(name, page):
     found = re.search(r"<steamID><!\[CDATA\[(.*?)\]\]>", page)
-    return ({"name": text(found.group(1), 120)}, []) if found and "<steamID64>" in page else None
+    if found and "<steamID64>" in page:
+        return {"name": text(found.group(1), 120)}, []
+    if "<error>" not in page:
+        raise Unusable("the answer was not a Steam profile")
+    return None
+
+
+def _read_soundcloud(name, page):
+    found = re.search(r'property="og:title" content="([^"]+)"', page)
+    if not found:
+        raise Unusable("the answer was not a SoundCloud page")
+    return {"name": text(found.group(1), 120)}, []
 
 
 SITES = [
     _site("github", "GitHub", lambda s: f"https://api.github.com/users/{q(s)}", lambda s: f"https://github.com/{q(s)}",
-          _read_github, key="GITHUB_TOKEN"),
+          _read_github, key="GITHUB_TOKEN", who=("login",)),
     _site("gitlab", "GitLab", lambda s: f"https://gitlab.com/api/v4/users?username={q(s)}", lambda s: f"https://gitlab.com/{q(s)}",
-          lambda n, d: next(((pick(u, "name", "state"), []) for u in rows(d) if _same(u.get("username"), n)), None)),
+          lambda n, d: next(((pick(u, "name", "state"), []) for u in rows(d) if _same(u.get("username"), n)), None), needs="[]"),
     _site("codeberg", "Codeberg", lambda s: f"https://codeberg.org/api/v1/users/{q(s)}", lambda s: f"https://codeberg.org/{q(s)}",
           lambda n, d: ({**pick(d, "full_name", "location", "description"), "created": d.get("created")},
-                        [d["website"]] if d.get("website") else [])),
+                        [d["website"]] if d.get("website") else []), who=("login", "username")),
     _site("launchpad", "Launchpad", lambda s: f"https://api.launchpad.net/1.0/~{q(s)}", lambda s: f"https://launchpad.net/~{q(s)}",
-          lambda n, d: ({**pick(d, "display_name"), "created": d.get("date_created")}, [])),
+          lambda n, d: ({**pick(d, "display_name"), "created": d.get("date_created")}, []), who=("name",)),
     _site("dockerhub", "Docker Hub", lambda s: f"https://hub.docker.com/v2/users/{q(s)}/", lambda s: f"https://hub.docker.com/u/{q(s)}",
-          lambda n, d: ({**pick(d, "full_name", "location", "company"), "created": d.get("date_joined")}, []), redirects=True),
+          lambda n, d: ({**pick(d, "full_name", "location", "company"), "created": d.get("date_joined")}, []), redirects=True, who=("username", "orgname")),
     _site("npm", "npm", lambda s: f"https://registry.npmjs.org/-/v1/search?size=20&text=maintainer:{q(s)}",
           lambda s: f"https://www.npmjs.com/~{q(s)}",
           lambda n, d: ({"packages": d.get("total")}, []) if any(_same(m.get("username"), n) for o in rows(d.get("objects"))
-                        for m in rows((o.get("package") or {}).get("maintainers"))) else None),
+                        for m in rows((o.get("package") or {}).get("maintainers"))) else None, needs="objects[]"),
     _site("huggingface", "Hugging Face", lambda s: f"https://huggingface.co/api/users/{q(s)}/overview",
           lambda s: f"https://huggingface.co/{q(s)}", lambda n, d: ({**pick(d, "fullname"), "created": d.get("createdAt")}, []), redirects=True,
-          also=lambda s: f"https://huggingface.co/api/organizations/{q(s)}/overview"),
+          also=lambda s: f"https://huggingface.co/api/organizations/{q(s)}/overview", who=("user", "name")),
     _site("stackoverflow", "Stack Overflow", lambda s: f"https://api.stackexchange.com/2.3/users?site=stackoverflow&pagesize=30&inname={q(s)}",
           lambda s: f"https://stackoverflow.com/users?tab=Reputation&filter=all&search={q(s)}",
           lambda n, d: next((({**pick(u, "reputation", "location"), "profile": text(u.get("link", "")), "created": u.get("creation_date")}, [])
-                             for u in rows(d.get("items")) if _same(u.get("display_name"), n)), None)),
-    _site("devto", "DEV", lambda s: f"https://dev.to/api/users/by_username?url={q(s)}", lambda s: f"https://dev.to/{q(s)}", _read_dev),
+                             for u in rows(d.get("items")) if _same(u.get("display_name"), n)), None), needs="items[]"),
+    _site("devto", "DEV", lambda s: f"https://dev.to/api/users/by_username?url={q(s)}", lambda s: f"https://dev.to/{q(s)}", _read_dev, who=("username",)),
     _site("hackernews", "Hacker News", lambda s: f"https://hacker-news.firebaseio.com/v0/user/{q(s)}.json",
           lambda s: f"https://news.ycombinator.com/user?id={q(s)}",
-          lambda n, d: ({**pick(d, "about", "karma"), "created": d.get("created")}, []) if d else None),
+          lambda n, d: ({**pick(d, "about", "karma"), "created": d.get("created")}, []), who=("id",), needs="null"),
     _site("codeforces", "Codeforces", lambda s: f"https://codeforces.com/api/user.info?handles={q(s)}",
           lambda s: f"https://codeforces.com/profile/{q(s)}", empty=(400, 404),
           read=lambda n, d: next(((pick(u, "country", "organization") | {"created": u.get("registrationTimeSeconds")}, [])
-                                  for u in rows(d.get("result"))), None)),
+                                  for u in rows(d.get("result")) if _same(u.get("handle"), n)), None), needs="result[]"),
     _site("bluesky", "Bluesky", lambda s: f"https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={q(s)}.bsky.social",
           lambda s: f"https://bsky.app/profile/{q(s)}.bsky.social", empty=(400, 404),
-          read=lambda n, d: ({**pick(d, "displayName", "description", "followersCount"), "created": d.get("createdAt")}, [])),
+          read=lambda n, d: ({**pick(d, "displayName", "description", "followersCount"), "created": d.get("createdAt")}, []), who=("handle",)),
     _site("mastodon", "Mastodon", lambda s: f"https://mastodon.social/api/v1/accounts/lookup?acct={q(s)}",
-          lambda s: f"https://mastodon.social/@{q(s)}", _read_mastodon),
+          lambda s: f"https://mastodon.social/@{q(s)}", _read_mastodon, who=("username",)),
     _site("telegram", "Telegram", lambda s: f"https://t.me/{q(s)}", lambda s: f"https://t.me/{q(s)}", _read_telegram, form="text"),
     _site("keybase", "Keybase", lambda s: f"https://keybase.io/_/api/1.0/user/lookup.json?fields=basics,profile,proofs_summary&usernames={q(s)}",
           lambda s: f"https://keybase.io/{q(s)}", _read_keybase),
     _site("wikipedia", "Wikipedia", lambda s: "https://en.wikipedia.org/w/api.php?action=query&list=users&format=json"
           f"&usprop=editcount%7Cregistration&ususers={q(s)}", lambda s: f"https://en.wikipedia.org/wiki/User:{q(s)}",
           lambda n, d: next((({**pick(u, "editcount"), "created": u.get("registration")}, [])
-                             for u in rows((d.get("query") or {}).get("users")) if u.get("userid")), None)),
+                             for u in rows((d.get("query") or {}).get("users")) if u.get("userid")), None), needs="query.users[]"),
     _site("lichess", "Lichess", lambda s: f"https://lichess.org/api/user/{q(s)}", lambda s: f"https://lichess.org/@/{q(s)}",
-          lambda n, d: ({**pick(d.get("profile"), "bio", "location", "flag"), "created": d.get("createdAt")}, [])),
+          lambda n, d: ({**pick(d.get("profile"), "bio", "location", "flag"), "created": d.get("createdAt")}, []), who=("id", "username")),
     _site("chesscom", "Chess.com", lambda s: f"https://api.chess.com/pub/player/{q(s.lower())}",
           lambda s: f"https://www.chess.com/member/{q(s)}",
-          lambda n, d: ({**pick(d, "name", "location", "followers"), "created": d.get("joined")}, [])),
+          lambda n, d: ({**pick(d, "name", "location", "followers"), "created": d.get("joined")}, []), who=("username",)),
     _site("steam", "Steam", lambda s: f"https://steamcommunity.com/id/{q(s)}/?xml=1", lambda s: f"https://steamcommunity.com/id/{q(s)}",
           _read_steam, form="text"),
     _site("soundcloud", "SoundCloud", lambda s: f"https://soundcloud.com/{q(s)}", lambda s: f"https://soundcloud.com/{q(s)}",
-          lambda n, p: ({"name": text(m.group(1), 120)}, []) if (m := re.search(r'property="og:title" content="([^"]+)"', p)) else None,
-          form="text"),
+          _read_soundcloud, form="text"),
 ]
 
 
@@ -663,35 +713,35 @@ SOURCES = {s.name: s for s in [
            _one("rdap", lambda s, k: f"https://rdap.org/domain/{q(s)}", redirects=True, accept="application/rdap+json, application/json"),
            _rdap_domain, lambda s: f"https://rdap.org/domain/{q(s)}"),
     Source("crtsh", "domain", "Certificate logs (crt.sh)", "certificate-logs", "aggregator",
-           _one("certs", lambda s, k: f"https://crt.sh/?q={q(s)}&output=json&exclude=expired"), _crtsh,
+           _one("certs", lambda s, k: f"https://crt.sh/?q={q(s)}&output=json&exclude=expired", needs="[]"), _crtsh,
            lambda s: f"https://crt.sh/?q={q(s)}"),
     Source("certspotter", "domain", "Certificate logs (Cert Spotter)", "certificate-logs", "aggregator",
            _one("certs", lambda s, k: f"https://api.certspotter.com/v1/issuances?domain={q(s)}&include_subdomains=true"
-                                      "&expand=dns_names&expand=issuer"), _certspotter,
+                                      "&expand=dns_names&expand=issuer", needs="[]"), _certspotter,
            lambda s: "https://sslmate.com/certspotter/"),
     Source("wayback", "domain", "Internet Archive history", "internet-archive", "aggregator",
-           lambda s, k: [Req("first", f"https://web.archive.org/cdx/search/cdx?url={q(s)}&output=json&limit=1&fl=timestamp,original"),
-                         Req("last", f"https://web.archive.org/cdx/search/cdx?url={q(s)}&output=json&limit=-1&fl=timestamp,original")],
+           lambda s, k: [Req("first", f"https://web.archive.org/cdx/search/cdx?url={q(s)}&output=json&limit=1&fl=timestamp,original", needs="[]"),
+                         Req("last", f"https://web.archive.org/cdx/search/cdx?url={q(s)}&output=json&limit=-1&fl=timestamp,original", needs="[]")],
            _wayback, lambda s: f"https://web.archive.org/web/*/{q(s)}"),
     Source("urlscan", "domain", "Past public website scans", "urlscan", "aggregator",
-           _one("search", lambda s, k: f"https://urlscan.io/api/v1/search?q={q('page.domain:' + s)}&size=100", header="API-Key"),
+           _one("search", lambda s, k: f"https://urlscan.io/api/v1/search?q={q('page.domain:' + s)}&size=100", header="API-Key", needs="results[]"),
            _urlscan, lambda s: f"https://urlscan.io/domain/{q(s)}", key="URLSCAN_API_KEY", key_required=False),
     Source("site-breaches", "domain", "Known breaches of this website", "breach-catalogues", "aggregator",
-           _one("breaches", lambda s, k: f"https://haveibeenpwned.com/api/v3/breaches?Domain={q(s)}"), _hibp,
+           _one("breaches", lambda s, k: f"https://haveibeenpwned.com/api/v3/breaches?Domain={q(s)}", needs="[]"), _hibp,
            lambda s: "https://haveibeenpwned.com/PwnedWebsites"),
     Source("ransomware-posts", "domain", "Ransomware leak-site posts naming this domain", "ransomlook", "aggregator",
-           _one("search", lambda s, k: f"https://www.ransomlook.io/api/search?q={q(s)}"), _ransomlook,
+           _one("search", lambda s, k: f"https://www.ransomlook.io/api/search?q={q(s)}", needs="posts[]"), _ransomlook,
            lambda s: "https://www.ransomlook.io/", terms="ok", note="Data: RansomLook, CC BY 4.0"),
     Source("virustotal-domain", "domain", "VirusTotal reputation", "virustotal", "aggregator",
-           _one("report", lambda s, k: f"https://www.virustotal.com/api/v3/domains/{q(s)}", header="x-apikey"),
+           _one("report", lambda s, k: f"https://www.virustotal.com/api/v3/domains/{q(s)}", header="x-apikey", needs="data.attributes.last_analysis_stats"),
            _virustotal, lambda s: f"https://www.virustotal.com/gui/domain/{q(s)}", key="VIRUSTOTAL_API_KEY",
            terms="non-commercial", licence_name="virustotal", note="The free key may not be used in commercial work"),
     Source("shodan-dns", "domain", "Subdomains Shodan has seen", "shodan", "aggregator",
-           _one("dns", lambda s, k: f"https://api.shodan.io/dns/domain/{q(s)}?key={q(k)}"), _shodan_dns,
+           _one("dns", lambda s, k: f"https://api.shodan.io/dns/domain/{q(s)}?key={q(k)}", needs="subdomains[]"), _shodan_dns,
            lambda s: f"https://www.shodan.io/domain/{q(s)}", key="SHODAN_API_KEY", terms="paid", licence_name="shodan",
            note="Uses 1 Shodan query credit"),
     Source("github-code", "domain", "Public code that mentions this domain", "github", "community",
-           _one("code", lambda s, k: "https://api.github.com/search/code?per_page=30&q=" + q(f'"{s}"'), **_GH),
+           _one("code", lambda s, k: "https://api.github.com/search/code?per_page=30&q=" + q(f'"{s}"'), needs="items[]", **_GH),
            _github_code, lambda s: "https://github.com/search?type=code&q=" + q(f'"{s}"'), key="GITHUB_TOKEN"),
     Source("domain-mailboxes", "domain", "Breached mailboxes on a domain you verified", "breach-catalogues", "aggregator",
            _one("aliases", lambda s, k: f"https://haveibeenpwned.com/api/v3/breacheddomain/{q(s)}", header="hibp-api-key"),
@@ -701,39 +751,39 @@ SOURCES = {s.name: s for s in [
            _one("ptr", lambda s, k: "https://dns.google/resolve?type=PTR&name=" + q(ipaddress.ip_address(s).reverse_pointer), empty=(), refused=_dns_refused),
            _ptr, lambda s: f"https://dns.google/query?name={q(s)}&rr_type=PTR"),
     Source("ip-registration", "host", "IP address registration", "registry", "authoritative",
-           _one("rdap", lambda s, k: f"https://rdap.org/ip/{q(s)}", redirects=True, accept="application/rdap+json, application/json"),
+           _one("rdap", lambda s, k: f"https://rdap.org/ip/{q(s)}", redirects=True, needs="startAddress", accept="application/rdap+json, application/json"),
            _rdap_ip, lambda s: f"https://rdap.org/ip/{q(s)}"),
     Source("routing", "host", "Internet routing and abuse contact", "ripe-stat", "aggregator",
-           lambda s, k: [Req("network", f"https://stat.ripe.net/data/network-info/data.json?resource={q(s)}"),
-                         Req("abuse", f"https://stat.ripe.net/data/abuse-contact-finder/data.json?resource={q(s)}")],
+           lambda s, k: [Req("network", f"https://stat.ripe.net/data/network-info/data.json?resource={q(s)}", needs="data"),
+                         Req("abuse", f"https://stat.ripe.net/data/abuse-contact-finder/data.json?resource={q(s)}", needs="data")],
            _ripe, lambda s: f"https://stat.ripe.net/{q(s)}"),
     Source("internetdb", "host", "Open ports Shodan has seen (InternetDB)", "shodan", "aggregator",
-           _one("host", lambda s, k: f"https://internetdb.shodan.io/{q(s)}"), _internetdb,
+           _one("host", lambda s, k: f"https://internetdb.shodan.io/{q(s)}", needs="ports[]"), _internetdb,
            lambda s: f"https://internetdb.shodan.io/{q(s)}", terms="non-commercial", licence_name="shodan-internetdb",
            note="Shodan lists commercial InternetDB use under its Enterprise plan"),
     Source("greynoise", "host", "Internet scanning activity", "greynoise", "aggregator",
-           _one("ip", lambda s, k: f"https://api.greynoise.io/v3/community/{q(s)}"), _greynoise,
+           _one("ip", lambda s, k: f"https://api.greynoise.io/v3/community/{q(s)}", needs="noise"), _greynoise,
            lambda s: f"https://viz.greynoise.io/ip/{q(s)}", terms="non-commercial", licence_name="greynoise",
            note="Free access is offered for non-commercial purposes", ipv4_only=True),
     Source("tor-exits", "host", "Tor exit list", "tor-project", "authoritative",
            _one("list", lambda s, k: "https://check.torproject.org/torbulkexitlist", form="text"), _tor,
            lambda s: "https://check.torproject.org/torbulkexitlist"),
     Source("shodan-host", "host", "Services Shodan has seen", "shodan", "aggregator",
-           _one("host", lambda s, k: f"https://api.shodan.io/shodan/host/{q(s)}?key={q(k)}"), _shodan_host,
+           _one("host", lambda s, k: f"https://api.shodan.io/shodan/host/{q(s)}?key={q(k)}", needs="data[]"), _shodan_host,
            lambda s: f"https://www.shodan.io/host/{q(s)}", key="SHODAN_API_KEY", terms="paid", licence_name="shodan"),
     Source("censys-host", "host", "Services Censys has seen", "censys", "aggregator",
            _one("host", lambda s, k: f"https://api.platform.censys.io/v3/global/asset/host/{q(s)}", header="Authorization",
-                prefix="Bearer ", accept="application/vnd.censys.api.v3.host.v1+json"), _censys,
+                prefix="Bearer ", accept="application/vnd.censys.api.v3.host.v1+json", needs="result.resource"), _censys,
            lambda s: f"https://platform.censys.io/hosts/{q(s)}", key="CENSYS_PAT", note="Uses 1 Censys credit"),
     Source("virustotal-ip", "host", "VirusTotal reputation", "virustotal", "aggregator",
-           _one("report", lambda s, k: f"https://www.virustotal.com/api/v3/ip_addresses/{q(s)}", header="x-apikey"),
+           _one("report", lambda s, k: f"https://www.virustotal.com/api/v3/ip_addresses/{q(s)}", header="x-apikey", needs="data.attributes.last_analysis_stats"),
            _virustotal, lambda s: f"https://www.virustotal.com/gui/ip-address/{q(s)}", key="VIRUSTOTAL_API_KEY",
            terms="non-commercial", licence_name="virustotal", note="The free key may not be used in commercial work"),
     Source("abuseipdb", "host", "Abuse reports", "abuseipdb", "community",
-           _one("check", lambda s, k: f"https://api.abuseipdb.com/api/v2/check?ipAddress={q(s)}&maxAgeInDays=90", header="Key"),
+           _one("check", lambda s, k: f"https://api.abuseipdb.com/api/v2/check?ipAddress={q(s)}&maxAgeInDays=90", header="Key", needs="data.abuseConfidenceScore"),
            _abuseipdb, lambda s: f"https://www.abuseipdb.com/check/{q(s)}", key="ABUSEIPDB_API_KEY"),
     Source("ipinfo", "host", "Network owner and country", "ipinfo", "aggregator",
-           _one("ip", lambda s, k: f"https://api.ipinfo.io/lite/{q(s)}?token={q(k)}"), _ipinfo,
+           _one("ip", lambda s, k: f"https://api.ipinfo.io/lite/{q(s)}?token={q(k)}", needs="ip"), _ipinfo,
            lambda s: f"https://ipinfo.io/{q(s)}", key="IPINFO_TOKEN"),
 
     Source("email-breaches", "email", "Breaches listing this address (XposedOrNot)", "breach-catalogues", "aggregator",
@@ -742,10 +792,10 @@ SOURCES = {s.name: s for s in [
            note="Free for unpaid work that credits XposedOrNot"),
     Source("hibp-email", "email", "Breaches listing this address (Have I Been Pwned)", "breach-catalogues", "aggregator",
            _one("breaches", lambda s, k: f"https://haveibeenpwned.com/api/v3/breachedaccount/{q(s)}?truncateResponse=false",
-                header="hibp-api-key"), _hibp, lambda s: "https://haveibeenpwned.com/", key="HIBP_API_KEY",
+                header="hibp-api-key", needs="[]"), _hibp, lambda s: "https://haveibeenpwned.com/", key="HIBP_API_KEY",
            terms="paid", licence_name="hibp"),
     Source("email-gravatar", "email", "Gravatar profile for this address", "gravatar", "aggregator",
-           _one("profile", lambda s, k: "https://api.gravatar.com/v3/profiles/" + hashlib.sha256(s.lower().encode()).hexdigest()),
+           _one("profile", lambda s, k: "https://api.gravatar.com/v3/profiles/" + hashlib.sha256(s.lower().encode()).hexdigest(), needs="hash"),
            _gravatar, lambda s: "https://gravatar.com/" + hashlib.sha256(s.lower().encode()).hexdigest()),
     Source("pgp-key", "email", "Published encryption key", "openpgp-keyserver", "authoritative",
            _one("key", lambda s, k: f"https://keys.openpgp.org/vks/v1/by-email/{q(s)}", form="text"), _pgp,
@@ -756,7 +806,7 @@ SOURCES = {s.name: s for s in [
 
     *SITES,
     Source("user-gravatar", "username", "Gravatar account", "gravatar", "community",
-           _one("profile", lambda s, k: f"https://api.gravatar.com/v3/profiles/{q(s)}"), _gravatar,
+           _one("profile", lambda s, k: f"https://api.gravatar.com/v3/profiles/{q(s)}", needs="hash"), _gravatar,
            lambda s: f"https://gravatar.com/{q(s)}", control=True),
 ]}
 

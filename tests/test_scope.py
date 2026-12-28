@@ -18,6 +18,19 @@ class Targets(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(scope.ScopeError):
                 scope.canonical(kind, value)
 
+    def test_a_name_with_two_readings_is_refused(self):
+        for value in ("faß.example", "βόλος.example", "FAẞ.example", "a\u200db.example", "\uff45xample.com", "xn--fa-hia.example"):
+            with self.subTest(value=value):
+                if value.startswith("xn--"):
+                    self.assertEqual(scope.canonical("domain", value), value)
+                    continue
+                for kind, given in (("domain", value), ("email", "a@" + value)):
+                    with self.assertRaises(scope.ScopeError) as caught:
+                        scope.canonical(kind, given)
+                    self.assertIn("xn--", str(caught.exception))
+        for value, wanted in (("Bücher.example", "xn--bcher-kva.example"), ("bu\u0308cher.example", "xn--bcher-kva.example"), ("日本語.example", "xn--wgv71a119e.example")):
+            self.assertEqual(scope.canonical("domain", value), wanted)
+
     def test_detect(self):
         for value, kind in (("example.com", "domain"), ("8.8.8.8", "host"), ("a@example.com", "email"), ("@name", "username"), ("name", "username"), ("+61255501234", "phone")):
             self.assertEqual(scope.detect(value)[0], kind)

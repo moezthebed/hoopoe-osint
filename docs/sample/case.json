@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "case_id": "demo-20261228-074624",
-  "created_at": "2026-12-28T07:46:24Z",
-  "expires_at": "2027-01-27T07:46:24Z",
-  "delete_after": "2027-04-27T07:46:24Z",
+  "case_id": "demo-20261228-080239",
+  "created_at": "2026-12-28T08:02:39Z",
+  "expires_at": "2027-01-27T08:02:39Z",
+  "delete_after": "2027-04-27T08:02:39Z",
   "purpose": "Yearly check of what outsiders can see about the bakery",
   "authority": "Requested by the owner (made-up example)",
   "accountable": "Demo analyst",

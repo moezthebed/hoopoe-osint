@@ -120,7 +120,7 @@ def _identity(facts: list[dict]) -> None:
 def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
     out: list[dict] = []
 
-    def add(rule, severity, target, title, why, action, support, force=None, lines=()):
+    def add(rule, severity, target, title, why, action, support, force=None, lines=(), grows=(None, None)):
         support = [s for s in support if s]
         evidence = sorted({e for s in support for e in s["evidence"]})
         best = min(support, key=lambda s: ("High", "Medium", "Low").index(s["confidence"])) if support else None
@@ -128,7 +128,8 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
         out.append({"id": "F-" + hashlib.sha256(f"{rule}|{target}".encode()).hexdigest()[:6], "rule": rule, "severity": severity,
                     "target": target, "title": title, "why": why, "action": action, "confidence": level, "basis": basis,
                     "evidence": evidence, "sources": sorted({x for s in support for x in s["sources"]}),
-                    "items": sorted({s["value"] for s in support if s["fact"] in GROWING}), "lines": list(lines)})
+                    "items": sorted({s["value"] for s in support if s["fact"] in GROWING}), "lines": list(lines),
+                    "measure": grows[0], "step": grows[1]})      # a number that can climb while the words stay the same
 
     by: dict[str, dict[str, list[dict]]] = {}
     for f in facts:
@@ -262,11 +263,11 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
                 add("reputation-" + f["sources"][0], level("high" if bad >= 5 else "low" if lone else "medium"), target,
                     "One security vendor flags this as harmful" if lone else "Security services flag this as harmful",
                     f"{f['value'][:1].upper()}{f['value'][1:]}. A few detections can be mistakes.{doubt}",
-                    "If it is yours, look for a compromise. If it is a mistake, ask the vendors to review it.", [f])
+                    "If it is yours, look for a compromise. If it is a mistake, ask the vendors to review it.", [f], grows=(bad, 3))
         abuse = first("abuse")
         if abuse and abuse["detail"].get("score", 0) >= 25:
             add("abuse", level("high" if abuse["detail"]["score"] >= 75 else "medium"), target, "Other networks report abuse from this address",
-                abuse["value"] + "." + doubt, "If it is yours, check the machine for malware or misuse.", [abuse])
+                abuse["value"] + "." + doubt, "If it is yours, check the machine for malware or misuse.", [abuse], grows=(abuse["detail"]["score"], 10))
         if first("tor.exit"):
             add("tor", "info", target, "This address is a Tor exit", "Traffic from it can come from anyone using Tor.",
                 "Do not link its activity to one person.", [first("tor.exit")])
@@ -282,14 +283,17 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
                     f"Close {'it' if len(risky) == 1 else 'them'} to the public. Allow access only through a VPN or from known addresses.", list(risky.values()))
             holes = have.get("vulnerability", [])
             used = [h for h in holes if priority.get(h["value"], {}).get("exploited")]
+            ranks = [priority.get(h["value"]) for h in holes]
+            unranked = any(r is None or r["exploited"] is None or not r.get("forecast", True) for r in ranks)
             likely = [h for h in holes if (priority.get(h["value"], {}).get("chance") or 0) >= 0.5 and h not in used]
             if holes and not shared:
                 ranked = sorted(holes, key=lambda h: -((priority.get(h["value"], {}).get("chance") or 0) + bool(h in used)))
-                add("vulnerabilities", "high" if used else "medium" if likely else "low", target,
+                add("vulnerabilities", "high" if used else "medium" if likely or unranked else "low", target,
                     f"{_count(len(holes), 'known vulnerability', 'known vulnerabilities')} may apply"
                     + (f"; attackers already use {len(used)} of them" if used else ""),
                     f"Most urgent first: {_join([h['value'] for h in ranked], 5)}. Shodan matched these from version numbers, "
-                    "so some may already be fixed.", "Check the installed versions and patch in this order.", ranked,
+                    "so some may already be fixed."
+                    + (" The lists that show which ones attackers use did not all answer, so the order is incomplete." if unranked else ""), "Check the installed versions and patch in this order.", ranked,
                     ("Low", "matched from software versions, not tested"))
 
         accounts = have.get("account", [])
@@ -342,6 +346,11 @@ def _extra(f: dict, before) -> list[str]:
     return [i for i in f["items"] if key(i) not in known]
 
 
+def _climbed(f: dict, before: float | None) -> bool:
+    """Whether a finding's number, such as an abuse score, has risen enough to be news."""
+    return f["measure"] is not None and before is not None and f["measure"] >= before + f["step"]
+
+
 def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
     """Mark what is new, looking back to the last run in which a finding's own sources all answered.
 
@@ -362,6 +371,9 @@ def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
             if all((s, f["target"]) in answered for s in f["sources"]):
                 break
         f["added"] = _extra(f, [i for p in past for i in p["items"]]) if past else []
+        highest = max((p["measure"] for p in past if p["measure"] is not None), default=None)
+        if _climbed(f, highest):
+            f["added"].append(f"now {f['measure']}, was {highest}")
         f["new"] = not past or bool(f["added"]) or all(_worse(f["severity"], p["severity"]) for p in past)
 
 
@@ -373,8 +385,9 @@ def _apply_judgements(found: list[dict], entries: list[dict]) -> None:
         f["judgement"] = f["reopened"] = None
         if verdict:
             grown = _extra(f, verdict.get("items", f["items"]))      # version 1.0 did not save the items
-            field = "reopened" if grown or _worse(f["severity"], verdict.get("severity", f["severity"])) else "judgement"
-            f[field] = {**{k: verdict[k] for k in ("verdict", "by", "reason", "at")}, **({"grown": grown} if field == "reopened" else {})}
+            rose = [verdict["measure"], f["measure"]] if _climbed(f, verdict.get("measure")) else []
+            field = "reopened" if grown or rose or _worse(f["severity"], verdict.get("severity", f["severity"])) else "judgement"
+            f[field] = {**{k: verdict[k] for k in ("verdict", "by", "reason", "at")}, **({"grown": grown, "rose": rose} if field == "reopened" else {})}
 
 
 def analyse(case, run: int | None = None) -> dict:

@@ -2,7 +2,7 @@
 
 TLP:CLEAR · Draft: no person has reviewed this yet · Made-up sample data
 
-2026-12-28 · case demo-20261228-074624 · run 1
+2026-12-28 · case demo-20261228-080239 · run 1
 
 Most urgent: MySQL (port 3306) was seen open to the internet (203.0.113.10). 4 more also need attention.
 
@@ -20,7 +20,7 @@ Most urgent: MySQL (port 3306) was seen open to the internet (203.0.113.10). 4 m
 
 What to do: Close it to the public. Allow access only through a VPN or from known addresses.
 
-Confidence: medium (one dataset). Evidence: E0066. Finding F-360f0b.
+Confidence: medium (one dataset). Evidence: E0070. Finding F-360f0b.
 
 ### High: 2 known vulnerabilities may apply; attackers already use 1 of them
 
@@ -28,7 +28,7 @@ Confidence: medium (one dataset). Evidence: E0066. Finding F-360f0b.
 
 What to do: Check the installed versions and patch in this order.
 
-Confidence: low (matched from software versions, not tested). Evidence: E0066. Finding F-2c2ffc.
+Confidence: low (matched from software versions, not tested). Evidence: E0070. Finding F-2c2ffc.
 
 ### Medium: Forged email is reported but not blocked
 
@@ -36,7 +36,7 @@ kestrel-bakery.example. The DMARC policy is p=none, which only asks for reports.
 
 What to do: When the reports look clean, move to p=quarantine and then p=reject.
 
-Confidence: high (stated by the authoritative record). Evidence: E0031. Finding F-4d1deb.
+Confidence: high (stated by the authoritative record). Evidence: E0021. Finding F-4d1deb.
 
 ### Medium: The domain registration ends in 26 days
 
@@ -55,7 +55,7 @@ orders@kestrel-bakery.example. 1 of them exposed passwords: ExampleForum. Also l
 
 What to do: Change the passwords used there, and anywhere they were reused. Turn on two-step sign-in, starting with email.
 
-Confidence: medium (one dataset). Evidence: E0013. Finding F-f19edd.
+Confidence: medium (one dataset). Evidence: E0014. Finding F-f19edd.
 
 ### Low: 1 similar name is registered with a mail server
 
@@ -63,7 +63,7 @@ kestrel-bakery.example. It could be used to send or receive convincing email: ke
 
 What to do: Find out who holds it. If you do not trust it, add it to your mail filter's block list, and report it if it copies you.
 
-Confidence: high (DNS shows that these names exist; it does not show who is behind them). Evidence: E0009. Finding F-2c460f.
+Confidence: high (DNS shows that these names exist; it does not show who is behind them). Evidence: E0010. Finding F-2c460f.
 
 ### Low: 3 public names may lead to internal or test systems
 
@@ -87,7 +87,7 @@ kestrel-bakery.example. There is no CAA record naming the issuers you use.
 
 What to do: Publish CAA records for the issuers you use.
 
-Confidence: high (stated by the authoritative record). Evidence: E0022. Finding F-448de7.
+Confidence: high (stated by the authoritative record). Evidence: E0019. Finding F-448de7.
 
 ### For information: DNS answers are not signed
 
@@ -95,7 +95,7 @@ kestrel-bakery.example. DNSSEC would let resolvers detect altered DNS answers.
 
 What to do: Consider turning on DNSSEC at your DNS host and registrar.
 
-Confidence: high (stated by the authoritative record). Evidence: E0030. Finding F-e00cd8.
+Confidence: high (stated by the authoritative record). Evidence: E0020. Finding F-e00cd8.
 
 ### For information: 4 accounts use this name
 
@@ -103,7 +103,7 @@ kestrelbakes. 2 are joined by links on the profiles themselves; 1 points to a di
 
 What to do: Do not treat accounts as one person unless something besides the name connects them.
 
-Confidence: medium (profiles link to each other). Evidence: E0024, E0047, E0050, E0052. Finding F-8a5485.
+Confidence: medium (profiles link to each other). Evidence: E0033, E0045, E0051, E0056. Finding F-8a5485.
 
 ## What was not fully checked
 
@@ -114,23 +114,24 @@ Confidence: medium (profiles link to each other). Evidence: E0024, E0047, E0050,
 - Subdomains from many passive sources (subfinder) for kestrel-bakery.example: external tools are turned off for this run
 - Breaches listing this address (Have I Been Pwned) for orders@kestrel-bakery.example: no Have I Been Pwned key saved
 - Docker Hub account for kestrelbakes: HTTP 429: rate limit reached; try again later
-- Steam account for kestrelbakes: it also reported an account for a made-up name, so its answer was not used
 - Accounts on the 500 busiest sites (Maigret) for kestrelbakes: external tools are turned off for this run
+- Steam account for kestrelbakes: it also reported an account for a made-up name, so its answer was not used
 - Services Shodan has seen for 203.0.113.10: no Shodan key saved
 - Services Censys has seen for 203.0.113.10: no Censys key saved
+- Abuse reports for 203.0.113.10: no AbuseIPDB key saved
 - Network owner and country for 203.0.113.10: no IPinfo Lite key saved
 - VirusTotal reputation for 203.0.113.10: no VirusTotal key saved
-- Abuse reports for 203.0.113.10: no AbuseIPDB key saved
 
 ## Purpose and limits
 
 - Purpose: Yearly check of what outsiders can see about the bakery
 - Authority: Requested by the owner (made-up example)
 - Accountable: Demo analyst
+- Beyond the exact targets, public DNS was asked whether similar names exist. Those names are not targets, and nothing else was looked up about them. Use --skip lookalikes to leave this out.
 - Hoopoe asks third parties what they already hold. It does not connect to, scan or log in to a target. The third parties do see the question.
 - A source that found nothing, a source that failed and a source that was not asked are different things. The coverage table keeps them apart.
 - Hashes show that a file has not changed since it was collected. They do not show that what the source said is true.
 - Two sources that read the same dataset count once. More mentions do not mean more proof.
 - The same name on two sites does not mean the same person.
 
-Seal: `2eab3aee5eb99483dae31ec8b41dee777f925fc831bc69e1e7f65147134951a4`
+Evidence seal: `3dc2e54f13e547400fb55c46302f637958699e7067955a8df77574959b7aa590`. It covers the evidence, not this file. To check the report, use the seal Hoopoe printed when it wrote it.

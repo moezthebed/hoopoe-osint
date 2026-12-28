@@ -32,8 +32,8 @@ BREAKS = [
     ("broken DNS counts as a registered name", "sources.py", 'if other not in got or got[other].get("Status") != 0 or', 'if other not in got or got[other].get("Status") == 3 or'),
     ("a lookalike check keeps asking a dead server", "investigate.py", "if spec.bundle and len(lost) >= MAX_LOST:", "if False:"),
     ("a flag on a shared address is urgent", "analyse.py", "SEVERITIES[SEVERITIES.index(name) + 1] if shared else name", "name"),
-    ("a dismissal hides something added later", "analyse.py", "if grown or _worse(", "if _worse("),
-    ("a dismissal hides a worse problem", "analyse.py", 'if grown or _worse(f["severity"], verdict.get("severity", f["severity"]))', "if grown"),
+    ("a dismissal hides something added later", "analyse.py", "if grown or rose or _worse(", "if rose or _worse("),
+    ("a dismissal hides a worse problem", "analyse.py", 'if grown or rose or _worse(f["severity"], verdict.get("severity", f["severity"]))', "if grown or rose"),
     ("an addition is not new", "analyse.py", 'not past or bool(f["added"]) or', "not past or"),
     ("a failed source makes old news new", "analyse.py", '            if all((s, f["target"]) in answered for s in f["sources"]):\n                break\n', "            break\n"),
     ("a broken breach answer means no breaches", "sources.py", 'got["analytics"]["ExposedBreaches"]', 'got["analytics"].get("ExposedBreaches")'),
@@ -54,9 +54,36 @@ BREAKS = [
     ("AI sentences need no citation", "ai.py", "if not cites or any(c not in items for c in cites):", "if False:"),
     ("AI can state a guess as fact", "ai.py", 'if all(items[c].get("confidence") == "Low" for c in cites) and not', "if False and not"),
     ("AI can add names and numbers", "ai.py", 'if token.lower().rstrip(".,") not in known:', "if False:"),
+    ("a name with two readings is accepted", "scope.py", "    if changed:\n", "    if False:\n"),
+    ("an old seal vouches for a new report", "store.py", "    elif sealed < written and seal:", "    elif False:"),
+    ("the report shows its own seal as proof", "report.py", '"seal": entry["hash"], "files"', '"seal": options["seal"], "files"'),
+    ("two programs write at once", "store.py", "        while not _grab(handle.fileno()):", "        while False:"),
+    ("entries from another program are ignored", "store.py", "            if size != self._size:\n", "            if False:\n"),
+    ("two runs share a number", "investigate.py", "for e in entries if e[\"type\"] == \"run\"), default=0)", "for e in entries if False), default=0)"),
+    ("no answer reads as good news", "report.py", "    if not answered:\n", "    if False:\n"),
+    ("the alert is quiet when nothing answered", "cli.py", "    if not answered:\n", "    if False:\n"),
+    ("missing answers are not mentioned", "report.py", 'did not answer fully." if gaps else ""', 'did not answer fully." if False else ""'),
+    ("DNS that shows nothing is an answer", "sources.py", '        raise Unusable("DNS gave no usable answer for any similar name")', "        pass"),
+    ("open questions are hidden", "investigate.py", '"partial" if failures or remark else', '"partial" if failures else'),
+    ("a dismissal hides a higher score", "analyse.py", "if grown or rose or _worse(", "if grown or _worse("),
+    ("a garbled answer is a result", "investigate.py", 'if req.form == "json" and not holds(answer, req.needs):', "if False:"),
+    ("another person's account is a match", "sources.py", "        if who and not any(", "        if False and not any("),
+    ("no exploit list means not exploited", "investigate.py", "cve in known if listed else None", "cve in known"),
+    ("an unranked weakness is minor", "analyse.py", '"medium" if likely or unranked else', '"medium" if likely else'),
+    ("similar names are asked about in silence", "report.py", '            *([f"- {_derived(result)}"] if _derived(result) else [])]', "            ]"),
+    ("--skip does nothing", "investigate.py", "        if spec.name in self.skip:\n            return LEFT_OUT", "        if False:\n            return LEFT_OUT"),
+    ("any answer proves a key", "keys.py", "        if not holds(answer, needs):", "        if False:"),
+    ("a slow-down request is ignored", "investigate.py", "            if _code(code, body) == 429:", "            if False:"),
+    ("a source can redirect inside your network", "net.py", ' or _leads_inside(host):', ":"),
     ("STIX includes dismissed findings", "stix.py", 'if subject is None or (f["judgement"] and f["judgement"]["verdict"] == "dismissed"):', "if subject is None:"),
     ("STIX identifiers are not standard", "stix.py", "uuid.uuid5(SCO_NAMESPACE, name)", "uuid.uuid5(OWN_NAMESPACE, name)"),
 ]
+
+
+# The tests most likely to notice are run first, which only saves time: "NOT NOTICED" still needs every test to pass.
+FIRST = {"scope.py": "test_scope", "store.py": "test_store", "analyse.py": "test_repeat", "breaches.py": "test_breaches", "ai.py": "test_outputs", "stix.py": "test_outputs",
+         "keys.py": "test_outputs", "net.py": "test_sources", "sources.py": "test_answers", "investigate.py": "test_investigate", "report.py": "test_answers",
+         "cli.py": "test_repeat", "mcp.py": "test_repeat", "local.py": "test_investigate"}
 
 
 def attempt(entry) -> str:
@@ -70,12 +97,13 @@ def attempt(entry) -> str:
         if code.count(rule) != 1:
             return "OUT OF DATE"        # the code moved on, so this entry no longer breaks anything
         path.write_text(code.replace(rule, broken), encoding="utf-8")
-        done = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-f", "-s", str(copy / "tests")], capture_output=True, cwd=copy, check=False)
+        tests = sorted((p.stem for p in (copy / "tests").glob("test_*.py")), key=lambda t: (t != FIRST.get(name), t == "test_store", t))
+        done = subprocess.run([sys.executable, "-B", "-m", "unittest", "-f", *tests], capture_output=True, cwd=copy / "tests", check=False)
         return "noticed" if done.returncode else "NOT NOTICED"
 
 
 if __name__ == "__main__":
-    with futures.ThreadPoolExecutor(min(6, os.cpu_count() or 2)) as pool:
+    with futures.ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 2) // 2))) as pool:
         results = list(pool.map(attempt, BREAKS))
     for (what, *_), result in zip(BREAKS, results, strict=True):
         print(f"{result:<12} {what}")

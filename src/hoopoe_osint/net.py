@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import socket
 import ssl
 import time
 import urllib.error
@@ -23,6 +24,15 @@ class SlowError(NetError):
     """The source did not answer in time. Not retried: asking a struggling site again rarely helps."""
 
 
+def _leads_inside(host: str) -> bool:
+    """Whether a name points to a private address. A source should never send us there."""
+    try:
+        found = {str(item[4][0]).partition("%")[0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
+    except OSError:
+        raise NetError("the source redirected to a name that does not exist") from None
+    return any(not ipaddress.ip_address(address).is_global for address in found)
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise NetError("the source tried to redirect the request")
@@ -38,7 +48,7 @@ class _PublicHttpsRedirect(urllib.request.HTTPRedirectHandler):
             literal = ipaddress.ip_address(host) is not None
         except ValueError:
             literal = False
-        if parts.scheme != "https" or literal or "." not in host or host.endswith((".local", ".internal")):
+        if parts.scheme != "https" or literal or "." not in host or host.endswith((".local", ".internal")) or _leads_inside(host):
             raise NetError("the source redirected somewhere that is not a public HTTPS site")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 

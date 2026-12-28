@@ -59,15 +59,21 @@ def _open(args, targets) -> store.Case:
 def _run(case: store.Case, args) -> int:
     only = set(args.only) if args.only else None
     known = {*SOURCES, *local.TOOLS, "phone-plan", "cve-priority"}
-    if only and only - known:
-        raise scope.ScopeError("unknown source: " + ", ".join(sorted(only - known)))
-    investigate.Runner(case, tools=not args.no_tools, only=only, progress=(lambda text: None) if args.quiet else print).run()
+    skip = set(args.skip or [])
+    if unknown := ((only or set()) | skip) - known:
+        raise scope.ScopeError("unknown source: " + ", ".join(sorted(unknown)))
+    investigate.Runner(case, tools=not args.no_tools, only=only, skip=skip, progress=(lambda text: None) if args.quiet else print).run()
     result = _report(case, args)
     if not args.alert:
         return 0
+    asked, answered, gaps = report.coverage(result)
+    if not answered:
+        print(f"\nAlert check ({args.alert} or worse): no source answered, so nothing was checked")
+        return 2
     levels = analyse.SEVERITIES[:analyse.SEVERITIES.index(args.alert) + 1]
     alerts = [f for f in result["findings"] if f["new"] and not f["judgement"] and f["severity"] in levels]
-    print(f"\nAlert check ({args.alert} or worse): " + (f"{len(alerts)} new" if alerts else "nothing new"))
+    print(f"\nAlert check ({args.alert} or worse): " + (f"{len(alerts)} new" if alerts else "nothing new")
+          + (f" ({gaps} of {asked} checks did not answer fully)" if gaps else ""))
     for f in alerts:
         print(f"  {f['id']}  {f['title']} ({f['target']})" + (f": added {', '.join(f['added'][:5])}" if f["added"] else ""))
     return 3 if alerts else 0
@@ -94,7 +100,7 @@ def _tell(case, result, done, args) -> None:
         mark = f" [{f['judgement']['verdict']}]" if f["judgement"] else " [open again]" if f["reopened"] else ""
         print(f"  {report.SEVERITY[f['severity']][1]:<16} {f['id']}  {f['title']} ({f['target']}){mark}")
     page = case.folder / "report.html"
-    print(f"\nReport: {page}\nSeal:   {done['seal']}")
+    print(f"\nReport: {page}\nSeal:   {done['seal']}\nKeep the seal somewhere else. It shows later that nothing in the case was replaced.")
     if getattr(args, "open", False):
         webbrowser.open(page.as_uri())
 
@@ -112,6 +118,7 @@ def _parser() -> argparse.ArgumentParser:
 
     def running(p):
         p.add_argument("--only", action="append", metavar="SOURCE", help="use only this source (repeatable)")
+        p.add_argument("--skip", action="append", metavar="SOURCE", help="leave this source out (repeatable)")
         p.add_argument("--no-tools", action="store_true", help="skip subfinder and Maigret")
         p.add_argument("--quiet", action="store_true", help="do not print each check")
         p.add_argument("--alert", choices=("high", "medium", "low"), help="exit with code 3 if there is a new finding this serious or worse")
@@ -153,7 +160,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", required=True)
     p = sub.add_parser("verify", help="recompute every hash in a case; works offline")
     p.add_argument("case", nargs="?", default="last")
-    p.add_argument("--seal", help="the seal printed in the report")
+    p.add_argument("--seal", help="the seal Hoopoe printed when it wrote the report")
     sub.add_parser("cases", help="list cases and what is due for deletion")
     p = sub.add_parser("delete", help="delete a case and its evidence, or every case that is due")
     p.add_argument("case", nargs="?")
@@ -247,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
             if finding is None:
                 raise store.StoreError("the latest run has no finding with that number")
             case.log("judgement", {"finding": args.finding, "verdict": args.verdict, "by": args.by[:120], "reason": args.reason[:500],
-                                   "severity": finding["severity"], "items": finding["items"]})
+                                   "severity": finding["severity"], "items": finding["items"], "measure": finding["measure"]})
             print(f"Recorded. Write it into the report with: hoopoe report {case.folder.name}")
         elif args.command == "verify":
             result = store.verify(store.find(args.case), args.seal)

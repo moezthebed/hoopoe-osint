@@ -42,7 +42,7 @@
         "src/hoopoe_osint/scope.py",
         "tests/test_scope.py"
       ],
-      "rationale": "A case records purpose, authority, accountable person, exact targets, expiry and deletion date before the first lookup, and expired or out-of-scope lookups are refused.",
+      "rationale": "A case records purpose, authority, accountable person, targets, expiry and deletion date before the first lookup, and expired or out-of-scope lookups are refused.",
       "findings": [
         "Expected benefit, foreseeable harm, less intrusive alternatives and stop conditions are not recorded."
       ],
@@ -55,7 +55,7 @@
         "src/hoopoe_osint/investigate.py",
         "tests/test_investigate.py"
       ],
-      "rationale": "Each lookup is checked against the case, sources are a fixed list, private addresses are never sent out, and no login or access control is bypassed.",
+      "rationale": "Each lookup is checked against the case, sources are a fixed list, names that only resemble a target are checked in public DNS and nowhere else, private addresses are never sent out, and no login or access control is bypassed.",
       "findings": [
         "Whole answers are saved as evidence, so they can hold details nobody needed. There is no field-level minimisation."
       ],

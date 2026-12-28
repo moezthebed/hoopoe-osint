@@ -35,8 +35,8 @@ Hoopoe first asks why you are looking, what gives you permission, and who is res
 - **It counts datasets, not mentions.** Two websites that read the same certificate log are one piece of proof. The same goes for a tool such as subfinder when it repeats that log. Confidence goes up only when separate datasets agree.
 - **It does not assume one name is one person.** Accounts are joined only when the profiles link to each other. If a profile links to someone else, the report says so.
 - **It shows what it did not check.** Found, nothing held, failed, and not asked are four different results, and the report lists each one.
-- **Anyone can check the report later.** Every answer is saved with its SHA-256 in a hash-chained log. `hoopoe verify` works offline and names anything that was changed, added or removed.
-- **It looks for names that imitate yours.** Hoopoe asks public DNS about up to 90 similar names, such as `examp1e.com`, and puts the ones with a mail server first, because those can receive replies to fake email. It asks about a made-up name under each ending too, and ignores an ending that says yes to anything.
+- **Anyone can check the report later.** Every answer is saved with its SHA-256 in a hash-chained log. `hoopoe verify` works offline and names anything that was changed, added or removed. Hoopoe prints a seal with each report. Keep it somewhere else, and it also shows if the whole case was replaced.
+- **It looks for names that imitate yours.** Hoopoe asks public DNS about up to 90 similar names, such as `examp1e.com`, and puts the ones with a mail server first, because those can receive replies to fake email. It asks about a made-up name under each ending too, and ignores an ending that says yes to anything. These names are not targets, so nothing else is looked up about them. `--skip lookalikes` turns the check off.
 - **It knows the terms.** With `--commercial`, sources whose free terms do not cover paid work are left out, unless you say you hold a licence.
 - **AI has to cite its sources.** The optional summary comes from a model on your own computer. Code removes any sentence that has no valid citation, or that contains a number, name or address its citation does not.
 
@@ -46,7 +46,7 @@ The sample case is in this repository with all its evidence.
 
 ```sh
 git clone https://github.com/moezthebed/hoopoe-osint && cd hoopoe-osint
-hoopoe verify docs/sample --seal 2eab3aee5eb99483dae31ec8b41dee777f925fc831bc69e1e7f65147134951a4
+hoopoe verify docs/sample --seal 3115b790e73fa94795935de73671e0aadb04916da1aac607d80ed39ecf9e240b
 ```
 
 Change one character in any file under `docs/sample/evidence` and run it again.
@@ -86,7 +86,7 @@ hoopoe judge last F-360f0b confirmed --by "Your name" --reason "Checked on the s
 hoopoe report last --reviewed-by "Your name"
 ```
 
-A dismissal covers only what that person saw. If the same finding later grows, for example with a second open port, Hoopoe opens it again.
+A dismissal covers only what that person saw. If the same finding later grows, for example with a second open port or a clearly higher abuse score, Hoopoe opens it again.
 
 Cases are saved in `hoopoe-cases` in your home folder. Set `HOOPOE_HOME` to move them. `hoopoe delete --due` removes every case that is past its deletion date.
 
@@ -98,7 +98,7 @@ Run a case again and the report shows what changed. Add `--alert` to use it from
 hoopoe run my-case --quiet --alert medium
 ```
 
-It ends with code 3 when there is a new finding of that level or worse, 0 when there is not, and 2 when it could not run. The first run counts everything as new. A source that failed last time does not make old news look new. Checks stop when the case expires.
+It ends with code 3 when there is a new finding of that level or worse, 0 when there is not, and 2 when it could not run or no source answered. The first run counts everything as new. A source that failed last time does not make old news look new. Checks stop when the case expires.
 
 For the AI summary, install [Ollama](https://ollama.com/) and add `--model` with the name of a model you have.
 
@@ -128,7 +128,7 @@ Choose Hoopoe when you have to hand the result to someone and defend it: an owne
 
 ## Limits
 
-- It is new, and nobody outside the project has reviewed its security.
+- It is new. A second AI has reviewed the code, but no independent person has.
 - Free sources rate-limit, time out and change. A run often has a few failures, and the report shows them.
 - A "possible vulnerability" is a guess from a version number. Nothing was tested.
 - The similar-name check covers registered names of five letters or more, in plain letters. A name on the list may be harmless, and [dnstwist](https://github.com/elceef/dnstwist) checks many more.

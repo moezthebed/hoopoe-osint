@@ -14,5 +14,5 @@ Useful reports include anything that lets:
 ## What Hoopoe does not protect against
 
 - **Someone who controls your user account.** They can read your cases and keys. On Windows the key file is encrypted for your account. On Linux and macOS it is a file only you can read, and it is not encrypted.
-- **Someone who rewrites a whole case.** The hash chain shows partial changes. To catch a full rewrite, keep the seal from the report somewhere else and pass it to `hoopoe verify --seal`.
+- **Someone who rewrites a whole case.** The hash chain shows partial changes. To catch a full rewrite, or a report that was swapped, keep the seal Hoopoe prints when it writes the report somewhere else and pass it to `hoopoe verify --seal`.
 - **The sources themselves.** They see what you ask. They can be wrong.

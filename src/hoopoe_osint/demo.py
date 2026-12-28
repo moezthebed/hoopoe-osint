@@ -84,7 +84,7 @@ def fetch(url: str, headers=None, *, redirects=False, timeout=0):
     if host in _ACCOUNTS and re.search(rf"(^|[/=@]){NAME}($|[/&?])", path + "?" + urllib.parse.unquote(parts.query)):
         return ok(_ACCOUNTS[host])
     empty = {"hacker-news.firebaseio.com": "null", "gitlab.com": "[]", "haveibeenpwned.com": "[]", "registry.npmjs.org": '{"objects":[]}',
-             "api.stackexchange.com": '{"items":[]}', "en.wikipedia.org": '{"query":{"users":[{"missing":""}]}}', "keybase.io": '{"them":[]}', "t.me": "<html></html>"}
+             "api.stackexchange.com": '{"items":[]}', "en.wikipedia.org": '{"query":{"users":[{"missing":""}]}}', "keybase.io": '{"them":[]}', "t.me": '<div class="tgme_page"><meta property="og:title" content="Telegram: Contact @kestrelbakes">'}
     return (200, empty[host].encode()) if host in empty else (404, b"{}")
 
 

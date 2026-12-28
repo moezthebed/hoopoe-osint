@@ -2,6 +2,9 @@
 
 A case names exact targets. There are no wildcards. Every single lookup is checked against the case
 at the moment it runs, so nothing downstream (a pivot, an AI, a typo) can widen it.
+
+Two sources go one step past the exact names, and only for a domain: the IP addresses it points to
+(--no-follow turns that off), and whether similar names exist in public DNS (--skip lookalikes).
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ import ipaddress
 import json
 from pathlib import Path
 import re
+import unicodedata
 
 UTC = dt.UTC
 KINDS = ("domain", "host", "email", "username", "phone")
@@ -49,10 +53,15 @@ def parse_time(value: object) -> dt.datetime:
 
 
 def _domain(value: str) -> str:
+    plain = value.rstrip(".").lower()
     try:
-        name = value.rstrip(".").lower().encode("idna").decode("ascii")
+        name = plain.encode("idna").decode("ascii")
+        # Python follows the 2003 rules, which turn some letters into others: "faß" would become "fass", a different domain.
+        changed = not plain.isascii() and name.encode("ascii").decode("idna") != unicodedata.normalize("NFC", plain)
     except UnicodeError:
         raise ScopeError("that is not a valid domain name") from None
+    if changed:
+        raise ScopeError("that name holds a letter that can be read as a different domain. Write the xn-- form your browser or registrar shows")
     labels = name.split(".")
     if (len(name) > 253 or len(labels) < 2 or labels[-1].isdigit() or
             any(not re.fullmatch(r"[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?", label) for label in labels)):

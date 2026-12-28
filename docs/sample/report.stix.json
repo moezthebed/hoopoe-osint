@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--1b99c785-5cd2-5fac-a02c-332d3ac7ee31",
+ "id": "bundle--b1ea1737-23f4-5274-8807-f82499be7140",
  "objects": [
   {
    "type": "marking-definition",
@@ -72,10 +72,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--c901ecaf-f6db-5de1-9523-7d369b40cd68",
+   "id": "relationship--c83b0987-58ed-5953-81d8-65e0a0734404",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "ipv4-addr--570130c0-7daf-5d1e-992f-58b53b447312",
    "target_ref": "domain-name--6ca1381d-4a19-5a24-87b5-431b955e2ad7",
@@ -88,10 +88,10 @@
   {
    "type": "vulnerability",
    "spec_version": "2.1",
-   "id": "vulnerability--6f6dc61f-3b01-5baf-a078-133d4ec1c0bd",
+   "id": "vulnerability--0cbbb292-b591-5fb2-84fb-71209fb3c957",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "name": "CVE-2019-0217",
    "external_references": [
     {
@@ -106,13 +106,13 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--3fd609dc-e138-5561-88c0-2a17382930ef",
+   "id": "relationship--d9ddb442-9e37-5d10-849d-a44cb51c9cdd",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "ipv4-addr--570130c0-7daf-5d1e-992f-58b53b447312",
-   "target_ref": "vulnerability--6f6dc61f-3b01-5baf-a078-133d4ec1c0bd",
+   "target_ref": "vulnerability--0cbbb292-b591-5fb2-84fb-71209fb3c957",
    "confidence": 15,
    "description": "Matched from a software version. Not tested.",
    "object_marking_refs": [
@@ -122,10 +122,10 @@
   {
    "type": "vulnerability",
    "spec_version": "2.1",
-   "id": "vulnerability--4229f8f2-3005-59f5-846f-5ca8935bde4f",
+   "id": "vulnerability--61f3d38b-58f8-5ef2-92a4-fa58eaddf6c3",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "name": "CVE-2021-41773",
    "external_references": [
     {
@@ -140,13 +140,13 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--4e017a9a-50a2-51ab-af34-2c2c34a92679",
+   "id": "relationship--137f2dff-3110-5a9f-8bbb-0d0add7c9f05",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "ipv4-addr--570130c0-7daf-5d1e-992f-58b53b447312",
-   "target_ref": "vulnerability--4229f8f2-3005-59f5-846f-5ca8935bde4f",
+   "target_ref": "vulnerability--61f3d38b-58f8-5ef2-92a4-fa58eaddf6c3",
    "confidence": 15,
    "description": "Matched from a software version. Not tested.",
    "object_marking_refs": [
@@ -165,10 +165,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--471ac5a1-21b6-5903-b993-a7dd7c945907",
+   "id": "relationship--21cbf5d3-dfc1-5074-8090-3cdd930623fc",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--22309b89-f80d-5ec2-87ed-f924336de097",
@@ -190,10 +190,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--6caedcb7-ba33-5158-b39f-9a06e8df4d09",
+   "id": "relationship--5ba04aae-4471-5671-823d-2488f98e0196",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--92622039-6f32-5c0b-a957-d01d9e9b3909",
@@ -215,10 +215,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--f14489af-4628-5319-9512-ffdf2d27691d",
+   "id": "relationship--8912cab0-b2fd-5f97-b0ba-689933774d46",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--9e13dc0b-1bfe-5fd9-8f16-5de54009b945",
@@ -240,10 +240,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--c4d39e27-d8c3-55e3-85aa-01b11da45cf7",
+   "id": "relationship--29b74175-3c8b-5590-a261-d042e604ba79",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--2f71627e-db42-506f-852d-e0a402ae2ef9",
@@ -265,10 +265,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--8499c378-e378-5fa4-9f40-0e05627361ec",
+   "id": "relationship--5444729a-4dd3-5998-8224-5ab56e608a70",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--493082d5-1c40-54b0-bdfa-c6c54d713aa8",
@@ -281,10 +281,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--596b537a-73e0-54ae-916d-b8541672b60c",
+   "id": "relationship--9fab85b7-7632-59be-873e-b6af22f128b7",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "resolves-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "ipv4-addr--570130c0-7daf-5d1e-992f-58b53b447312",
@@ -306,10 +306,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--2f721c43-3001-5052-9918-6ae52806a8f8",
+   "id": "relationship--dac11bcf-97ba-5755-9a29-346af578f0c1",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--4a0ea3dc-52a0-553c-97c3-315794236123",
@@ -331,10 +331,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--07a3a822-9487-5eaa-8a39-ec139bc22ad7",
+   "id": "relationship--d8ee269e-543d-58c3-a01d-633103b3439c",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
    "target_ref": "domain-name--57d4ec1d-f2fc-59af-87d5-8dfb75937b04",
@@ -358,10 +358,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--e145025f-998e-5028-b82f-ceaa33f5398a",
+   "id": "relationship--d94dff1d-9312-547a-952a-64c2e3b18224",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "user-account--7bca0405-4408-5a9e-b770-8b32b5ac5921",
    "target_ref": "user-account--e003fd99-84af-5c64-b072-fead81a88f14",
@@ -385,10 +385,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--1152ae18-6c15-5e0c-8a6f-f1f07c60a26c",
+   "id": "relationship--f84a2e48-996c-5134-9759-825fa21c08e4",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "user-account--7bca0405-4408-5a9e-b770-8b32b5ac5921",
    "target_ref": "user-account--7d7429cb-1d90-5329-a2a7-c8172b3f2797",
@@ -412,10 +412,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--cf82018b-08dd-5f31-ae1e-6b7affaeb3aa",
+   "id": "relationship--cc9f34c2-d634-5211-9164-d63b51138f9d",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "user-account--7bca0405-4408-5a9e-b770-8b32b5ac5921",
    "target_ref": "user-account--a4587bd6-06d8-59ed-92b3-c9fe88aea263",
@@ -439,10 +439,10 @@
   {
    "type": "relationship",
    "spec_version": "2.1",
-   "id": "relationship--5695a0e3-c372-5194-8844-79ced8aa6df6",
+   "id": "relationship--dd6a71f5-a04d-557f-8334-1c254554a4b5",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "relationship_type": "related-to",
    "source_ref": "user-account--7bca0405-4408-5a9e-b770-8b32b5ac5921",
    "target_ref": "user-account--450275aa-4cca-54a6-bcdd-db9bd3098cdc",
@@ -455,10 +455,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--d6978384-dba1-599c-b310-d14c54672712",
+   "id": "note--33cb9470-36b6-5cf6-bd05-4dfbbd5cf193",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "MySQL (port 3306) was seen open to the internet",
    "content": "Internet scanners have seen: MySQL (port 3306). Attackers look for services like this first. What to do: Close it to the public. Allow access only through a VPN or from known addresses. Confidence: medium (one dataset).",
    "confidence": 50,
@@ -471,8 +471,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0066",
-     "description": "internetdb, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0070",
+     "description": "internetdb, collected 2026-12-28T08:02:39Z",
      "url": "https://internetdb.shodan.io/203.0.113.10",
      "hashes": {
       "SHA-256": "3e461adc9684f4dd725fc8aa25651ce5e6437f9c64e6a4b22d4a6902d26cafbf"
@@ -486,10 +486,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--76e210d3-26ee-5487-9e88-49e2b9616b1f",
+   "id": "note--ef559fbd-c48c-5e99-a8e9-e91e8fd4c832",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "2 known vulnerabilities may apply; attackers already use 1 of them",
    "content": "Most urgent first: CVE-2021-41773, CVE-2019-0217. Shodan matched these from version numbers, so some may already be fixed. What to do: Check the installed versions and patch in this order. Confidence: low (matched from software versions, not tested).",
    "confidence": 15,
@@ -502,8 +502,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0066",
-     "description": "internetdb, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0070",
+     "description": "internetdb, collected 2026-12-28T08:02:39Z",
      "url": "https://internetdb.shodan.io/203.0.113.10",
      "hashes": {
       "SHA-256": "3e461adc9684f4dd725fc8aa25651ce5e6437f9c64e6a4b22d4a6902d26cafbf"
@@ -517,10 +517,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--e0b18713-cbe1-5c5b-83b9-f0f69ffe100f",
+   "id": "note--5988e046-b64b-5d50-9753-478bafb7bb28",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "Forged email is reported but not blocked",
    "content": "The DMARC policy is p=none, which only asks for reports. What to do: When the reports look clean, move to p=quarantine and then p=reject. Confidence: high (stated by the authoritative record).",
    "confidence": 85,
@@ -533,8 +533,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0031",
-     "description": "dns, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0021",
+     "description": "dns, collected 2026-12-28T08:02:39Z",
      "url": "https://dns.google/query?name=kestrel-bakery.example",
      "hashes": {
       "SHA-256": "8aba66d194078a26826a951445174d297e705fc1ff987bb179bdcbe453d6f2a5"
@@ -548,10 +548,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--477ca08c-c9f1-50e8-a8e7-3d880859a79c",
+   "id": "note--d595fee8-ccad-585b-b2f6-da08c9f4907a",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "The domain registration ends in 26 days",
    "content": "If it lapses, the website and email stop and someone else could register it. What to do: Renew it now and turn on automatic renewal. Confidence: high (stated by the authoritative record).",
    "confidence": 85,
@@ -565,10 +565,10 @@
    "external_references": [
     {
      "source_name": "hoopoe E0002",
-     "description": "registration, collected 2026-12-28T07:46:24Z",
+     "description": "registration, collected 2026-12-28T08:02:39Z",
      "url": "https://rdap.org/domain/kestrel-bakery.example",
      "hashes": {
-      "SHA-256": "813c4c8b159139aafd23721d5d523ed08b6e8d59c27c608cd89a05c4eb3f0c1b"
+      "SHA-256": "386ddd4c580740835b0b03a9af8a7b3eb2e033d4e09347aabe1431cf932cc6a3"
      }
     }
    ],
@@ -579,10 +579,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--4677c1d1-3900-54a5-9f36-d020c105f339",
+   "id": "note--3c2afdc5-dd97-574d-8601-730428e404cc",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "This address is listed in 2 known breaches",
    "content": "1 of them exposed passwords: ExampleForum. Also leaked: names, phone numbers, usernames. A list describes a whole breach. It cannot show which of these details belonged to this address. What to do: Change the passwords used there, and anywhere they were reused. Turn on two-step sign-in, starting with email. Confidence: medium (one dataset).",
    "confidence": 50,
@@ -595,8 +595,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0013",
-     "description": "email-breaches, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0014",
+     "description": "email-breaches, collected 2026-12-28T08:02:39Z",
      "url": "https://xposedornot.com/",
      "hashes": {
       "SHA-256": "61f48e74d894868a35c18a048cbbd7e0f3e5139b8d63c315a85534f59a54443c"
@@ -610,10 +610,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--d71f91f5-5b12-5635-8067-8071fff7e100",
+   "id": "note--4bc1fff7-d39f-5dea-90a3-c55dd411a04d",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "1 similar name is registered with a mail server",
    "content": "It could be used to send or receive convincing email: kestre1-bakery.example. 1 more similar name exists without one. It may be yours or belong to an unrelated business. What to do: Find out who holds it. If you do not trust it, add it to your mail filter's block list, and report it if it copies you. Confidence: high (DNS shows that these names exist; it does not show who is behind them).",
    "confidence": 85,
@@ -626,8 +626,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0009",
-     "description": "lookalikes, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0010",
+     "description": "lookalikes, collected 2026-12-28T08:02:39Z",
      "url": "https://dns.google/query?name=kestrel-bakery.example",
      "hashes": {
       "SHA-256": "a87fd3da2467b3c15cc74aecccd6cf5f1fd5262abdc5cdc0a63779ccfae34949"
@@ -641,10 +641,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--15dc1e51-815a-52ac-8d1e-9bd0a7c9efa4",
+   "id": "note--4726e8f4-f6ac-5729-a5d9-781020909b61",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "3 public names may lead to internal or test systems",
    "content": "Anyone can read these names in public records: old-shop.kestrel-bakery.example, staging.kestrel-bakery.example, vpn.kestrel-bakery.example. What to do: Check that each one is still needed, patched, and closed to the public if it is internal. Confidence: medium (one dataset).",
    "confidence": 50,
@@ -658,7 +658,7 @@
    "external_references": [
     {
      "source_name": "hoopoe E0003",
-     "description": "crtsh, collected 2026-12-28T07:46:24Z",
+     "description": "crtsh, collected 2026-12-28T08:02:39Z",
      "url": "https://crt.sh/?q=kestrel-bakery.example",
      "hashes": {
       "SHA-256": "310de1ed0e7595f571e36a233a28e28e1ace023a456330e661a3cbd252decc92"
@@ -666,7 +666,7 @@
     },
     {
      "source_name": "hoopoe E0004",
-     "description": "certspotter, collected 2026-12-28T07:46:24Z",
+     "description": "certspotter, collected 2026-12-28T08:02:39Z",
      "url": "https://sslmate.com/certspotter/",
      "hashes": {
       "SHA-256": "d02f1740cb6112ac0acc3fcea3262b63aebf2a35b9a8aace68cf88eda6b3af5a"
@@ -674,7 +674,7 @@
     },
     {
      "source_name": "hoopoe E0006",
-     "description": "urlscan, collected 2026-12-28T07:46:24Z",
+     "description": "urlscan, collected 2026-12-28T08:02:39Z",
      "url": "https://urlscan.io/domain/kestrel-bakery.example",
      "hashes": {
       "SHA-256": "875689624eda741a6a16c9c702b7e43c8508c219caf49f1456c95deb10e8d9fc"
@@ -688,10 +688,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--160b70f9-74ee-54ab-b65c-0c95d6e0d021",
+   "id": "note--feb718b8-c371-57e9-950e-092d03f0c8fe",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "No transfer lock is shown on the registration",
    "content": "A lock makes it harder to move the domain away without permission. What to do: Ask your registrar to turn on the transfer lock. Confidence: high (stated by the authoritative record).",
    "confidence": 85,
@@ -705,10 +705,10 @@
    "external_references": [
     {
      "source_name": "hoopoe E0002",
-     "description": "registration, collected 2026-12-28T07:46:24Z",
+     "description": "registration, collected 2026-12-28T08:02:39Z",
      "url": "https://rdap.org/domain/kestrel-bakery.example",
      "hashes": {
-      "SHA-256": "813c4c8b159139aafd23721d5d523ed08b6e8d59c27c608cd89a05c4eb3f0c1b"
+      "SHA-256": "386ddd4c580740835b0b03a9af8a7b3eb2e033d4e09347aabe1431cf932cc6a3"
      }
     }
    ],
@@ -719,10 +719,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--4c2385ef-603c-5f06-9586-38485b3e3ee6",
+   "id": "note--0c032a71-aaca-5861-a2c1-547081857085",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "Any certificate company may issue certificates for this domain",
    "content": "There is no CAA record naming the issuers you use. What to do: Publish CAA records for the issuers you use. Confidence: high (stated by the authoritative record).",
    "confidence": 85,
@@ -735,8 +735,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0022",
-     "description": "dns, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0019",
+     "description": "dns, collected 2026-12-28T08:02:39Z",
      "url": "https://dns.google/query?name=kestrel-bakery.example",
      "hashes": {
       "SHA-256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8"
@@ -750,10 +750,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--9cde5c08-27b9-5410-828d-bdcff5d23ce2",
+   "id": "note--75739778-b3c9-5124-8f54-16b9a70182a1",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "DNS answers are not signed",
    "content": "DNSSEC would let resolvers detect altered DNS answers. What to do: Consider turning on DNSSEC at your DNS host and registrar. Confidence: high (stated by the authoritative record).",
    "confidence": 85,
@@ -766,8 +766,8 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0030",
-     "description": "dns, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0020",
+     "description": "dns, collected 2026-12-28T08:02:39Z",
      "url": "https://dns.google/query?name=kestrel-bakery.example",
      "hashes": {
       "SHA-256": "7ef00a6ff47c899fd1419b29316581bcfe1e871913b7f44558a76c63c4c99dd8"
@@ -781,10 +781,10 @@
   {
    "type": "note",
    "spec_version": "2.1",
-   "id": "note--1cfc64f2-018b-5aae-9d00-3df68a4dc4f4",
+   "id": "note--fe083510-27e8-58f6-a4f6-6a60646fc10e",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "abstract": "4 accounts use this name",
    "content": "2 are joined by links on the profiles themselves; 1 points to a different person: DEV. The rest share only the name. What to do: Do not treat accounts as one person unless something besides the name connects them. Confidence: medium (profiles link to each other).",
    "confidence": 50,
@@ -797,32 +797,32 @@
    ],
    "external_references": [
     {
-     "source_name": "hoopoe E0024",
-     "description": "user-github, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0033",
+     "description": "user-github, collected 2026-12-28T08:02:39Z",
      "url": "https://github.com/kestrelbakes",
      "hashes": {
       "SHA-256": "6d331fd2cf50604e9c8684f4ec27eca7cac26ea69f907f9a6ae8fd65d19f2a59"
      }
     },
     {
-     "source_name": "hoopoe E0047",
-     "description": "user-mastodon, collected 2026-12-28T07:46:24Z",
-     "url": "https://mastodon.social/@kestrelbakes",
-     "hashes": {
-      "SHA-256": "a2056ea8dfa8ab34f77825392338cca23594a267d838d5ff797b1f6b9bd9ef0c"
-     }
-    },
-    {
-     "source_name": "hoopoe E0050",
-     "description": "user-keybase, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0045",
+     "description": "user-keybase, collected 2026-12-28T08:02:39Z",
      "url": "https://keybase.io/kestrelbakes",
      "hashes": {
       "SHA-256": "b4bffe50f1da662278f1277272f8bba9743580d070fa94b5e50de8b20103e496"
      }
     },
     {
-     "source_name": "hoopoe E0052",
-     "description": "user-devto, collected 2026-12-28T07:46:24Z",
+     "source_name": "hoopoe E0051",
+     "description": "user-mastodon, collected 2026-12-28T08:02:39Z",
+     "url": "https://mastodon.social/@kestrelbakes",
+     "hashes": {
+      "SHA-256": "a2056ea8dfa8ab34f77825392338cca23594a267d838d5ff797b1f6b9bd9ef0c"
+     }
+    },
+    {
+     "source_name": "hoopoe E0056",
+     "description": "user-devto, collected 2026-12-28T08:02:39Z",
      "url": "https://dev.to/kestrelbakes",
      "hashes": {
       "SHA-256": "92c6875206c52ccde7dac2234b49dce39f882ab9fc8e5e04201b8740055f2cb4"
@@ -836,15 +836,15 @@
   {
    "type": "report",
    "spec_version": "2.1",
-   "id": "report--ce82cfc8-f191-5448-a730-66c10d781a02",
+   "id": "report--457453cf-f374-5c1a-a444-6bf254ad035c",
    "created_by_ref": "identity--d200d9d4-6f23-564b-96c4-6b5bbcdeb1c6",
-   "created": "2026-12-28T07:46:24.000Z",
-   "modified": "2026-12-28T07:46:24.000Z",
+   "created": "2026-12-28T08:02:39.000Z",
+   "modified": "2026-12-28T08:02:39.000Z",
    "name": "Hoopoe: kestrel-bakery.example, orders@kestrel-bakery.example, kestrelbakes",
    "report_types": [
     "observed-data"
    ],
-   "published": "2026-12-28T07:46:24.000Z",
+   "published": "2026-12-28T08:02:39.000Z",
    "description": "Purpose: Yearly check of what outsiders can see about the bakery",
    "object_refs": [
     "domain-name--0ea4e1bf-4cd6-5c7b-91a6-945cf817a01c",
@@ -858,39 +858,39 @@
     "domain-name--9e13dc0b-1bfe-5fd9-8f16-5de54009b945",
     "email-addr--7d57c86f-4c26-5f20-94ef-18c08fa2cd3a",
     "ipv4-addr--570130c0-7daf-5d1e-992f-58b53b447312",
-    "note--15dc1e51-815a-52ac-8d1e-9bd0a7c9efa4",
-    "note--160b70f9-74ee-54ab-b65c-0c95d6e0d021",
-    "note--1cfc64f2-018b-5aae-9d00-3df68a4dc4f4",
-    "note--4677c1d1-3900-54a5-9f36-d020c105f339",
-    "note--477ca08c-c9f1-50e8-a8e7-3d880859a79c",
-    "note--4c2385ef-603c-5f06-9586-38485b3e3ee6",
-    "note--76e210d3-26ee-5487-9e88-49e2b9616b1f",
-    "note--9cde5c08-27b9-5410-828d-bdcff5d23ce2",
-    "note--d6978384-dba1-599c-b310-d14c54672712",
-    "note--d71f91f5-5b12-5635-8067-8071fff7e100",
-    "note--e0b18713-cbe1-5c5b-83b9-f0f69ffe100f",
-    "relationship--07a3a822-9487-5eaa-8a39-ec139bc22ad7",
-    "relationship--1152ae18-6c15-5e0c-8a6f-f1f07c60a26c",
-    "relationship--2f721c43-3001-5052-9918-6ae52806a8f8",
-    "relationship--3fd609dc-e138-5561-88c0-2a17382930ef",
-    "relationship--471ac5a1-21b6-5903-b993-a7dd7c945907",
-    "relationship--4e017a9a-50a2-51ab-af34-2c2c34a92679",
-    "relationship--5695a0e3-c372-5194-8844-79ced8aa6df6",
-    "relationship--596b537a-73e0-54ae-916d-b8541672b60c",
-    "relationship--6caedcb7-ba33-5158-b39f-9a06e8df4d09",
-    "relationship--8499c378-e378-5fa4-9f40-0e05627361ec",
-    "relationship--c4d39e27-d8c3-55e3-85aa-01b11da45cf7",
-    "relationship--c901ecaf-f6db-5de1-9523-7d369b40cd68",
-    "relationship--cf82018b-08dd-5f31-ae1e-6b7affaeb3aa",
-    "relationship--e145025f-998e-5028-b82f-ceaa33f5398a",
-    "relationship--f14489af-4628-5319-9512-ffdf2d27691d",
+    "note--0c032a71-aaca-5861-a2c1-547081857085",
+    "note--33cb9470-36b6-5cf6-bd05-4dfbbd5cf193",
+    "note--3c2afdc5-dd97-574d-8601-730428e404cc",
+    "note--4726e8f4-f6ac-5729-a5d9-781020909b61",
+    "note--4bc1fff7-d39f-5dea-90a3-c55dd411a04d",
+    "note--5988e046-b64b-5d50-9753-478bafb7bb28",
+    "note--75739778-b3c9-5124-8f54-16b9a70182a1",
+    "note--d595fee8-ccad-585b-b2f6-da08c9f4907a",
+    "note--ef559fbd-c48c-5e99-a8e9-e91e8fd4c832",
+    "note--fe083510-27e8-58f6-a4f6-6a60646fc10e",
+    "note--feb718b8-c371-57e9-950e-092d03f0c8fe",
+    "relationship--137f2dff-3110-5a9f-8bbb-0d0add7c9f05",
+    "relationship--21cbf5d3-dfc1-5074-8090-3cdd930623fc",
+    "relationship--29b74175-3c8b-5590-a261-d042e604ba79",
+    "relationship--5444729a-4dd3-5998-8224-5ab56e608a70",
+    "relationship--5ba04aae-4471-5671-823d-2488f98e0196",
+    "relationship--8912cab0-b2fd-5f97-b0ba-689933774d46",
+    "relationship--9fab85b7-7632-59be-873e-b6af22f128b7",
+    "relationship--c83b0987-58ed-5953-81d8-65e0a0734404",
+    "relationship--cc9f34c2-d634-5211-9164-d63b51138f9d",
+    "relationship--d8ee269e-543d-58c3-a01d-633103b3439c",
+    "relationship--d94dff1d-9312-547a-952a-64c2e3b18224",
+    "relationship--d9ddb442-9e37-5d10-849d-a44cb51c9cdd",
+    "relationship--dac11bcf-97ba-5755-9a29-346af578f0c1",
+    "relationship--dd6a71f5-a04d-557f-8334-1c254554a4b5",
+    "relationship--f84a2e48-996c-5134-9759-825fa21c08e4",
     "user-account--450275aa-4cca-54a6-bcdd-db9bd3098cdc",
     "user-account--7bca0405-4408-5a9e-b770-8b32b5ac5921",
     "user-account--7d7429cb-1d90-5329-a2a7-c8172b3f2797",
     "user-account--a4587bd6-06d8-59ed-92b3-c9fe88aea263",
     "user-account--e003fd99-84af-5c64-b072-fead81a88f14",
-    "vulnerability--4229f8f2-3005-59f5-846f-5ca8935bde4f",
-    "vulnerability--6f6dc61f-3b01-5baf-a078-133d4ec1c0bd"
+    "vulnerability--0cbbb292-b591-5fb2-84fb-71209fb3c957",
+    "vulnerability--61f3d38b-58f8-5ef2-92a4-fa58eaddf6c3"
    ],
    "object_marking_refs": [
     "marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487"

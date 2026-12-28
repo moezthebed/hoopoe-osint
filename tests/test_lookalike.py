@@ -74,13 +74,40 @@ class Lookup(TempCase):
 
     def test_an_ending_that_accepts_any_name_is_not_used(self):
         _, check, found = self.look(dns({"example.net": ["mx.other.example."]}, open_endings=["net"]))
-        self.assertEqual((check["status"], found), ("nothing", {}))
+        self.assertEqual((check["status"], found), ("partial", {}))
         self.assertIn(".net were not used", check["note"])
 
     def test_broken_dns_shows_nothing(self):
         _, check, found = self.look(dns(broken=["examp1e.com", "exmple.com"]))
-        self.assertEqual((check["status"], found), ("nothing", {}))
+        self.assertEqual((check["status"], found), ("partial", {}))
         self.assertIn("2 similar names have broken DNS", check["note"])
+
+    def test_dns_that_answers_nothing_useful_is_a_failure(self):
+        case, check, found = self.look(dns(broken=set(lookalike.variants("example.com"))))
+        self.assertEqual((check["status"], found), ("failed", {}))
+        self.assertIn("No source answered", report.bottom_line(analyse.analyse(case)))
+
+    def test_one_slow_down_is_enough(self):
+        asked = []
+
+        def fetch(url, headers=None, **k):
+            asked.append(url)
+            return 429, b"rate limit"
+        _, check, _ = self.look(fetch)
+        self.assertEqual(check["status"], "failed")
+        self.assertLessEqual(len(asked), 8)
+
+    def test_the_report_says_which_names_were_not_targets(self):
+        case, _, _ = self.look(dns())
+        words = report.to_markdown(analyse.analyse(case), seal="0", summary=None, reviewer=None, tlp="CLEAR")
+        self.assertIn("Beyond the exact targets", words)
+        plan = {p["source"]: p for p in investigate.plan(case.data, {})}
+        self.assertIn("examp1e.com", plan["lookalikes"]["asks_dns_about"])
+        case = self.run_case(self.case(case_id="left-out"), dns(), "lookalikes", skip={"lookalikes"})
+        self.assertEqual([(c["status"], c["note"]) for c in self.checks(case)], [("skipped", "left out with --skip")])
+        result = analyse.analyse(case)
+        self.assertNotIn("Beyond the exact targets", report.to_markdown(result, seal="0", summary=None, reviewer=None, tlp="CLEAR"))
+        self.assertIn("No source was asked", report.bottom_line(result))
 
     def test_a_name_that_uses_your_own_mail_servers_is_not_a_warning(self):
         _, _, found = self.look(dns({"example.net": ["mail.example.com."]}))
