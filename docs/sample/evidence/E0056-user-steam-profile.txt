@@ -1,0 +1,1 @@
+<profile><steamID64>1</steamID64><steamID><![CDATA[player]]></steamID></profile>

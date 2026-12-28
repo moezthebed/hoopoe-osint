@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hoopoe-osint"
+description = "OSINT that shows its work: exact scope, sealed evidence, honest reports"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+dependencies = []
+keywords = ["osint", "threat-intelligence", "evidence", "mcp", "reconnaissance"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.optional-dependencies]
+phone = ["phonenumbers>=9,<10"]
+
+[project.urls]
+Homepage = "https://moezthebed.github.io/hoopoe-osint/"
+Source = "https://github.com/moezthebed/hoopoe-osint"
+Changelog = "https://github.com/moezthebed/hoopoe-osint/blob/main/CHANGELOG.md"
+
+[project.scripts]
+hoopoe = "hoopoe_osint.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "hoopoe_osint.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

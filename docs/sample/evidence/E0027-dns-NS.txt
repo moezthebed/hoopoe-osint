@@ -1,0 +1,1 @@
+{"Status": 0, "Answer": [{"name": "kestrel-bakery.example", "type": 2, "data": "ns1.dns-host.example."}, {"name": "kestrel-bakery.example", "type": 2, "data": "ns2.dns-host.example."}]}

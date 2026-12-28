@@ -1,0 +1,176 @@
+{
+  "schema_version": "0.1",
+  "oovs_version": "0.1.0",
+  "assessment_id": "oovs-assessment:hoopoe-osint-1.0.0",
+  "assessment_status": "draft",
+  "assessment_type": "self_assessment",
+  "assessor": {
+    "role": "Project maintainer",
+    "organisation": "Hoopoe contributors",
+    "conflicts_disclosed": true,
+    "conflict_notes": "The people who made Hoopoe wrote this assessment. Nobody independent has checked it."
+  },
+  "target": {
+    "type": "product",
+    "name": "Hoopoe 1.0.0",
+    "owner_role": "Project maintainer",
+    "intended_use": "Authorised lookups of domains, IP addresses, emails, usernames and phone numbers in public sources, with a report.",
+    "scope": {
+      "included": [
+        "The hoopoe command",
+        "The reports it writes",
+        "The MCP server"
+      ],
+      "excluded": [
+        "How any organisation uses Hoopoe",
+        "The accuracy of third-party sources",
+        "Legal compliance in any country"
+      ]
+    },
+    "period": {
+      "start": "2026-12-28",
+      "end": "2026-12-28"
+    },
+    "sample_method": "Review of the source code, the automated tests and the made-up sample case in docs/sample.",
+    "high_consequence": false
+  },
+  "results": [
+    {
+      "requirement_ref": "OOVS-v0.1.0-01",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/scope.py",
+        "tests/test_scope.py"
+      ],
+      "rationale": "A case records purpose, authority, accountable person, exact targets, expiry and deletion date before the first lookup, and expired or out-of-scope lookups are refused.",
+      "findings": [
+        "Expected benefit, foreseeable harm, less intrusive alternatives and stop conditions are not recorded."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-02",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/investigate.py",
+        "tests/test_investigate.py"
+      ],
+      "rationale": "Each lookup is checked against the case, sources are a fixed list, private addresses are never sent out, and no login or access control is bypassed.",
+      "findings": [
+        "Whole answers are saved as evidence, so they can hold details nobody needed. There is no field-level minimisation."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-03",
+      "status": "implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/store.py",
+        "tests/test_store.py",
+        "docs/sample/log.jsonl"
+      ],
+      "rationale": "Every fact links to a saved answer with its source, UTC time, HTTP status, Hoopoe version and SHA-256. Derived files are marked. Reports state that a hash does not prove truth.",
+      "findings": [],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-04",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/analyse.py",
+        "tests/test_investigate.py"
+      ],
+      "rationale": "Sources have a grade that is separate from the confidence in a claim, and sources that read the same dataset count once.",
+      "findings": [
+        "Contradictions are only detected between account profiles, not for other kinds of fact."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-05",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/analyse.py",
+        "docs/sample/report.html"
+      ],
+      "rationale": "Every finding states its confidence and the reason. Version-matched vulnerabilities and name-only matches can never rise above low confidence.",
+      "findings": [
+        "Hoopoe does not know how serious the reader's decision is, so it cannot ask for more proof when the stakes are high."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-06",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "docs/sample/report.html",
+        "src/hoopoe_osint/report.py"
+      ],
+      "rationale": "Reports separate observed facts from possible ones, list what was not checked and why, and can be rebuilt from the saved case.",
+      "findings": [
+        "Assumptions and alternative explanations are not recorded for each finding."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-07",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "docs/RESPONSIBLE-USE.md",
+        "src/hoopoe_osint/store.py"
+      ],
+      "rationale": "Personal identifiers need a stated basis, cases carry a deletion date, and case files are readable only by their owner where the system supports it.",
+      "findings": [
+        "Deletion is a reminder, not automatic.",
+        "Cases are not encrypted.",
+        "There is no built-in route for a person to ask for a correction."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-08",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/ai.py",
+        "tests/test_outputs.py"
+      ],
+      "rationale": "AI text is optional, local, labelled as a reading aid, and cut when a sentence has no valid citation. The model, its digest and the number of cut sentences are recorded.",
+      "findings": [
+        "The citation check can miss a sentence that cites the right finding but misreads it.",
+        "Human review is shown on the report but not enforced."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-09",
+      "status": "partially_implemented",
+      "evidence_refs": [
+        "src/hoopoe_osint/report.py"
+      ],
+      "rationale": "Reports carry a TLP label, confidence, limits and a draft notice that stays until a named person reviews them.",
+      "findings": [
+        "The audience, the intended decision and a review date are not recorded.",
+        "A report that has already been sent cannot be recalled."
+      ],
+      "exceptions": []
+    },
+    {
+      "requirement_ref": "OOVS-v0.1.0-10",
+      "status": "not_implemented",
+      "evidence_refs": [],
+      "rationale": "Roles, training, independent challenge and incident handling belong to the organisation using Hoopoe. The tool only records who judged a finding and why.",
+      "findings": [
+        "Nothing stops one person from both running and approving a case."
+      ],
+      "exceptions": []
+    }
+  ],
+  "overall_result": "does_not_meet",
+  "limitations": [
+    "Self-assessment, not independent.",
+    "Based on one release and a made-up case."
+  ],
+  "assessed_at": "2026-12-28",
+  "next_review_at": "2027-06-28",
+  "disclaimer": "An OOVS assessment records a defined scope and result; it is not certification or a determination of legal compliance."
+}

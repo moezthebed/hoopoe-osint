@@ -1,0 +1,1 @@
+{"startAddress": "203.0.113.0", "endAddress": "203.0.113.255", "name": "EXAMPLE-NET", "entities": [{"roles": ["registrant"], "vcardArray": ["vcard", [["fn", {}, "text", "Example Hosting"]]]}]}

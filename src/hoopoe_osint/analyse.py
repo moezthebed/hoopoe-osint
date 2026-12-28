@@ -1,0 +1,308 @@
+"""Turn recorded observations into findings. Rules only: the same case always gives the same result."""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import re
+
+from . import scope
+
+SEVERITIES = ("high", "medium", "low", "info")
+RISKY_PORTS = {
+    2375: ("high", "Docker control"), 445: ("high", "Windows file sharing"), 6379: ("high", "Redis database"),
+    9200: ("high", "Elasticsearch"), 11211: ("high", "Memcached"), 27017: ("high", "MongoDB"),
+    1433: ("high", "SQL Server"), 3306: ("high", "MySQL"), 5432: ("high", "PostgreSQL"),
+    23: ("medium", "Telnet"), 3389: ("medium", "Remote Desktop"), 5900: ("medium", "VNC remote control"), 21: ("low", "FTP"),
+}
+TELLING_NAMES = {"admin", "backup", "citrix", "db", "dev", "git", "gitlab", "internal", "intranet", "jenkins", "jira", "old",
+                 "owa", "rdp", "remote", "sql", "stage", "staging", "test", "uat", "vpn"}
+
+
+def _join(items, limit=6) -> str:
+    items = [str(i) for i in items]
+    return ", ".join(items[:limit]) + (f" and {len(items) - limit} more" if len(items) > limit else "")
+
+
+def _count(number: int, one: str, many: str | None = None) -> str:
+    return f"{number} {one if number == 1 else many or one + 's'}"
+
+
+def confidence(fact: dict) -> tuple[str, str]:
+    """How sure, and why. Origins are counted, not mentions."""
+    origins = len(fact["origins"])
+    if fact["fact"] == "vulnerability":
+        return "Low", "matched from a software version, not tested"
+    if fact.get("identity") == "conflict":
+        return "Low", "another profile points to a different account, so this may be someone else"
+    if fact.get("identity") == "linked":
+        return "Medium", "another profile found here links to this account"
+    if fact["state"] == "possible":
+        if fact["fact"] == "account":
+            return "Low", "only the name matches; that does not show it is the same person"
+        return ("Medium", f"weak link, seen in {origins} separate datasets") if origins > 1 else ("Low", "a weak link from one dataset")
+    if "authoritative" in fact["grades"]:
+        return "High", "stated by the authoritative record"
+    if origins > 1:
+        return "High", f"{origins} separate datasets agree"
+    if "aggregator" in fact["grades"]:
+        extra = f"; {len(fact['sources'])} sources, but they read the same dataset" if len(fact["sources"]) > 1 else ""
+        return "Medium", "one dataset" + extra
+    return "Low", "one community source"
+
+
+def merge(entries: list[dict], run: int) -> list[dict]:
+    """Join identical statements from different sources, keeping every source and evidence number."""
+    facts: dict[tuple, dict] = {}
+    for e in entries:
+        if e["type"] != "observation" or e["run"] != run:
+            continue
+        key = (e["target"], e["fact"], e["value"])
+        f = facts.setdefault(key, {"kind": e["kind"], "target": e["target"], "fact": e["fact"], "value": e["value"], "detail": {},
+                                   "state": "possible", "sources": [], "origins": [], "grades": [], "evidence": [], "dates": []})
+        f["detail"] = {**e["detail"], **f["detail"]}
+        if e["state"] == "observed":
+            f["state"] = "observed"
+        for name, value in (("sources", e["source"]), ("origins", e["origin"]), ("grades", e["grade"])):
+            if value not in f[name]:
+                f[name].append(value)
+        f["evidence"] = sorted({*f["evidence"], *e["evidence"]})
+        if e["when"] and e["when"] not in f["dates"]:
+            f["dates"].append(e["when"])
+    result = list(facts.values())
+    _identity(result)
+    for f in result:
+        f["dates"].sort()
+        f["confidence"], f["basis"] = confidence(f)
+    return sorted(result, key=lambda f: (f["target"], f["fact"], f["value"]))
+
+
+def _identity(facts: list[dict]) -> None:
+    """Same name is not same person. Use the links people put on their own profiles to join or separate accounts."""
+    accounts: dict[tuple[str, str], list[dict]] = {}
+    for f in facts:
+        if f["fact"] == "account":
+            accounts.setdefault((f["target"], f["detail"].get("site", "")), []).append(f)
+    source_site = {(f["target"], s): f["detail"].get("site", "") for f in facts if f["fact"] == "account" for s in f["sources"]}
+    for link in facts:
+        if link["fact"] != "self.link" or not link["detail"].get("recognised"):
+            continue
+        site, _, handle = link["value"].partition(":")
+        there = accounts.get((link["target"], site), [])
+        for source in link["sources"]:
+            here = accounts.get((link["target"], source_site.get((link["target"], source), "")), [])
+            if not here or not there or here == there:
+                continue
+            same = handle == link["target"].lower()
+            for f in here + there if same else here:
+                if same and f.get("identity") != "conflict":
+                    f["identity"] = "linked"
+                elif not same:
+                    f["identity"] = "conflict"
+                    f["detail"]["conflict"] = f"its owner links to {site} user {handle}, not {link['target']}"
+
+
+def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
+    out: list[dict] = []
+
+    def add(rule, severity, target, title, why, action, support, force=None):
+        support = [s for s in support if s]
+        evidence = sorted({e for s in support for e in s["evidence"]})
+        best = min(support, key=lambda s: ("High", "Medium", "Low").index(s["confidence"])) if support else None
+        level, basis = force or (best["confidence"], best["basis"])
+        out.append({"id": "F-" + hashlib.sha256(f"{rule}|{target}".encode()).hexdigest()[:6], "rule": rule, "severity": severity,
+                    "target": target, "title": title, "why": why, "action": action, "confidence": level, "basis": basis,
+                    "evidence": evidence})
+
+    by: dict[str, dict[str, list[dict]]] = {}
+    for f in facts:
+        by.setdefault(f["target"], {}).setdefault(f["fact"], []).append(f)
+    priority = {c["cve"]: c for c in cves}
+
+    for target, have in by.items():
+        kind = next(iter(have.values()))[0]["kind"]
+
+        def first(name):
+            return (have.get(name) or [None])[0]
+
+        if kind == "domain":
+            mail = [m for m in have.get("mail.server", []) if not m["value"].startswith("none")]
+            apex = bool(have.get("dns.ns"))
+            if first("dns.missing"):
+                add("no-dns", "info", target, "This name does not exist in DNS", "Nothing answers at this name now.",
+                    "Check the spelling. If the name should exist, check its registration and DNS hosting.", [first("dns.missing")])
+            dmarc = first("mail.dmarc")
+            if dmarc and (mail or apex):
+                policy = re.search(r"(?:^|;)\s*p\s*=\s*(\w+)", dmarc["value"], re.I)
+                if dmarc["value"] == "none":
+                    add("dmarc-missing", "medium" if mail else "low", target, "Anyone can send email pretending to be this domain",
+                        "There is no DMARC record, so receiving mail systems have no instruction to reject forgeries.",
+                        "Publish a DMARC record. Start with p=none and reports, then move to p=quarantine and p=reject.", [dmarc])
+                elif policy and policy.group(1).lower() == "none":
+                    add("dmarc-monitor", "medium" if mail else "low", target, "Forged email is reported but not blocked",
+                        "The DMARC policy is p=none, which only asks for reports.",
+                        "When the reports look clean, move to p=quarantine and then p=reject.", [dmarc])
+            spf = have.get("mail.spf", [])
+            if spf and spf[0]["value"] == "none" and mail:
+                add("spf-missing", "medium", target, "No list of servers allowed to send this domain's email",
+                    "There is no SPF record, which makes forged email harder to spot.",
+                    "Publish an SPF record listing the services that send your email, ending in -all or ~all.", spf)
+            elif len(spf) > 1:
+                add("spf-many", "medium", target, "Email sender checks are broken by duplicate records",
+                    "Mail systems must treat more than one SPF record as an error.", "Merge them into a single SPF record.", spf)
+            elif spf and re.search(r"(?:^|\s)\+?all\b", spf[0]["value"]):
+                add("spf-open", "high", target, "Any server in the world may send this domain's email",
+                    "The SPF record ends in +all, which approves every sender.", "Replace +all with -all or ~all.", spf)
+            dnssec, caa = first("dns.dnssec"), first("dns.caa")
+            if apex and dnssec and dnssec["value"] == "unsigned":
+                add("dnssec", "info", target, "DNS answers are not signed", "DNSSEC would let resolvers detect altered DNS answers.",
+                    "Consider turning on DNSSEC at your DNS host and registrar.", [dnssec])
+            if apex and caa and caa["value"] == "none":
+                add("caa", "info", target, "Any certificate company may issue certificates for this domain",
+                    "There is no CAA record naming the issuers you use.", "Publish CAA records for the issuers you use.", [caa])
+            expiry = next((f for f in have.get("registration.date", []) if f["detail"].get("event") == "expires"), None)
+            if expiry:
+                left = (dt.date.fromisoformat(expiry["dates"][-1]) - today).days
+                if left < 60:
+                    add("expiry", "high" if left < 14 else "medium", target,
+                        "The domain registration has expired" if left < 0 else f"The domain registration ends in {_count(left, 'day')}",
+                        "If it lapses, the website and email stop and someone else could register it.",
+                        "Renew it now and turn on automatic renewal.", [expiry])
+            status = have.get("registration.status", [])
+            if status and not any("transfer prohibited" in s["value"].lower() for s in status):
+                add("transfer-lock", "low", target, "No transfer lock is shown on the registration",
+                    "A lock makes it harder to move the domain away without permission.",
+                    "Ask your registrar to turn on the transfer lock.", status[:1])
+            hosts = have.get("hostname", [])
+            telling = [h for h in hosts if h["value"] != target and
+                       set(re.split(r"[.-]", h["value"].removesuffix("." + target))) & TELLING_NAMES]
+            if telling:
+                add("telling-names", "low", target, f"{_count(len(telling), 'public name')} may lead to internal or test systems",
+                    f"Anyone can read these names in public records: {_join([h['value'] for h in telling])}.",
+                    "Check that each one is still needed, patched, and closed to the public if it is internal.", telling)
+            posts = have.get("ransomware.post", [])
+            if posts:
+                named = [p for p in posts if p["state"] == "observed"]
+                add("ransomware", "high" if named else "medium", target,
+                    f"Ransomware leak sites name this domain in {_count(len(posts), 'post')}",
+                    f"Group stated: {_join(sorted({p['detail'].get('group', 'not stated') for p in posts}))}. "
+                    "These are criminals' claims, and a mention can also mean a supplier or customer was hit.",
+                    "Treat it as a possible incident. Check with the accountable person before contacting anyone else.", named or posts)
+            code = have.get("code.mention", [])
+            if code:
+                add("code-mentions", "info", target, f"{_count(len(code), 'public code file')} on GitHub mention this domain",
+                    "Most mentions are harmless. Some expose configuration, internal names or passwords.",
+                    "Look through the list for anything your organisation did not mean to publish.", code)
+
+        breaches = have.get("breach", [])
+        if breaches and kind == "domain":
+            add("site-breach", "medium", target, f"This website appears in {_count(len(breaches), 'publicly known breach', 'publicly known breaches')}",
+                f"Listed: {_join([b['value'] for b in breaches])}.", "Confirm that users were told and that passwords from that time were reset.", breaches)
+        elif breaches:
+            passwords = [b for b in breaches if any("password" in str(x).lower() for x in b["detail"].get("exposed", []))]
+            add("email-breach", "medium", target, f"This address is listed in {_count(len(breaches), 'known breach', 'known breaches')}",
+                f"Listed: {_join([b['value'] for b in breaches])}." + (f" {_count(len(passwords), 'breach', 'breaches')} included passwords." if passwords else ""),
+                "Change any password reused from that time and turn on two-step sign-in, starting with email.", breaches)
+        if have.get("breach.mailbox"):
+            boxes = have["breach.mailbox"]
+            add("mailbox-breach", "medium", target, f"{_count(len(boxes), 'mailbox', 'mailboxes')} on this domain appear in known breaches",
+                f"For example {_join([b['value'] for b in boxes], 3)}.", "Reset those passwords and require two-step sign-in.", boxes)
+
+        for f in have.get("reputation", []):
+            bad = f["detail"].get("malicious", 0)
+            if bad:
+                add("reputation-" + f["sources"][0], "high" if bad >= 5 else "medium", target, "Security services flag this as harmful",
+                    f"{f['value'][:1].upper()}{f['value'][1:]}. A few detections can be mistakes.",
+                    "If it is yours, look for a compromise. If it is a mistake, ask the vendors to review it.", [f])
+        abuse = first("abuse")
+        if abuse and abuse["detail"].get("score", 0) >= 25:
+            add("abuse", "high" if abuse["detail"]["score"] >= 75 else "medium", target, "Other networks report abuse from this address",
+                abuse["value"] + ".", "If it is yours, check the machine for malware or misuse.", [abuse])
+        if first("tor.exit"):
+            add("tor", "info", target, "This address is a Tor exit", "Traffic from it can come from anyone using Tor.",
+                "Do not link its activity to one person.", [first("tor.exit")])
+
+        if kind == "host":
+            shared = any(t["value"] == "cdn" for t in have.get("host.tag", []))
+            services = {f["detail"].get("port"): f for f in have.get("service", [])}
+            risky = {p: services[p] for p in sorted(set(services) & set(RISKY_PORTS))}
+            if risky and not shared:
+                worst = min((RISKY_PORTS[p][0] for p in risky), key=SEVERITIES.index)
+                add("risky-ports", worst, target, (f"{RISKY_PORTS[min(risky)][1]} (port {min(risky)})" if len(risky) == 1 else f"{len(risky)} sensitive services")
+                    + (" was" if len(risky) == 1 else " were") + " seen open to the internet",
+                    f"Internet scanners have seen: {_join([f'{RISKY_PORTS[p][1]} (port {p})' for p in risky])}. Attackers look for services like this first.",
+                    f"Close {'it' if len(risky) == 1 else 'them'} to the public. Allow access only through a VPN or from known addresses.", list(risky.values()))
+            holes = have.get("vulnerability", [])
+            used = [h for h in holes if priority.get(h["value"], {}).get("exploited")]
+            likely = [h for h in holes if (priority.get(h["value"], {}).get("chance") or 0) >= 0.5 and h not in used]
+            if holes and not shared:
+                ranked = sorted(holes, key=lambda h: -((priority.get(h["value"], {}).get("chance") or 0) + bool(h in used)))
+                add("vulnerabilities", "high" if used else "medium" if likely else "low", target,
+                    f"{_count(len(holes), 'known vulnerability', 'known vulnerabilities')} may apply"
+                    + (f"; attackers already use {len(used)} of them" if used else ""),
+                    f"Most urgent first: {_join([h['value'] for h in ranked], 5)}. Shodan matched these from version numbers, "
+                    "so some may already be fixed.", "Check the installed versions and patch in this order.", ranked,
+                    ("Low", "matched from software versions, not tested"))
+
+        accounts = have.get("account", [])
+        if accounts and kind == "username":
+            linked = [a for a in accounts if a.get("identity") == "linked"]
+            conflict = [a for a in accounts if a.get("identity") == "conflict"]
+            parts = [f"{len(linked)} are joined by links on the profiles themselves" if linked else "No profile links to another"]
+            if conflict:
+                parts.append(f"{len(conflict)} {'points' if len(conflict) == 1 else 'point'} to a different person: " + _join([a["detail"].get("site", "") for a in conflict]))
+            add("accounts", "info", target, f"{_count(len(accounts), 'account')} {'uses' if len(accounts) == 1 else 'use'} this name",
+                "; ".join(parts) + (". The rest share only the name." if linked or conflict else ". They share only the name."),
+                "Do not treat accounts as one person unless something besides the name connects them.", accounts,
+                ("Medium", "profiles link to each other") if linked else ("Low", "only the name matches"))
+    order = {t: i for i, t in enumerate(by)}
+    return sorted(out, key=lambda f: (SEVERITIES.index(f["severity"]), order[f["target"]], f["rule"]))
+
+
+def changes(entries: list[dict], run: int) -> dict | None:
+    """What is new or gone since the run before, using only sources that answered both times."""
+    if run < 2:
+        return None
+
+    def answered(r):
+        return {(e["source"], e["target"]) for e in entries if e["type"] == "check" and e["run"] == r and e["status"] in ("found", "nothing")}
+
+    both = answered(run) & answered(run - 1)
+    stable = {"reputation", "abuse", "archive", "host.tag"}      # these move every day and would be noise
+
+    def seen(r):
+        return {(e["target"], e["fact"], e["value"]) for e in entries if e["type"] == "observation" and e["run"] == r
+                and (e["source"], e["target"]) in both and e["fact"] not in stable}
+
+    now, before = seen(run), seen(run - 1)
+    return {"new": sorted(now - before), "gone": sorted(before - now), "compared": len(both)}
+
+
+def analyse(case, run: int | None = None) -> dict:
+    entries = case.entries
+    runs = [e for e in entries if e["type"] == "run"]
+    if not runs:
+        raise scope.ScopeError("this case has not been run yet. Run: hoopoe run " + case.folder.name)
+    run = run or runs[-1]["run"]
+    started = next(e["at"] for e in runs if e["run"] == run)
+    ended = next((e["at"] for e in entries if e["type"] == "run_end" and e["run"] == run), None)
+    facts = merge(entries, run)
+    cves = [e for e in entries if e["type"] == "cve" and e["run"] == run]
+    found = findings(facts, cves, scope.parse_time(started).date())
+    judged = {}
+    for e in entries:
+        if e["type"] == "judgement":
+            judged[e["finding"]] = e
+    for f in found:
+        verdict = judged.get(f["id"])
+        f["judgement"] = {k: verdict[k] for k in ("verdict", "by", "reason", "at")} if verdict else None
+    checks = [e for e in entries if e["type"] == "check" and e["run"] == run]
+    counts: dict[str, int] = {}
+    for c in checks:
+        counts[c["status"]] = counts.get(c["status"], 0) + 1
+    return {
+        "case": case.data, "run": run, "started": started, "ended": ended, "facts": facts, "findings": found, "cves": cves,
+        "checks": checks, "counts": counts, "changes": changes(entries, run),
+        "followed": next((e for e in entries if e["type"] == "follow" and e["run"] == run), None),
+        "evidence": [e for e in entries if e["type"] == "evidence" and e["run"] == run],
+    }

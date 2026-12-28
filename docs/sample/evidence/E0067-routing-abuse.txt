@@ -1,0 +1,1 @@
+{"data": {"abuse_contacts": ["abuse@example-hosting.example"]}}

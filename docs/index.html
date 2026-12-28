@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoopoe: OSINT that shows its work</title>
+<meta name="description" content="Look up domains, IP addresses, emails, usernames and phone numbers in public sources, and get a report where every finding links to its evidence.">
+<meta property="og:title" content="Hoopoe: OSINT that shows its work">
+<meta property="og:description" content="Public-source lookups with a report where every finding links to its evidence.">
+<meta property="og:image" content="https://moezthebed.github.io/hoopoe-osint/img/report-light.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23b3541e'%3E%3Cellipse cx='16' cy='10' rx='3.4' ry='9' transform='rotate(-50 16 22)'/%3E%3Cellipse cx='16' cy='10' rx='3.4' ry='9' transform='rotate(-17 16 22)'/%3E%3Cellipse cx='16' cy='10' rx='3.4' ry='9' transform='rotate(17 16 22)'/%3E%3Cellipse cx='16' cy='10' rx='3.4' ry='9' transform='rotate(50 16 22)'/%3E%3C/g%3E%3Ccircle cx='16' cy='24' r='5' fill='%231c1917'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--page:#fbfaf8;--card:#fff;--ink:#1c1917;--soft:#5d564f;--line:#e3ded7;--crest:#b3541e;--feather:#d9773a;--tip:#1c1917;--code:#f3efe9}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#171412;--card:#211d1a;--ink:#f3eee8;--soft:#b8afa5;--line:#3a342f;--crest:#ec8a4d;--feather:#ec8a4d;--tip:#f3eee8;--code:#26211d}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 24px}
+a{color:var(--crest);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--crest);outline-offset:3px;border-radius:2px}
+nav{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:20px 0;font-size:15.5px}
+nav .name{font:600 21px Georgia,"Times New Roman",serif;margin-right:auto;display:flex;align-items:center;gap:9px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px}
+h2{font-size:clamp(26px,3.4vw,35px);line-height:1.2;margin:0 0 14px}
+h3{font-size:18.5px;margin:0 0 5px}
+p{margin:0 0 14px;max-width:66ch}
+.soft{color:var(--soft)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:center;padding:36px 0 46px}
+.hero p{font-size:20px;line-height:1.5}
+.hero svg{width:100%;max-width:350px;height:auto;justify-self:center}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.button{display:inline-block;padding:12px 20px;border-radius:4px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+.button.main{background:var(--ink);color:var(--page)}
+.button:hover{border-color:var(--crest);background:var(--crest);color:var(--page)}
+.shot{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.shot img{display:block;width:100%;height:auto}
+figcaption{padding:12px 18px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+section{padding:66px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px 52px;align-items:start}.two>*{min-width:0}
+.test{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 22px 6px;font-size:16px}
+.test table{margin:0 0 12px}.test p{font-size:15px;margin:0 0 10px}.test .out{color:var(--crest);font-weight:600}
+.points{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 52px;margin-top:26px}
+.points p{color:var(--soft);margin:0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:15px 18px;overflow-x:auto;margin:0 0 16px;font:14.5px/1.65 Consolas,ui-monospace,Menlo,monospace}
+code{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:.92em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0 18px}
+th{text-align:left;font-size:15px;color:var(--soft)}th,td{padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;font-weight:600}
+ul{padding-left:20px;margin:0 0 14px;max-width:66ch}li{margin:7px 0}
+footer{margin-top:76px;border-top:6px solid var(--crest);padding:26px 0 46px;color:var(--soft);font-size:15.5px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:14px}.hero svg{max-width:210px;order:-1;justify-self:start}.two,.points{grid-template-columns:1fr}section{padding-top:52px}td:first-child{white-space:normal}.test{padding:6px 14px}.test table{font-size:14.5px}.test th,.test td{padding-right:8px}.test th{font-size:13.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main">
+  <span class="name"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g fill="var(--feather)"><ellipse cx="16" cy="10" rx="3.4" ry="9" transform="rotate(-50 16 22)"/><ellipse cx="16" cy="10" rx="3.4" ry="9" transform="rotate(-17 16 22)"/><ellipse cx="16" cy="10" rx="3.4" ry="9" transform="rotate(17 16 22)"/><ellipse cx="16" cy="10" rx="3.4" ry="9" transform="rotate(50 16 22)"/></g><circle cx="16" cy="24" r="5" fill="var(--ink)"/></svg>Hoopoe</span>
+  <a href="sample/report.html">Sample report</a>
+  <a href="#install">Install</a>
+  <a href="#compare">Compare</a>
+  <a href="https://github.com/moezthebed/hoopoe-osint">GitHub</a>
+</nav>
+
+<header class="hero">
+  <div>
+    <h1>OSINT that shows its work</h1>
+    <p>Hoopoe looks up domains, IP addresses, emails, usernames and phone numbers in public sources. Then it writes a report where every finding links to the saved evidence behind it.</p>
+    <div class="actions"><a class="button main" href="sample/report.html">Open the sample report</a><a class="button" href="#install">Install it</a></div>
+  </div>
+  <svg viewBox="0 0 360 330" role="img" aria-label="Drawing of a hoopoe's head with its crest fanned open">
+    <g id="crest">
+      <g transform="translate(168 212)">
+        <g transform="rotate(-92)"><path d="M0-34C15-70 14-128 0-160C-14-128-15-70 0-34Z" fill="var(--feather)"/><path d="M0-160C8-142 11-129 11-118H-11C-11-129-8-142 0-160Z" fill="var(--tip)"/></g>
+        <g transform="rotate(-68)"><path d="M0-34C15-74 14-138 0-174C-14-138-15-74 0-34Z" fill="var(--feather)"/><path d="M0-174C8-155 11-142 11-130H-11C-11-142-8-155 0-174Z" fill="var(--tip)"/></g>
+        <g transform="rotate(-44)"><path d="M0-34C15-78 14-146 0-184C-14-146-15-78 0-34Z" fill="var(--feather)"/><path d="M0-184C8-164 11-151 11-139H-11C-11-151-8-164 0-184Z" fill="var(--tip)"/></g>
+        <g transform="rotate(-20)"><path d="M0-34C15-78 14-148 0-188C-14-148-15-78 0-34Z" fill="var(--feather)"/><path d="M0-188C8-168 11-155 11-143H-11C-11-155-8-168 0-188Z" fill="var(--tip)"/></g>
+        <g transform="rotate(4)"><path d="M0-34C15-76 14-142 0-180C-14-142-15-76 0-34Z" fill="var(--feather)"/><path d="M0-180C8-161 11-148 11-136H-11C-11-148-8-161 0-180Z" fill="var(--tip)"/></g>
+        <g transform="rotate(27)"><path d="M0-34C13-68 12-122 0-154C-12-122-13-68 0-34Z" fill="var(--feather)"/><path d="M0-154C7-137 9-126 9-116H-9C-9-126-7-137 0-154Z" fill="var(--tip)"/></g>
+      </g>
+    </g>
+    <path d="M118 322C112 276 118 240 134 218C146 196 170 184 194 188C216 192 230 206 233 222C234 238 224 250 210 256C200 272 198 296 206 322Z" fill="var(--crest)"/>
+    <path d="M226 206C272 210 316 232 346 272C308 246 268 236 230 234Z" fill="var(--tip)"/>
+    <circle cx="200" cy="214" r="6.5" fill="var(--page)"/><circle cx="201" cy="214" r="3.6" fill="#1c1917"/>
+  </svg>
+</header>
+
+<figure class="shot">
+  <a href="sample/report.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/report-dark.png"><img src="img/report-light.png" width="1120" height="1180" alt="Sample report. It opens with the most urgent finding, a count by severity, an AI summary with citations, and the findings."></picture></a>
+  <figcaption>The report for a made-up bakery. The bakery does not exist. The report was built by the same code that handles real cases.</figcaption>
+</figure>
+
+<section class="two">
+  <div>
+    <h2>It tests its sources with a name nobody has</h2>
+    <p>Username tools often say an account exists when it does not, because some sites answer yes to everything.</p>
+    <p>Hoopoe asks each site about your username and about a random one. If a site finds the random one, its answer is thrown away and the report says so.</p>
+  </div>
+  <div class="test scroll"><table>
+    <tr><th>Site</th><th>kestrelbakes</th><th>Random name</th><th>Answer</th></tr>
+    <tr><td>GitHub</td><td>found</td><td>not found</td><td><b>kept</b></td></tr>
+    <tr><td>Keybase</td><td>found</td><td>not found</td><td><b>kept</b></td></tr>
+    <tr><td>Steam</td><td>not asked</td><td>found</td><td class="out">thrown away</td></tr>
+  </table><p class="soft">From the sample report. The random name is asked first.</p></div>
+</section>
+
+<section>
+  <h2>A report you can defend</h2>
+  <div class="points">
+    <div><h3>Datasets, not mentions</h3><p>Two websites that read the same certificate log are one piece of proof. Confidence rises only when separate datasets agree.</p></div>
+    <div><h3>Same name, maybe not the same person</h3><p>Accounts are joined only when the profiles link to each other. If a profile links to someone else, you see that too.</p></div>
+    <div><h3>The gaps are in the report</h3><p>Found, nothing held, failed, and not asked are four different results. Each check is listed with its reason.</p></div>
+    <div><h3>AI has to cite its sources</h3><p>The optional summary comes from a model on your own computer. Any sentence without a valid citation is cut before you see it.</p></div>
+    <div><h3>You set the scope</h3><p>A case names its exact targets, your permission and an end date. An AI assistant can run a case, but it cannot open or widen one.</p></div>
+    <div><h3>Paid work is different</h3><p>Some free sources do not allow commercial use. Mark a case as commercial and Hoopoe leaves them out.</p></div>
+  </div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Check our sample yourself</h2>
+    <p>Every answer Hoopoe gets is saved with its SHA-256 in a log where each entry seals the one before it. Verifying works offline.</p>
+    <p>Change one character in any evidence file, run it again, and it names the file. A hash shows that a file has not changed. It does not show that the source was right.</p>
+  </div>
+  <div><pre>git clone https://github.com/moezthebed/hoopoe-osint
+cd hoopoe-osint
+hoopoe verify docs/sample</pre></div>
+</section>
+
+<section>
+  <h2>What it looks up</h2>
+  <div class="scroll"><table>
+    <tr><th>You give it</th><th>It looks for</th></tr>
+    <tr><td>Domain</td><td>DNS and email protection, registration, certificates, subdomains, web archive, reputation, known breaches, ransomware posts, public code</td></tr>
+    <tr><td>IP address</td><td>Owner, routing, open services seen by others, possible vulnerabilities, reputation, abuse reports, Tor</td></tr>
+    <tr><td>Email</td><td>Known breaches (names of breaches, never passwords), public profile, encryption key, mail servers</td></tr>
+    <tr><td>Username</td><td>21 sites directly, and about 500 more with Maigret installed</td></tr>
+    <tr><td>Phone number</td><td>Country, line type and first carrier, worked out offline</td></tr>
+  </table></div>
+  <p>There are 49 web sources, and 39 need no key. Hoopoe never connects to, scans or logs in to the target. The sources do see what you ask them.</p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a>, <a href="https://pipx.pypa.io/">pipx</a> and git. It runs on Windows, Linux and macOS.</p>
+  <pre>pipx install "hoopoe-osint[phone] @ git+https://github.com/moezthebed/hoopoe-osint"
+hoopoe demo --open</pre>
+  <p>The demo makes the sample report without contacting anyone. For a real lookup, run:</p>
+  <pre>hoopoe investigate example.com</pre>
+  <p>Hoopoe first asks why you are looking, what gives you permission and who is responsible. To add more sources, run <code>hoopoe keys setup</code>. To use it from Claude, run <code>claude mcp add hoopoe -- hoopoe mcp</code>.</p>
+</section>
+
+<section id="compare">
+  <h2>When to use something else</h2>
+  <p>Other projects reach further. The figures come from each project's README on 28 December 2026.</p>
+  <div class="scroll"><table>
+    <tr><th>Project</th><th>Better than Hoopoe at</th></tr>
+    <tr><td><a href="https://github.com/soxoj/maigret">Maigret</a></td><td>Usernames: 10,000+ sites, with profile details and graphs</td></tr>
+    <tr><td><a href="https://github.com/smicallef/spiderfoot">SpiderFoot</a></td><td>Breadth: 200+ modules that feed each other, with a web interface</td></tr>
+    <tr><td><a href="https://github.com/blacklanternsecurity/bbot">BBOT</a></td><td>Finding every subdomain, including by active scanning</td></tr>
+    <tr><td><a href="https://github.com/flowsint/flowsint">Flowsint</a></td><td>Exploring links in a visual graph</td></tr>
+  </table></div>
+  <p>Choose Hoopoe when you have to hand the result to someone and defend it.</p>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul>
+    <li>It is new, and nobody outside the project has reviewed its security.</li>
+    <li>Free sources rate-limit, time out and change. The report shows when that happens.</li>
+    <li>A possible vulnerability is a guess from a version number. Nothing was tested.</li>
+    <li>We checked it against the OWASP OSINT Verification Standard. <a href="https://github.com/moezthebed/hoopoe-osint/blob/main/docs/OOVS.md">It does not fully meet it yet</a>.</li>
+  </ul>
+  <p>Look up only what you own or have permission to look up. Read <a href="https://github.com/moezthebed/hoopoe-osint/blob/main/docs/RESPONSIBLE-USE.md">responsible use</a> first.</p>
+</section>
+
+<footer>Hoopoe is free under the <a href="https://github.com/moezthebed/hoopoe-osint/blob/main/LICENSE">MIT licence</a>. This page has no tracking and no scripts.</footer>
+</div>
+</body>
+</html>

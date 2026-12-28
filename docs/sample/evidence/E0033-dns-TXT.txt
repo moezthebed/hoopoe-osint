@@ -1,0 +1,1 @@
+{"Status": 0, "Answer": [{"name": "kestrel-bakery.example", "type": 16, "data": "v=spf1 include:_spf.mail-host.example ~all"}, {"name": "kestrel-bakery.example", "type": 16, "data": "shop-verification=4471"}]}

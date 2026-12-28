@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# The sample case is sealed with hashes, so git must not change a single byte of it.
+docs/sample/** -text

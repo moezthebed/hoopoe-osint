@@ -1,0 +1,1 @@
+{"Status": 0, "Answer": [{"name": "_dmarc.kestrel-bakery.example", "type": 16, "data": "v=DMARC1; p=none; rua=mailto:reports@kestrel-bakery.example"}]}

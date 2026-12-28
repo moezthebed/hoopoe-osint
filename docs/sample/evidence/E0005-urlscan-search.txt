@@ -1,0 +1,1 @@
+{"results": [{"page": {"domain": "old-shop.kestrel-bakery.example", "ip": "198.51.100.7", "server": "nginx"}, "task": {"time": "2025-06-01T00:00:00Z"}}]}

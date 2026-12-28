@@ -1,0 +1,23 @@
+# Contributing
+
+```sh
+git clone https://github.com/moezthebed/hoopoe-osint
+cd hoopoe-osint
+python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -e ".[phone]"
+python -m unittest discover -s tests
+```
+
+The tests need no network and no keys.
+
+## Adding a source
+
+Sources live in `src/hoopoe_osint/sources.py`. A new one needs:
+
+1. **A documented public API or page that allows this use.** No logins, no scraping behind a block, no password-reset probing. Set `terms` from the provider's own page.
+2. **An honest origin.** If it republishes a dataset Hoopoe already reads, give it the same `origin`, so the two are not counted as separate proof.
+3. **The made-up name test** (`control=True`) if it says whether an account exists.
+4. **A clear difference between "nothing held" and "could not check".** A rate limit is never an absence.
+5. **Tests with made-up data.** Use `example.com`, documentation IP ranges and names nobody has.
+
+Never commit a key, a real case, or a real person's details.
