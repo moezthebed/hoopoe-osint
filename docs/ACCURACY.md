@@ -7,6 +7,11 @@ A username tool can be wrong in two ways. It can report an account that does not
 | One real account on each of the 21 sites | 21 found |
 | Five made-up names on all 21 sites (105 checks) | 0 found |
 
+We ran it twice more for version 1.3.0, on the same day. No made-up name was found either time.
+
+- First run: all 21 real accounts were found. Two of the 105 made-up checks got no answer, because a site asked us to slow down.
+- Second run: Codeberg did not answer at all, so 20 of the 21 real accounts and 100 of the 105 made-up checks were tested. Hoopoe listed Codeberg as failed, not as "nothing found".
+
 ## What the first run showed
 
 The first run found only 16 of the 21 real accounts. Three misses were bugs: Hoopoe did not look for organisation accounts on Docker Hub and Hugging Face, and it skipped Telegram channels whose title starts with "Telegram". Version 1.1.0 fixes them. In the other two cases Hoopoe was right and our test was wrong, because the accounts did not exist. We replaced those two names, and one more that belonged to a person.
