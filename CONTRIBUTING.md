@@ -8,6 +8,8 @@ pip install -e ".[phone]"
 python -m unittest discover -s tests
 ```
 
+GitHub also runs `ruff check` and `mypy` with the settings in `pyproject.toml`.
+
 The tests need no network and no keys. Two more checks sit beside them:
 
 - `python tests/break_it.py` switches off each safety rule in turn and checks that the tests notice. If you add a rule, add a line there. It takes a minute or two.

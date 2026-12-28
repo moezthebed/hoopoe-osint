@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (2026-12-28)
+
+Added:
+
+- **Similar names.** For a domain, Hoopoe now asks public DNS about up to 90 names that could be mistaken for it. Names with a mail server become a finding, and one that gains a mail server later counts as new, so `--alert low` can watch for it.
+- Type and style checks (`mypy` and `ruff`) on every change. They found no wrong results, but 39 places where the types were unclear. Those are fixed.
+
+Changed:
+
+- Three more safety rules in `tests/break_it.py`, 35 in total.
+- Hoopoe now tells websites its real version number. It still said 1.0.
+- macOS is tested on the newest Python only, because the second Mac job kept waiting for a free machine.
+
 ## 1.1.0 (2026-12-28)
 
 We read version 1.0.0 again from start to end, looking for ways it could mislead someone. These are fixed. If you used 1.0.0, run your cases again.

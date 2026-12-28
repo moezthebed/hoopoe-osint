@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "oovs_version": "0.1.0",
-  "assessment_id": "oovs-assessment:hoopoe-osint-1.1.0",
+  "assessment_id": "oovs-assessment:hoopoe-osint-1.2.0",
   "assessment_status": "draft",
   "assessment_type": "self_assessment",
   "assessor": {
@@ -12,7 +12,7 @@
   },
   "target": {
     "type": "product",
-    "name": "Hoopoe 1.1.0",
+    "name": "Hoopoe 1.2.0",
     "owner_role": "Project maintainer",
     "intended_use": "Authorised lookups of domains, IP addresses, emails, usernames and phone numbers in public sources, with a report.",
     "scope": {

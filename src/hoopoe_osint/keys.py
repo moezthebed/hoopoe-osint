@@ -132,7 +132,7 @@ def load(path: Path | None = None) -> dict[str, str]:
         return {}
     if os.name != "nt":
         info = path.stat()
-        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
+        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:      # type: ignore[attr-defined]
             raise KeyStoreError(f"key store must be owned by you with mode 0600: {path}")
     raw = path.read_bytes()
     if os.name == "nt":

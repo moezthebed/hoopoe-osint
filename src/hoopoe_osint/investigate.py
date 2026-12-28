@@ -13,6 +13,7 @@ from . import __version__, local, net, scope, store
 from .sources import SOURCES, UNSTATED, Obs, Req, Source, decode, for_kind, rows, text
 
 WORKERS = 10
+MAX_LOST = 5            # failed lookups in one bundle before the rest are left alone
 _STATUS = {400: "the source rejected the request", 401: "the key was not accepted",
            402: "the account is out of credits or needs a paid plan",
            403: "refused: the plan or the source does not allow this lookup",
@@ -43,13 +44,15 @@ class Runner:
 
     # ---- choosing
 
-    def why_not(self, spec) -> str | None:
+    def why_not(self, spec: Source, target: str) -> str | None:
         """Why a source will be skipped, or None when it can run."""
         if self.only is not None and spec.name not in self.only:
             return "not selected"
         data = self.case.data
         if data["commercial"] and spec.terms in ("non-commercial", "paid") and spec.licence_name not in data["licensed"]:
             return "free terms do not cover commercial work" if spec.terms == "non-commercial" else "needs a commercial plan"
+        if spec.unsuitable and (reason := spec.unsuitable(target)):
+            return reason
         if spec.key and spec.key_required and spec.key not in self.held:
             return f"no {keystore.KEYS[spec.key].label} key saved"
         return None
@@ -68,16 +71,19 @@ class Runner:
                 "run": self.run_id, "kind": spec.kind, "target": target, "fact": o.type, "value": o.value,
                 "detail": o.detail, "state": o.state, "when": o.when, "source": spec.name, "grade": spec.grade,
                 "origins": list(o.origins) or [text(o.detail.get("site", UNSTATED), 60).lower() if spec.origin == "several" else spec.origin],
-                "evidence": [evidence[label] for label in o.proof or evidence if label in evidence]})
+                "evidence": list(dict.fromkeys(evidence[label] for label in o.proof or evidence if label in evidence))})
 
     def _ask(self, spec: Source, subject: str, key: str | None, purpose: str) -> tuple[dict, dict[str, str], list[str]]:
-        got, evidence, failures = {}, {}, []
-        for req in spec.build(subject, key or ""):
-            try:
-                code, body = self.fetch(req.url, req.headers, redirects=req.redirects)
-            except net.NetError as exc:
-                failures.append(f"{req.label}: {exc}")
+        got: dict = {}
+        evidence: dict[str, str] = {}
+        failures: list[str] = []
+        together: dict[str, str] = {}
+        requests = spec.build(subject, key or "")
+        for req, reply in zip(requests, self._replies(spec, requests), strict=True):
+            if isinstance(reply, net.NetError):
+                failures.append(f"{req.label}: {reply}")
                 continue
+            code, body = reply
             if code in (400, 403) and _THROTTLED.search(body[:2000]):
                 code = 429      # some sites say "too many requests" with another number
             if code in req.empty:
@@ -86,8 +92,11 @@ class Runner:
                 failures.append(f"HTTP {code}: {_STATUS.get(code, 'unexpected answer')}")
                 continue
             clean = scrub(body, key)
-            evidence[req.label] = self.case.save_evidence(spec.name, req.label, clean, run=self.run_id, target=subject,
-                                                          http_status=code, cite=spec.cite(subject), purpose=purpose)
+            if spec.bundle:
+                together[req.label] = clean.decode("utf-8", "replace")
+            else:
+                evidence[req.label] = self.case.save_evidence(spec.name, req.label, clean, run=self.run_id, target=subject,
+                                                              http_status=code, cite=spec.cite(subject), purpose=purpose)
             if code == 200:
                 try:
                     answer = decode(clean, req.form)
@@ -99,7 +108,31 @@ class Runner:
                     failures.append(f"{req.label}: {refused}")
                 else:
                     got[req.label] = answer
+        if together:
+            number = self.case.save_evidence(spec.name, "answers", store.canonical_json(together), run=self.run_id, target=subject,
+                                             http_status=200, cite=spec.cite(subject), purpose=purpose)
+            evidence = dict.fromkeys(together, number)
+        if spec.bundle and failures:
+            failures = [f"{len(failures)} of {len(requests)} lookups failed, for example {failures[0]}"]
         return got, evidence, failures
+
+    def _replies(self, spec: Source, requests: list[Req]) -> list[tuple[int, bytes] | net.NetError]:
+        """Send each request. A bundle goes out several at a time and gives up early when the source is down."""
+        lost: list[str] = []
+
+        def send(req: Req) -> tuple[int, bytes] | net.NetError:
+            if spec.bundle and len(lost) >= MAX_LOST:
+                return net.NetError("not asked, because earlier lookups failed")
+            try:
+                return self.fetch(req.url, req.headers, redirects=req.redirects)
+            except net.NetError as exc:
+                lost.append(req.label)
+                return exc
+
+        if not spec.bundle:
+            return [send(req) for req in requests]
+        with futures.ThreadPoolExecutor(8) as pool:
+            return list(pool.map(send, requests))
 
     @staticmethod
     def _read(spec: Source, subject: str, got: dict) -> list[Obs]:
@@ -117,7 +150,7 @@ class Runner:
     def source(self, spec: Source, target: str) -> None:
         if not self._allowed(spec.name, spec.kind, target):
             return
-        reason = self.why_not(spec)
+        reason = self.why_not(spec, target)
         if reason:
             if reason != "not selected":
                 self._check(spec.name, spec.kind, target, "skipped", reason)
@@ -149,10 +182,11 @@ class Runner:
             return
         self._observe(spec, target, observations, evidence)
         status = "partial" if failures else ("found" if observations else "nothing")
-        self._check(spec.name, spec.kind, target, status, failures[0] if failures else "", [*control.values(), *evidence.values()], len(observations))
+        note = "; ".join(x for x in (*failures[:1], spec.remark(target, got) if spec.remark else "") if x)
+        self._check(spec.name, spec.kind, target, status, note, [*control.values(), *dict.fromkeys(evidence.values())], len(observations))
 
     def tool(self, spec: local.LocalTool, target: str) -> None:
-        if self.only is not None and spec.name not in self.only or not self._allowed(spec.name, spec.kind, target):
+        if (self.only is not None and spec.name not in self.only) or not self._allowed(spec.name, spec.kind, target):
             return
         try:
             if not self.tools:
@@ -182,7 +216,7 @@ class Runner:
         self._check(spec.name, spec.kind, target, "found" if observations else "nothing", note, evidence.values(), len(observations))
 
     def phone(self, target: str) -> None:
-        if self.only is not None and "phone-plan" not in self.only or not self._allowed("phone-plan", "phone", target):
+        if (self.only is not None and "phone-plan" not in self.only) or not self._allowed("phone-plan", "phone", target):
             return
         if not local.phone_available():
             self._check("phone-plan", "phone", target, "skipped", 'needs the optional extra: pip install "hoopoe-osint[phone]"')
@@ -194,7 +228,7 @@ class Runner:
             return
         evidence = {"facts": self.case.save_evidence("phone-plan", "facts", store.canonical_json(facts), run=self.run_id,
                                                      target=target, cite="", purpose="derived")}
-        spec = local.LocalTool("phone-plan", "phone", "Numbering plan", "", (), 0, None, "numbering-plan", "authoritative")
+        spec = local.LocalTool("phone-plan", "phone", "Numbering plan", "", (), 0, lambda name, output: [], "numbering-plan", "authoritative")
         self._observe(spec, target, observations, evidence)
         self._check("phone-plan", "phone", target, "found", "", evidence.values(), len(observations))
 
@@ -254,7 +288,7 @@ class Runner:
         """Collect everything for the case. Returns the run number."""
         data = self.case.data
         self.case.log("run", {"run": self.run_id, "hoopoe": __version__, "tools": self.tools, "only": sorted(self.only) if self.only else None})
-        jobs = []
+        jobs: list[tuple] = []
         for item in data["targets"]:
             kind, value = item["kind"], item["value"]
             if kind == "host" and self.public_only and not scope.ipaddress.ip_address(value).is_global:
@@ -289,16 +323,19 @@ def plan(case: dict, held: dict[str, str]) -> list[dict]:
     """What a run would do, without doing any of it."""
     result = []
     for item in case["targets"]:
-        specs = [*for_kind(item["kind"]), *(t for t in local.TOOLS.values() if t.kind == item["kind"])]
+        specs: list[Source | local.LocalTool] = [*for_kind(item["kind"]), *(t for t in local.TOOLS.values() if t.kind == item["kind"])]
         for spec in specs:
-            key = getattr(spec, "key", None)
             blocked = None
-            if case["commercial"] and spec.terms in ("non-commercial", "paid") and spec.licence_name not in case["licensed"]:
+            if not isinstance(spec, Source):
+                pass
+            elif case["commercial"] and spec.terms in ("non-commercial", "paid") and spec.licence_name not in case["licensed"]:
                 blocked = "terms"
-            elif key and spec.key_required and key not in held:
+            elif spec.key and spec.key_required and spec.key not in held:
                 blocked = "no key"
+            elif spec.unsuitable and spec.unsuitable(item["value"]):
+                blocked = "not suitable"
             result.append({"target": item["value"], "source": spec.name, "title": spec.title, "skipped": blocked})
     return result
 
 
-__all__ = ["Runner", "plan", "scrub", "SOURCES", "Req"]
+__all__ = ["SOURCES", "Req", "Runner", "plan", "scrub"]

@@ -52,7 +52,8 @@ def bundle(result: dict, *, tlp: str) -> dict:
              "modified": "2026-12-28T00:00:00.000Z", "name": "Hoopoe", "identity_class": "system"}
     objects: dict[str, dict] = {}
 
-    def keep(item: dict) -> str:
+    def keep(item: dict | None) -> str:
+        assert item is not None
         objects.setdefault(item["id"], {**item, "object_marking_refs": [mark["id"]]})
         return item["id"]
 
@@ -75,6 +76,8 @@ def bundle(result: dict, *, tlp: str) -> dict:
             join(here, "resolves-to", keep(_observable("host", f["value"])), f["confidence"], f["basis"])
         elif f["fact"] == "hostname" and f["value"] != f["target"]:
             join(here, "related-to", keep(_observable("domain", f["value"])), f["confidence"], f"Name seen for this target: {f['basis']}")
+        elif f["fact"] == "lookalike":
+            join(here, "related-to", keep(_observable("domain", f["value"])), "Low", "Looks similar and is registered. Not known to be harmful.")
         elif f["fact"] == "vulnerability":
             hole = made("vulnerability", f["value"], name=f["value"], external_references=[{"source_name": "cve", "external_id": f["value"]}])
             join(here, "related-to", hole, "Low", "Matched from a software version. Not tested.")

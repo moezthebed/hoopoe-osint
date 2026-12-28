@@ -16,8 +16,11 @@ import html
 import ipaddress
 import json
 import re
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 import urllib.parse
+
+from . import lookalike
 
 MAX_LIST = 300
 UNSTATED = "unstated"      # the origin of a list that does not say where its data comes from
@@ -63,6 +66,9 @@ class Source:
     control: bool = False               # test with a made-up name first
     ipv4_only: bool = False
     licence_name: str = ""              # what to list under "licensed" to allow it in commercial cases
+    bundle: bool = False                # many small questions: ask them together and save the answers in one file
+    unsuitable: Callable[[str], str | None] | None = None           # why this target cannot be asked about
+    remark: Callable[[str, dict[str, Any]], str] | None = None      # what the answers leave out
 
 
 def q(value: str) -> str:
@@ -98,7 +104,7 @@ def day(value: object) -> str | None:
     """A date from the formats sources use, or None."""
     if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
         try:
-            return dt.datetime.fromtimestamp(value / 1000 if value > 1e11 else value, dt.timezone.utc).date().isoformat()
+            return dt.datetime.fromtimestamp(value / 1000 if value > 1e11 else value, dt.UTC).date().isoformat()
         except (OverflowError, OSError, ValueError):
             return None
     found = re.match(r"(\d{4})-?(\d{2})-?(\d{2})", str(value or ""))
@@ -179,6 +185,36 @@ def _dns_parse(name: str, got: dict[str, Any]) -> list[Obs]:
     if any(r.lower().startswith("v=stsv1") for r in _answers(got.get("MTASTS"), "TXT")):
         out.append(Obs("mail.mta-sts", "published", proof=("MTASTS",)))
     return out
+
+
+def _lookalike_build(name: str, key: str) -> list[Req]:
+    return [_dns(made_up, "MX", f"test:{ending}") for ending, made_up in lookalike.tests(name).items()] + \
+           [dataclasses.replace(_dns(other, "MX", other), refused=None) for other in lookalike.variants(name)]
+
+
+def _lookalike_endings(got: dict[str, Any], status: int) -> set[str]:
+    return {label[5:] for label, data in got.items() if label.startswith("test:") and data.get("Status") == status}
+
+
+def _lookalike_parse(name: str, got: dict[str, Any]) -> list[Obs]:
+    """An MX question answers two things at once: whether the name exists, and whether it has a mail server."""
+    out, tested = [], _lookalike_endings(got, 3)
+    for other, change in lookalike.variants(name).items():
+        if other not in got or got[other].get("Status") != 0 or other.partition(".")[2] not in tested:
+            continue
+        servers = [s for s in (v.partition(" ")[2].rstrip(".").lower() for v in _answers(got[other], "MX")) if s]
+        own = any(s == name or s.endswith("." + name) for s in servers)
+        out.append(Obs("lookalike", other, {"change": change, "mail_server": text(", ".join(servers[:3]), 200) or "none",
+                                            **({"note": "its mail goes to this domain's own servers"} if own else {})}, proof=(other,)))
+    return out
+
+
+def _lookalike_remark(name: str, got: dict[str, Any]) -> str:
+    unclear = sum(got[o].get("Status") not in (0, 3) for o in lookalike.variants(name) if o in got)
+    open_ended = sorted(_lookalike_endings(got, 0))
+    return "; ".join(x for x in (
+        f"{unclear} similar name{' has' if unclear == 1 else 's have'} broken DNS, so nothing was concluded" if unclear else "",
+        f"names ending in {', '.join('.' + o for o in open_ended)} were not used, because a made-up one existed too" if open_ended else "") if x)
 
 
 def _vcard_name(entity: dict) -> str:
@@ -601,6 +637,8 @@ _GH = {"header": "Authorization", "prefix": "Bearer ", "accept": "application/vn
 SOURCES = {s.name: s for s in [
     Source("dns", "domain", "Live DNS and email protection records", "dns", "authoritative", _dns_build, _dns_parse,
            lambda s: f"https://dns.google/query?name={q(s)}"),
+    Source("lookalikes", "domain", "Registered names that look like this one", "dns", "authoritative", _lookalike_build, _lookalike_parse,
+           lambda s: f"https://dns.google/query?name={q(s)}", bundle=True, unsuitable=lookalike.why_not, remark=_lookalike_remark),
     Source("registration", "domain", "Domain registration", "registry", "authoritative",
            _one("rdap", lambda s, k: f"https://rdap.org/domain/{q(s)}", redirects=True, accept="application/rdap+json, application/json"),
            _rdap_domain, lambda s: f"https://rdap.org/domain/{q(s)}"),

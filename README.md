@@ -36,6 +36,7 @@ Hoopoe first asks why you are looking, what gives you permission, and who is res
 - **It does not assume one name is one person.** Accounts are joined only when the profiles link to each other. If a profile links to someone else, the report says so.
 - **It shows what it did not check.** Found, nothing held, failed, and not asked are four different results, and the report lists each one.
 - **Anyone can check the report later.** Every answer is saved with its SHA-256 in a hash-chained log. `hoopoe verify` works offline and names anything that was changed, added or removed.
+- **It looks for names that imitate yours.** Hoopoe asks public DNS about up to 90 similar names, such as `examp1e.com`, and puts the ones with a mail server first, because those can receive replies to fake email. It asks about a made-up name under each ending too, and ignores an ending that says yes to anything.
 - **It knows the terms.** With `--commercial`, sources whose free terms do not cover paid work are left out, unless you say you hold a licence.
 - **AI has to cite its sources.** The optional summary comes from a model on your own computer. Code removes any sentence that has no valid citation, or that contains a number, name or address its citation does not.
 
@@ -45,7 +46,7 @@ The sample case is in this repository with all its evidence.
 
 ```sh
 git clone https://github.com/moezthebed/hoopoe-osint && cd hoopoe-osint
-hoopoe verify docs/sample --seal 0ed6333c0bf26ca25282d2e1c7163cf7ad425eb96f3056d9492f907079c00666
+hoopoe verify docs/sample --seal 151a14297c1d5fda52edeb3a2bddf058f01c4e2536b195a6ea5ef199198b138d
 ```
 
 Change one character in any file under `docs/sample/evidence` and run it again.
@@ -54,13 +55,13 @@ Change one character in any file under `docs/sample/evidence` and run it again.
 
 | You give it | It looks for |
 |---|---|
-| Domain | DNS and email protection, registration, certificates, subdomains, web archive, past scans, reputation, known breaches, ransomware posts, public code |
+| Domain | DNS and email protection, similar names someone else has registered, registration, certificates, subdomains, web archive, past scans, reputation, known breaches, ransomware posts, public code |
 | IP address | Owner, routing, open services seen by others, possible vulnerabilities, reputation, abuse reports, Tor |
 | Email | Known breaches (names of breaches, never passwords), public profile, published encryption key, mail servers |
 | Username | 21 sites checked directly, and about 500 more if [Maigret](https://github.com/soxoj/maigret) is installed |
 | Phone number | Country, line type and first carrier, worked out offline |
 
-There are 49 web sources, and 39 of them need no key. `hoopoe sources` lists every one with its terms. Possible vulnerabilities are ranked with [CISA's list of exploited vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and [EPSS](https://www.first.org/epss/).
+There are 50 web sources, and 40 of them need no key. `hoopoe sources` lists every one with its terms. Possible vulnerabilities are ranked with [CISA's list of exploited vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and [EPSS](https://www.first.org/epss/).
 
 Hoopoe never connects to, scans or logs in to the target. The sources do see what you ask them.
 
@@ -130,6 +131,7 @@ Choose Hoopoe when you have to hand the result to someone and defend it: an owne
 - It is new, and nobody outside the project has reviewed its security.
 - Free sources rate-limit, time out and change. A run often has a few failures, and the report shows them.
 - A "possible vulnerability" is a guess from a version number. Nothing was tested.
+- The similar-name check covers registered names of five letters or more, in plain letters. A name on the list may be harmless, and [dnstwist](https://github.com/elceef/dnstwist) checks many more.
 - There is no web interface and no graph database.
 - We checked the STIX file with the OASIS validator, but have not imported it into every tool that reads STIX.
 - We checked Hoopoe against the OWASP OSINT Verification Standard, and [it does not fully meet it yet](docs/OOVS.md).

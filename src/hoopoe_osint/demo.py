@@ -18,6 +18,7 @@ _DNS = {
     (DOMAIN, "NS"): [(2, "ns1.dns-host.example."), (2, "ns2.dns-host.example.")],
     (DOMAIN, "TXT"): [(16, "v=spf1 include:_spf.mail-host.example ~all"), (16, "shop-verification=4471")],
     ("_dmarc." + DOMAIN, "TXT"): [(16, "v=DMARC1; p=none; rua=mailto:reports@kestrel-bakery.example")],
+    ("kestre1-bakery.example", "MX"): [(15, "10 mx.bulk-mail.example.")], ("kestrel-bakery-login.example", "MX"): [(15, "0 .")],
     ("10.113.0.203.in-addr.arpa", "PTR"): [(12, "web1.kestrel-bakery.example.")],
 }
 _CERTS = [("kestrel-bakery.example\nwww.kestrel-bakery.example", "2026-11-02"), ("shop.kestrel-bakery.example", "2026-11-02"),

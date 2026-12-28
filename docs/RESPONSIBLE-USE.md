@@ -22,6 +22,7 @@ Public does not mean fair game. Privacy, stalking, computer-misuse and data-prot
 - It asks for a purpose, an authority and an accountable person before the first lookup, and stores them with the case.
 - Emails, usernames and phone numbers also need a stated basis: they are yours, the person agreed, the organisation that owns the accounts authorised it, or you have a legal basis.
 - It only looks up exact targets in the case. It never moves on to a new person by itself.
+- For a domain, it also asks public DNS whether similar names exist. It does not open those sites, look them up anywhere else, or call their owners criminals.
 - Cases close after 30 days by default and carry a deletion date. `hoopoe cases` shows what is due and `hoopoe delete --due` removes it.
 - It does not collect passwords from breaches, probe login or password-reset pages, or search for faces.
 - Its report says that a shared username is not proof of a shared identity.

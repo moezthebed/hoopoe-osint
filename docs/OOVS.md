@@ -1,6 +1,6 @@
 # Self-assessment against the OWASP OSINT Verification Standard
 
-The [OWASP OSINT Verification Standard](https://github.com/OWASP/OWASP-Open-Source-Intelligence-Standard) (OOVS) lists ten things trustworthy OSINT work should do. This page checks Hoopoe 1.1.0 against version 0.1.0 of it.
+The [OWASP OSINT Verification Standard](https://github.com/OWASP/OWASP-Open-Source-Intelligence-Standard) (OOVS) lists ten things trustworthy OSINT work should do. This page checks Hoopoe 1.2.0 against version 0.1.0 of it.
 
 **Result: Hoopoe does not meet the standard yet.** It meets one requirement, partly meets eight and does not meet one. We wrote this ourselves and nobody independent has checked it.
 

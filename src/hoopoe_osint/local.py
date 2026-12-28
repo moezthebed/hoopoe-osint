@@ -6,6 +6,7 @@ computer or on one machine you name in HOOPOE_SSH_HOST (for example a Kali VM).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import dataclasses
 import json
 import os
@@ -13,6 +14,7 @@ import re
 import shlex
 import shutil
 import subprocess
+from typing import Any
 
 from .sources import MAX_LIST, UNSTATED, Obs, _hostnames, text
 
@@ -31,7 +33,7 @@ class LocalTool:
     program: str
     args: tuple[str, ...]
     timeout: int
-    parse: object
+    parse: Callable[[str, str], list[Obs]]
     origin: str = "several"
     grade: str = "aggregator"
     terms: str = "check"
@@ -134,7 +136,7 @@ def phone(number: str) -> tuple[dict, list[Obs]]:
     parsed = phonenumbers.parse(number)
     kinds = {getattr(phonenumbers.PhoneNumberType, n): n.replace("_", " ").lower()
              for n in dir(phonenumbers.PhoneNumberType) if n.isupper()}
-    facts = {
+    facts: dict[str, Any] = {
         "valid": phonenumbers.is_valid_number(parsed),
         "written": phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL),
         "country": geocoder.country_name_for_number(parsed, "en"),

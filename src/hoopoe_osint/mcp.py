@@ -96,7 +96,9 @@ TOOLS = {
 
 def handle(message: dict) -> dict | None:
     method, number = message.get("method"), message.get("id")
-    params = message.get("params") if isinstance(message.get("params"), dict) else {}
+    given = message.get("params")
+    params: dict = given if isinstance(given, dict) else {}
+    result: dict
     if number is None:
         return None
     if method == "initialize":
@@ -131,7 +133,7 @@ def serve(stdin=None, stdout=None) -> None:
         try:
             message = json.loads(line)
         except ValueError:
-            answer = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not valid JSON"}}
+            answer: dict | None = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not valid JSON"}}
         else:
             answer = handle(message) if isinstance(message, dict) else None
         if answer is not None:

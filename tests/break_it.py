@@ -28,6 +28,9 @@ BREAKS = [
     ("subfinder counts as its own dataset", "local.py", "SUBFINDER_ORIGINS.get(s, UNSTATED)", "s"),
     ("profile links are ignored", "analyse.py", "    _identity(result)\n", ""),
     ("a DNS error means no record", "sources.py", "return None if status in (0, 3) else", "return None if True else"),
+    ("an ending that accepts any name is trusted", "sources.py", ' or other.partition(".")[2] not in tested:', ":"),
+    ("broken DNS counts as a registered name", "sources.py", 'if other not in got or got[other].get("Status") != 0 or', 'if other not in got or got[other].get("Status") == 3 or'),
+    ("a lookalike check keeps asking a dead server", "investigate.py", "if spec.bundle and len(lost) >= MAX_LOST:", "if False:"),
     ("a flag on a shared address is urgent", "analyse.py", "SEVERITIES[SEVERITIES.index(name) + 1] if shared else name", "name"),
     ("a dismissal hides something added later", "analyse.py", "if grown or _worse(", "if _worse("),
     ("a dismissal hides a worse problem", "analyse.py", 'if grown or _worse(f["severity"], verdict.get("severity", f["severity"]))', "if grown"),
@@ -67,7 +70,7 @@ def attempt(entry) -> str:
 if __name__ == "__main__":
     with futures.ThreadPoolExecutor(min(6, os.cpu_count() or 2)) as pool:
         results = list(pool.map(attempt, BREAKS))
-    for (what, *_), result in zip(BREAKS, results):
+    for (what, *_), result in zip(BREAKS, results, strict=True):
         print(f"{result:<12} {what}")
     good = results.count("noticed")
     print(f"\n{good} of {len(BREAKS)} noticed")

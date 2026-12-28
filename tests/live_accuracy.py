@@ -11,13 +11,13 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from hoopoe_osint import __version__, investigate, keys, scope, store  # noqa: E402
+from hoopoe_osint import __version__, investigate, keys, scope, store
 
 KNOWN = {"github": "github", "gitlab": "gitlab-bot", "codeberg": "forgejo", "launchpad": "ubuntu-security", "dockerhub": "bitnami", "npm": "types",
          "huggingface": "huggingface", "stackoverflow": "Community", "devto": "thepracticaldev", "hackernews": "whoishiring", "codeforces": "Codeforces",
          "bluesky": "atproto", "mastodon": "Mastodon", "telegram": "telegram", "keybase": "chia", "wikipedia": "SineBot", "lichess": "lichess",
          "chesscom": "chesscom", "steam": "valve", "soundcloud": "soundcloud", "gravatar": "gravatar"}
-PARTS = "vor qui zam lek tru mib osh nax pel guf dri wex".split()
+PARTS = ["vor", "qui", "zam", "lek", "tru", "mib", "osh", "nax", "pel", "guf", "dri", "wex"]
 
 
 def ask(root: Path, name: str, usernames: list[str], sources: set[str], held: dict) -> list[dict]:

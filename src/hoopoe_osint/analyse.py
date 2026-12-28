@@ -6,12 +6,12 @@ import datetime as dt
 import hashlib
 import re
 
-from . import scope
+from . import lookalike, scope
 from .sources import UNSTATED
 
 SEVERITIES = ("high", "medium", "low", "info")
 # Facts that add up inside one finding. One more of these is news, even when the finding itself is old.
-GROWING = {"service", "vulnerability", "breach", "breach.mailbox", "ransomware.post", "hostname", "code.mention", "account"}
+GROWING = {"service", "vulnerability", "breach", "breach.mailbox", "ransomware.post", "hostname", "code.mention", "account", "lookalike"}
 RISKY_PORTS = {
     2375: ("high", "Docker control"), 445: ("high", "Windows file sharing"), 6379: ("high", "Redis database"),
     9200: ("high", "Elasticsearch"), 11211: ("high", "Memcached"), 27017: ("high", "MongoDB"),
@@ -135,7 +135,7 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
     for target, have in by.items():
         kind = next(iter(have.values()))[0]["kind"]
 
-        def first(name):
+        def first(name, have=have):
             return (have.get(name) or [None])[0]
 
         if kind == "domain":
@@ -207,6 +207,23 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
                     "Most mentions are harmless. Some expose configuration, internal names or passwords.",
                     "Look through the list for anything your organisation did not mean to publish.", code)
 
+            closest = {other: i for i, other in enumerate(lookalike.variants(target))}
+            similar = sorted(have.get("lookalike", []), key=lambda s: closest.get(s["value"], len(closest)))
+            mail = [s for s in similar if s["detail"].get("mail_server") != "none" and not s["detail"].get("note")]
+            sure = ("High", "DNS shows that these names exist; it does not show who is behind them")
+            if mail:
+                rest, one = len(similar) - len(mail), len(mail) == 1
+                add("lookalike-mail", "low", target, f"{_count(len(mail), 'similar name')} {'is' if len(mail) == 1 else 'are'} registered with a mail server",
+                    f"{'It' if one else 'They'} could be used to send or receive convincing email: {_join([s['value'] for s in mail])}."
+                    + (f" {_count(rest, 'more similar name')} {'exists' if rest == 1 else 'exist'} without one." if rest else "")
+                    + (" It" if one else " Some") + " may be yours or belong to an unrelated business.",
+                    "Find out who holds it. If you do not trust it, add it to your mail filter's block list, and report it if it copies you." if one else
+                    "Find out who holds each one. Add those you do not trust to your mail filter's block list, and report any that copy you.", mail, sure)
+            elif similar:
+                add("lookalike", "info", target, f"{_count(len(similar), 'similar name')} {'is' if len(similar) == 1 else 'are'} registered",
+                    f"{_join([s['value'] for s in similar])}. None was seen with an outside mail server, but a name can still hold a fake website.",
+                    "Run this case again later. A mail server that appears on one of them is worth a closer look.", similar, sure)
+
         breaches = have.get("breach", [])
         if breaches and kind == "domain":
             add("site-breach", "medium", target, f"This website appears in {_count(len(breaches), 'publicly known breach', 'publicly known breaches')}",
@@ -225,7 +242,7 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
         shared = any(t["value"] == "cdn" for t in have.get("host.tag", []))
         doubt = " Many websites share this address, so this may be about another one." if shared else ""
 
-        def level(name):
+        def level(name, shared=shared):
             return SEVERITIES[SEVERITIES.index(name) + 1] if shared else name
 
         for f in have.get("reputation", []):
@@ -316,9 +333,9 @@ def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
                                                            and e["status"] in ("found", "nothing")}))
     for f in found:
         past = []
-        for before, answered in earlier:
-            if f["id"] in before:
-                past.append(before[f["id"]])
+        for old, answered in earlier:
+            if f["id"] in old:
+                past.append(old[f["id"]])
             if all((s, f["target"]) in answered for s in f["sources"]):
                 break
         f["added"] = sorted(set(f["items"]) - {i for p in past for i in p["items"]}) if past else []

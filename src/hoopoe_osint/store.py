@@ -61,7 +61,7 @@ class Case:
             raise StoreError("the case file was changed after the case was opened; make a new case instead")
 
     @classmethod
-    def create(cls, data: dict, root: Path | None = None) -> "Case":
+    def create(cls, data: dict, root: Path | None = None) -> Case:
         folder = (root or home()) / data["case_id"]
         if folder.exists():
             raise StoreError(f"a case called {data['case_id']} already exists")
@@ -112,7 +112,8 @@ def read_log(folder: Path) -> tuple[list[dict], list[str]]:
         lines = (folder / "log.jsonl").read_bytes().splitlines()
     except OSError:
         return [], ["log.jsonl is missing"]
-    entries, previous = [], START
+    entries: list[dict] = []
+    previous = START
     for number, line in enumerate(lines, 1):
         try:
             entry = json.loads(line)
@@ -136,10 +137,11 @@ def verify(folder: Path, seal: str | None = None) -> dict:
             problems.append("case.json does not match the log")
     except OSError:
         problems.append("case.json is missing")
-    known = {"evidence": set(), "reports": {}}
+    saved: set[str] = set()
+    reports: dict[str, str] = {}
     for entry in entries:
         if entry["type"] == "evidence":
-            known["evidence"].add(entry["file"])
+            saved.add(entry["file"])
             path = folder / "evidence" / entry["file"]
             if Path(entry["file"]).name != entry["file"] or not path.is_file():
                 problems.append(f"{entry['evidence']} is missing")
@@ -148,11 +150,11 @@ def verify(folder: Path, seal: str | None = None) -> dict:
             else:
                 checked += 1
         elif entry["type"] == "report":
-            known["reports"] = entry["files"]       # later reports replace earlier ones
+            reports = entry["files"]       # later reports replace earlier ones
     if (folder / "evidence").is_dir():
         problems += [f"evidence/{p.name} is not in the log" for p in sorted((folder / "evidence").iterdir())
-                     if p.name not in known["evidence"]]
-    for name, digest in known["reports"].items():
+                     if p.name not in saved]
+    for name, digest in reports.items():
         path = folder / name
         if Path(name).name != name or not path.is_file():
             problems.append(f"{name} is missing")
@@ -161,7 +163,7 @@ def verify(folder: Path, seal: str | None = None) -> dict:
     if seal and not any(e["hash"] == seal.lower() for e in entries):
         problems.append("the seal you gave is not in this log, so entries were removed or this is another case")
     return {"ok": not problems, "entries": len(entries), "evidence_checked": checked,
-            "reports_checked": len(known["reports"]), "seal": entries[-1]["hash"] if entries else None,
+            "reports_checked": len(reports), "seal": entries[-1]["hash"] if entries else None,
             "seal_matched": not any("seal you gave" in p for p in problems) if seal else None, "problems": problems}
 
 

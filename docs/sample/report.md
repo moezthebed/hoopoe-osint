@@ -2,15 +2,15 @@
 
 TLP:CLEAR · Draft: no person has reviewed this yet · Made-up sample data
 
-2026-12-28 · case demo-20261228-034258 · run 1
+2026-12-28 · case demo-20261228-041835 · run 1
 
 Most urgent: MySQL (port 3306) was seen open to the internet (203.0.113.10). 4 more also need attention.
 
 ## Summary written by AI (qwen3.5:9b, on this computer)
 
 - MySQL port 3306 was seen open to the internet on 203.0.113.10, which allows attackers to target this database service first. [F-360f0b]
-- Two known vulnerabilities may apply to the system on 203.0.113.10, and attackers already use one of them. [F-2c2ffc]
-- Forged email is reported but not blocked for kestrel-bakery.example because the DMARC policy only asks for reports. [F-4d1deb]
+- Two known vulnerabilities may apply to the system on 203.0.113.10, and attackers are already using one of them. [F-2c2ffc]
+- Forged email is reported but not blocked for kestrel-bakery.example because the DMARC policy only requests reports. [F-4d1deb]
 
 ## Findings
 
@@ -36,7 +36,7 @@ kestrel-bakery.example. The DMARC policy is p=none, which only asks for reports.
 
 What to do: When the reports look clean, move to p=quarantine and then p=reject.
 
-Confidence: high (stated by the authoritative record). Evidence: E0045. Finding F-4d1deb.
+Confidence: high (stated by the authoritative record). Evidence: E0026. Finding F-4d1deb.
 
 ### Medium: The domain registration ends in 26 days
 
@@ -52,7 +52,15 @@ orders@kestrel-bakery.example. Listed: ExampleForum, ExampleRecipes.
 
 What to do: Change any password reused from that time and turn on two-step sign-in, starting with email.
 
-Confidence: medium (one dataset). Evidence: E0009. Finding F-f19edd.
+Confidence: medium (one dataset). Evidence: E0015. Finding F-f19edd.
+
+### Low: 1 similar name is registered with a mail server
+
+kestrel-bakery.example. It could be used to send or receive convincing email: kestre1-bakery.example. 1 more similar name exists without one. It may be yours or belong to an unrelated business.
+
+What to do: Find out who holds it. If you do not trust it, add it to your mail filter's block list, and report it if it copies you.
+
+Confidence: high (DNS shows that these names exist; it does not show who is behind them). Evidence: E0007. Finding F-2c460f.
 
 ### Low: 3 public names may lead to internal or test systems
 
@@ -60,7 +68,7 @@ kestrel-bakery.example. Anyone can read these names in public records: old-shop.
 
 What to do: Check that each one is still needed, patched, and closed to the public if it is internal.
 
-Confidence: medium (one dataset). Evidence: E0003, E0004, E0006. Finding F-76d8f3.
+Confidence: medium (one dataset). Evidence: E0003, E0008, E0016. Finding F-76d8f3.
 
 ### Low: No transfer lock is shown on the registration
 
@@ -76,7 +84,7 @@ kestrel-bakery.example. There is no CAA record naming the issuers you use.
 
 What to do: Publish CAA records for the issuers you use.
 
-Confidence: high (stated by the authoritative record). Evidence: E0028. Finding F-448de7.
+Confidence: high (stated by the authoritative record). Evidence: E0014. Finding F-448de7.
 
 ### For information: DNS answers are not signed
 
@@ -84,7 +92,7 @@ kestrel-bakery.example. DNSSEC would let resolvers detect altered DNS answers.
 
 What to do: Consider turning on DNSSEC at your DNS host and registrar.
 
-Confidence: high (stated by the authoritative record). Evidence: E0036. Finding F-e00cd8.
+Confidence: high (stated by the authoritative record). Evidence: E0023. Finding F-e00cd8.
 
 ### For information: 4 accounts use this name
 
@@ -92,7 +100,7 @@ kestrelbakes. 2 are joined by links on the profiles themselves; 1 points to a di
 
 What to do: Do not treat accounts as one person unless something besides the name connects them.
 
-Confidence: medium (profiles link to each other). Evidence: E0021, E0037, E0047, E0053. Finding F-8a5485.
+Confidence: medium (profiles link to each other). Evidence: E0025, E0045, E0051, E0052. Finding F-8a5485.
 
 ## What was not fully checked
 
@@ -108,8 +116,8 @@ Confidence: medium (profiles link to each other). Evidence: E0021, E0037, E0047,
 - Services Shodan has seen for 203.0.113.10: no Shodan key saved
 - Services Censys has seen for 203.0.113.10: no Censys key saved
 - VirusTotal reputation for 203.0.113.10: no VirusTotal key saved
-- Abuse reports for 203.0.113.10: no AbuseIPDB key saved
 - Network owner and country for 203.0.113.10: no IPinfo Lite key saved
+- Abuse reports for 203.0.113.10: no AbuseIPDB key saved
 
 ## Purpose and limits
 
@@ -122,4 +130,4 @@ Confidence: medium (profiles link to each other). Evidence: E0021, E0037, E0047,
 - Two sources that read the same dataset count once. More mentions do not mean more proof.
 - The same name on two sites does not mean the same person.
 
-Seal: `0ed6333c0bf26ca25282d2e1c7163cf7ad425eb96f3056d9492f907079c00666`
+Seal: `151a14297c1d5fda52edeb3a2bddf058f01c4e2536b195a6ea5ef199198b138d`

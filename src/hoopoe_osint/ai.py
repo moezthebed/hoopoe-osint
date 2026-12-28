@@ -53,7 +53,7 @@ def items_for(result: dict) -> list[dict]:
 
 _TOKEN = re.compile(r"CVE-\d{4}-\d+|[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+|\d+(?:[.:]\d+)+|(?:[a-z0-9-]+\.)+[a-z]{2,}|\d[\d,]*%?", re.I)
 _DOUBT = re.compile(r"\b(?:may|might|could|possibl[ey]|potential(?:ly)?|appears?|suggests?|unconfirmed|not (?:been )?(?:tested|confirmed))\b", re.I)
-_WORD_NUMBERS = {w: str(n) for n, w in enumerate("zero one two three four five six seven eight nine ten".split())}
+_WORD_NUMBERS = {w: str(n) for n, w in enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"])}
 
 
 def check_point(point: object, items: dict[str, dict]) -> str | None:
@@ -83,7 +83,7 @@ def check_point(point: object, items: dict[str, dict]) -> str | None:
 
 def summarise(result: dict, model: str | None = None, *, call=_call, timeout: float = 240) -> dict:
     model = model or os.environ.get("HOOPOE_MODEL") or ""
-    installed = {m.get("name"): m.get("digest", "") for m in call("/api/tags", None, 10).get("models", []) if isinstance(m, dict)}
+    installed = {str(m.get("name")): str(m.get("digest", "")) for m in call("/api/tags", None, 10).get("models", []) if isinstance(m, dict)}
     if not model:
         raise AiError("choose a local model with --model NAME or HOOPOE_MODEL. Installed: " + (", ".join(sorted(installed)) or "none"))
     if model not in installed:
@@ -98,8 +98,9 @@ def summarise(result: dict, model: str | None = None, *, call=_call, timeout: fl
                      {"role": "user", "content": json.dumps({"findings": list(items.values())}, ensure_ascii=False)}]}, timeout)
     try:
         points = json.loads(answer["message"]["content"])["points"]
-        assert isinstance(points, list)
-    except (KeyError, TypeError, ValueError, AssertionError):
+        if not isinstance(points, list):
+            raise TypeError
+    except (KeyError, TypeError, ValueError):
         raise AiError("the model did not return the required form") from None
     kept, cut = [], []
     for point in points[:8]:

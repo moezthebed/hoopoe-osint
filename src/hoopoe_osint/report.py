@@ -7,6 +7,7 @@ import html
 import io
 import json
 import re
+from typing import Any
 
 from . import __version__, scope, stix, store
 from .analyse import datasets
@@ -21,7 +22,7 @@ FACTS = {
     "breach": "Known breach", "breach.mailbox": "Breached mailbox", "ransomware.post": "Ransomware leak-site post",
     "reputation": "Reputation", "code.mention": "Public code mention", "service": "Service seen", "vulnerability": "Possible vulnerability",
     "host.tag": "Tag", "network.owner": "Network owner", "network.block": "Address block", "network.route": "Route",
-    "abuse": "Abuse reports", "abuse.contact": "Abuse contact", "tor.exit": "Tor", "account": "Account", "self.link": "Link on a profile",
+    "lookalike": "Similar registered name", "abuse": "Abuse reports", "abuse.contact": "Abuse contact", "tor.exit": "Tor", "account": "Account", "self.link": "Link on a profile",
     "pgp.key": "Encryption key", "phone.valid": "Number", "phone.type": "Line type", "phone.region": "Issued in",
     "phone.carrier": "First carrier",
 }
@@ -74,7 +75,7 @@ def _headline(result: dict) -> str:
 def _map(result: dict) -> str:
     """Targets on the left, what they lead to on the right. Plain SVG; the tables below hold the same facts."""
     groups = [("ip", "IP addresses"), ("hostname", "Names"), ("mail.server", "Mail"), ("account", "Accounts"), ("network.owner", "Networks"),
-              ("breach", "Breaches"), ("service", "Services")]
+              ("breach", "Breaches"), ("service", "Services"), ("lookalike", "Similar names")]
     out, y = [], 16
     for target in dict.fromkeys(f["target"] for f in result["facts"]):
         branches = []
@@ -226,10 +227,10 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
         parts.append(f"<h2>What each target leads to</h2>{picture}")
     dates = timeline(result)
     if dates:
-        shown = dates if len(dates) <= 40 else dates[-40:]
-        rows = "".join(f'<tr><td class="date">{e(d)}</td><td>{e(w)}</td><td class="soft">{e(t)}</td></tr>' for d, t, w in shown)
-        parts.append(f'<h2>Timeline</h2><details{" open" if len(shown) <= 15 else ""}><summary>{len(shown)} dated events'
-                     f'{f" (latest of {len(dates)})" if len(shown) < len(dates) else ""}</summary><div class="scroll"><table>'
+        latest = dates if len(dates) <= 40 else dates[-40:]
+        rows = "".join(f'<tr><td class="date">{e(d)}</td><td>{e(w)}</td><td class="soft">{e(t)}</td></tr>' for d, t, w in latest)
+        parts.append(f'<h2>Timeline</h2><details{" open" if len(latest) <= 15 else ""}><summary>{len(latest)} dated events'
+                     f'{f" (latest of {len(dates)})" if len(latest) < len(dates) else ""}</summary><div class="scroll"><table>'
                      f'<tr><th>Date</th><th>Event</th><th>Target</th></tr>{rows}</table></div></details>')
     parts.append("<h2>Everything found</h2>")
     for target in dict.fromkeys(f["target"] for f in result["facts"]):
@@ -314,7 +315,7 @@ def write(case: store.Case, result: dict, *, summary: dict | None = None, review
         raise store.StoreError("the TLP label must be one of: " + ", ".join(TLP))
     if summary:
         case.log("ai", {"run": result["run"], **summary, "role": "reading aid, not evidence"})
-    options = {"seal": case.seal, "summary": summary, "reviewer": reviewer, "tlp": tlp, "demo": demo}
+    options: dict[str, Any] = {"seal": case.seal, "summary": summary, "reviewer": reviewer, "tlp": tlp, "demo": demo}
     public = {k: result[k] for k in ("case", "run", "started", "ended", "findings", "facts", "cves", "checks", "changes", "evidence")}
     files = {
         "report.html": to_html(result, **options), "report.md": to_markdown(result, **options), "observations.csv": to_csv(result),

@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import ipaddress
-import socket
 import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "hoopoe-osint/1.0"
+from . import __version__
+
+USER_AGENT = f"hoopoe-osint/{__version__}"
 MAX_BODY = 8 * 1024 * 1024
 
 
@@ -63,7 +64,7 @@ def _once(url: str, headers: dict[str, str], redirects: bool, timeout: float) ->
                 return exc.code, exc.read(65536)
             except OSError:
                 return exc.code, b""
-    except (urllib.error.URLError, socket.timeout, ssl.SSLError, OSError, ValueError) as exc:
+    except (TimeoutError, urllib.error.URLError, ssl.SSLError, OSError, ValueError) as exc:
         reason = getattr(exc, "reason", exc)
         if isinstance(reason, TimeoutError):
             raise SlowError("the source did not answer in time") from None

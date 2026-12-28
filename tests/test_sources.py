@@ -5,7 +5,7 @@ import urllib.error
 import urllib.parse
 
 from helpers import KEYS, SAMPLE, TempCase, answer, investigate
-from hoopoe_osint import keys, net, scope
+from hoopoe_osint import keys, net
 from hoopoe_osint.sources import SOURCES, account_from_url, day, text
 
 HOSTS = {

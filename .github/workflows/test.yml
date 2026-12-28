@@ -8,12 +8,29 @@ permissions:
   contents: read
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install ruff==0.17.8 mypy==2.5.0
+      - run: ruff check src tests
+      - run: mypy
+
   test:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.11", "3.14"]
+        exclude:
+          - os: macos-latest      # the second Mac job kept waiting for a free machine
+            python: "3.11"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -31,4 +48,4 @@ jobs:
       - name: Make the sample report from the installed command
         run: hoopoe demo
       - name: Check the published sample case
-        run: hoopoe verify docs/sample --seal 0ed6333c0bf26ca25282d2e1c7163cf7ad425eb96f3056d9492f907079c00666
+        run: hoopoe verify docs/sample --seal 151a14297c1d5fda52edeb3a2bddf058f01c4e2536b195a6ea5ef199198b138d

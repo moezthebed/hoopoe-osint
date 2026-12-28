@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 KINDS = ("domain", "host", "email", "username", "phone")
 PERSON_KINDS = frozenset({"email", "username", "phone"})
 PERSON_BASIS = {

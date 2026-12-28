@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from hoopoe_osint import investigate, scope, store  # noqa: E402
+from hoopoe_osint import investigate, scope, store
 
 KEYS = {
     "GITHUB_TOKEN": "ghp_" + "A1b2" * 9, "VIRUSTOTAL_API_KEY": "ab" * 32, "CENSYS_PAT": "censys_" + "Zx9" * 10, "ABUSEIPDB_API_KEY": "cd" * 40,

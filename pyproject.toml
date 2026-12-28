@@ -36,3 +36,14 @@ version = { attr = "hoopoe_osint.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 170
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "RUF", "C4", "SIM", "UP", "PERF", "PLE"]
+ignore = ["PERF401", "RUF005", "RUF012"]
+
+[tool.mypy]
+files = ["src"]
+ignore_missing_imports = true
