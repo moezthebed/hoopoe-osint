@@ -10,7 +10,7 @@ import urllib.parse
 
 from . import keys as keystore
 from . import __version__, local, net, scope, store
-from .sources import SOURCES, Obs, Req, Source, decode, for_kind, rows, text
+from .sources import SOURCES, UNSTATED, Obs, Req, Source, decode, for_kind, rows, text
 
 WORKERS = 10
 _STATUS = {400: "the source rejected the request", 401: "the key was not accepted",
@@ -62,12 +62,12 @@ class Runner:
         if status != "skipped":
             self.progress(f"  {status:<10} {source}" + (f"  ({note})" if note else ""))
 
-    def _observe(self, spec, target: str, observations: list[Obs], evidence: dict[str, str], origin: str | None = None) -> None:
+    def _observe(self, spec, target: str, observations: list[Obs], evidence: dict[str, str]) -> None:
         for o in observations:
             self.case.log("observation", {
                 "run": self.run_id, "kind": spec.kind, "target": target, "fact": o.type, "value": o.value,
                 "detail": o.detail, "state": o.state, "when": o.when, "source": spec.name, "grade": spec.grade,
-                "origin": origin or (text(o.detail.get("site", spec.origin), 60).lower() if spec.origin == "several" else spec.origin),
+                "origins": list(o.origins) or [text(o.detail.get("site", UNSTATED), 60).lower() if spec.origin == "several" else spec.origin],
                 "evidence": [evidence[label] for label in o.proof or evidence if label in evidence]})
 
     def _ask(self, spec: Source, subject: str, key: str | None, purpose: str) -> tuple[dict, dict[str, str], list[str]]:
@@ -90,9 +90,15 @@ class Runner:
                                                           http_status=code, cite=spec.cite(subject), purpose=purpose)
             if code == 200:
                 try:
-                    got[req.label] = decode(clean, req.form)
+                    answer = decode(clean, req.form)
                 except ValueError:
                     failures.append(f"{req.label}: the answer was not in the expected format")
+                    continue
+                refused = req.refused(answer) if req.refused else None
+                if refused:
+                    failures.append(f"{req.label}: {refused}")
+                else:
+                    got[req.label] = answer
         return got, evidence, failures
 
     @staticmethod

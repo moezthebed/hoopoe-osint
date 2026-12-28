@@ -8,7 +8,10 @@ pip install -e ".[phone]"
 python -m unittest discover -s tests
 ```
 
-The tests need no network and no keys.
+The tests need no network and no keys. Two more checks sit beside them:
+
+- `python tests/break_it.py` switches off each safety rule in turn and checks that the tests notice. If you add a rule, add a line there. It takes a minute or two.
+- `python tests/live_accuracy.py` asks the real username sites about real and made-up accounts. Run it when you change one of them.
 
 ## Adding a source
 

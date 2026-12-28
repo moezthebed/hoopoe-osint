@@ -1,0 +1,27 @@
+name: Wrong or missing result
+description: Hoopoe reported something that is not true, or missed something that is
+labels: [accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out real people's details, case files and keys. Use a public organisation or a made-up example.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The name shown by "hoopoe sources", for example user-github
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What Hoopoe said, and what is true
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of "hoopoe --version"
+    validations:
+      required: true

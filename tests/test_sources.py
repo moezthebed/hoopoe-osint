@@ -129,5 +129,21 @@ class Network(unittest.TestCase):
         self.assertEqual(once.call_count, 1)
 
 
+class Organisations(unittest.TestCase):
+    def read(self, name, **got):
+        return [o for o in SOURCES[name].parse("kestrel", got) if o.type == "account"]
+
+    def test_an_organisation_is_found_as_well_as_a_person(self):
+        self.assertEqual([r.label for r in SOURCES["user-huggingface"].build("kestrel", "")], ["profile", "organisation"])
+        found = self.read("user-huggingface", organisation={"fullname": "Kestrel Labs", "name": "kestrel"})
+        self.assertEqual((found[0].detail["fullname"], found[0].proof), ("Kestrel Labs", ("organisation",)))
+        self.assertTrue(SOURCES["user-dockerhub"].build("kestrel", "")[0].redirects)
+
+    def test_telegram_titles(self):
+        page = '<meta property="og:title" content="{}"><div class="tgme_page_title">'
+        self.assertEqual(len(self.read("user-telegram", profile=page.format("Telegram Tips"))), 1)
+        self.assertEqual(self.read("user-telegram", profile=page.format("Telegram: Contact @kestrel")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

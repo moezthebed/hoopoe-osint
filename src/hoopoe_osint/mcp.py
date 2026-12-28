@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import __version__, analyse, investigate, keys, net, report, scope, store
+from . import __version__, analyse, demo, investigate, keys, net, report, scope, store
 from .sources import SOURCES
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -75,7 +75,7 @@ def evidence(arguments):
 
 def write_report(arguments):
     case = _case(arguments)
-    return report.write(case, analyse.analyse(case))
+    return report.write(case, analyse.analyse(case), demo=demo.is_demo(case))
 
 
 def check(arguments):
@@ -89,7 +89,7 @@ TOOLS = {
     "hoopoe_run": (run, "Run every allowed passive source for an open case, then return the findings. Uses provider quota.", _CASE, False),
     "hoopoe_findings": (findings, "Findings from the latest run, with confidence, evidence numbers and gaps.", _CASE, True),
     "hoopoe_evidence": (evidence, "Read one saved source answer.", {**_CASE, "evidence": {"type": "string", "description": "For example E0007"}}, True),
-    "hoopoe_report": (write_report, "Write the HTML, Markdown, JSON and CSV report as an unreviewed draft.", _CASE, False),
+    "hoopoe_report": (write_report, "Write the HTML, Markdown, JSON, CSV and STIX report as an unreviewed draft.", _CASE, False),
     "hoopoe_verify": (check, "Recompute every hash in a case.", _CASE, True),
 }
 
@@ -116,6 +116,8 @@ def handle(message: dict) -> dict | None:
             value, failed = TOOLS[params["name"]][0](params.get("arguments") or {}), False
         except (scope.ScopeError, store.StoreError, keys.KeyStoreError, net.NetError, OSError) as exc:
             value, failed = str(exc), True
+        except Exception as exc:        # one bad call must not end the session
+            value, failed = f"the tool stopped unexpectedly ({type(exc).__name__})", True
         words = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
         result = {"content": [{"type": "text", "text": words}], "isError": failed}
     else:

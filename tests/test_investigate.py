@@ -134,6 +134,17 @@ class Analysis(TempCase):
         self.obs(case, "host.tag", "cdn", "internetdb", "shodan", target="8.8.8.8", kind="host")
         self.assertNotIn("risky-ports", [f["rule"] for f in analyse.analyse(case)["findings"]])
 
+    def test_a_flag_on_a_shared_address_or_from_one_vendor_is_not_urgent(self):
+        for bad, shared, wanted in ((1, False, "low"), (1, True, "info"), (3, False, "medium"), (3, True, "low"), (9, False, "high"), (9, True, "medium")):
+            with self.subTest(bad=bad, shared=shared):
+                case = self.case(("host", "8.8.8.8"), case_id=f"flag-{bad}-{shared}")
+                case.log("run", {"run": 1})
+                self.obs(case, "reputation", f"{bad} of 92", "virustotal-ip", "virustotal", target="8.8.8.8", kind="host", detail={"malicious": bad, "vendors": 92})
+                if shared:
+                    self.obs(case, "host.tag", "cdn", "internetdb", "shodan", target="8.8.8.8", kind="host")
+                found = analyse.analyse(case)["findings"][0]
+                self.assertEqual((found["severity"], "share this address" in found["why"], found["title"].startswith("One")), (wanted, shared, bad == 1))
+
     def test_email_rules(self):
         for spf, dmarc, wanted in (("none", "none", {"spf-missing", "dmarc-missing"}), ("v=spf1 +all", "v=DMARC1; p=none", {"spf-open", "dmarc-monitor"}),
                                    ("v=spf1 all", "v=DMARC1;p=reject", {"spf-open"}), ("v=spf1 -all", "v=DMARC1; p=quarantine; sp=none", set())):

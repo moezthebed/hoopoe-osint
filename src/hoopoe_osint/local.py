@@ -14,7 +14,7 @@ import shlex
 import shutil
 import subprocess
 
-from .sources import MAX_LIST, Obs, _hostnames, text
+from .sources import MAX_LIST, UNSTATED, Obs, _hostnames, text
 
 MAX_OUTPUT = 4 * 1024 * 1024
 
@@ -39,6 +39,15 @@ class LocalTool:
     control: bool = False               # also run it on a made-up name and drop sites that match both
 
 
+# Many subfinder sources repeat a dataset Hoopoe also reads itself. Any that is not listed here does not
+# say where its names come from, so it cannot count as separate proof.
+SUBFINDER_ORIGINS = {
+    **dict.fromkeys(("crtsh", "crtname", "certspotter", "digitorus", "merklemap", "shodanct", "censys"), "certificate-logs"),
+    "waybackarchive": "internet-archive", "commoncrawl": "common-crawl", "shodan": "shodan", "urlscan": "urlscan",
+    "virustotal": "virustotal", "github": "github-code",
+}
+
+
 def _subfinder(name: str, output: str) -> list[Obs]:
     found: dict[str, set[str]] = {}
     for line in output.splitlines():
@@ -50,7 +59,8 @@ def _subfinder(name: str, output: str) -> list[Obs]:
             for host in _hostnames(name, [item.get("host", "")]):
                 sources = item.get("sources") or [item.get("source", "")]
                 found.setdefault(host, set()).update(text(s, 40) for s in sources if s)
-    return [Obs("hostname", host, {"via": "subfinder: " + ", ".join(sorted(via))}) for host, via in sorted(found.items())][:MAX_LIST]
+    return [Obs("hostname", host, {"via": "subfinder: " + ", ".join(sorted(via))}, origins=tuple(sorted({SUBFINDER_ORIGINS.get(s, UNSTATED) for s in via or {""}})))
+            for host, via in sorted(found.items())][:MAX_LIST]
 
 
 def _maigret(name: str, output: str) -> list[Obs]:

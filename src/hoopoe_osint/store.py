@@ -188,7 +188,7 @@ def list_cases(root: Path | None = None) -> list[Path]:
 
 def delete(folder: Path) -> None:
     """Remove one case folder, only if it holds nothing but case files."""
-    allowed = {"case.json", "log.jsonl", "evidence", "report.html", "report.md", "report.json", "observations.csv"}
+    allowed = {"case.json", "log.jsonl", "evidence", "report.html", "report.md", "report.json", "report.stix.json", "observations.csv"}
     strangers = [p.name for p in folder.iterdir() if p.name not in allowed]
     if strangers or folder.is_symlink():
         raise StoreError("the folder holds other files, so nothing was deleted: " + ", ".join(strangers[:5]))

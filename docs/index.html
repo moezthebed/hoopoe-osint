@@ -97,6 +97,7 @@ footer{margin-top:76px;border-top:6px solid var(--crest);padding:26px 0 46px;col
     <h2>It tests its sources with a name nobody has</h2>
     <p>Username tools often say an account exists when it does not, because some sites answer yes to everything.</p>
     <p>Hoopoe asks each site about your username and about a random one. If a site finds the random one, its answer is thrown away and the report says so.</p>
+    <p>In a small live test, the 21 built-in sites found all 21 real accounts and none of 105 made-up ones. <a href="https://github.com/moezthebed/hoopoe-osint/blob/main/docs/ACCURACY.md">See the method and its limits</a>.</p>
   </div>
   <div class="test scroll"><table>
     <tr><th>Site</th><th>kestrelbakes</th><th>Random name</th><th>Answer</th></tr>
@@ -114,6 +115,8 @@ footer{margin-top:76px;border-top:6px solid var(--crest);padding:26px 0 46px;col
     <div><h3>The gaps are in the report</h3><p>Found, nothing held, failed, and not asked are four different results. Each check is listed with its reason.</p></div>
     <div><h3>AI has to cite its sources</h3><p>The optional summary comes from a model on your own computer. Any sentence without a valid citation is cut before you see it.</p></div>
     <div><h3>You set the scope</h3><p>A case names its exact targets, your permission and an end date. An AI assistant can run a case, but it cannot open or widen one.</p></div>
+    <div><h3>It tells you when something new appears</h3><p>Run a case on a schedule and it signals only new findings. If you dismissed a finding and it grows, it opens again.</p></div>
+    <div><h3>It fits your other tools</h3><p>Every run also writes Markdown, JSON, CSV and STIX 2.1, the format OpenCTI and MISP import.</p></div>
     <div><h3>Paid work is different</h3><p>Some free sources do not allow commercial use. Mark a case as commercial and Hoopoe leaves them out.</p></div>
   </div>
 </section>

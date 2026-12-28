@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "oovs_version": "0.1.0",
-  "assessment_id": "oovs-assessment:hoopoe-osint-1.0.0",
+  "assessment_id": "oovs-assessment:hoopoe-osint-1.1.0",
   "assessment_status": "draft",
   "assessment_type": "self_assessment",
   "assessor": {
@@ -12,7 +12,7 @@
   },
   "target": {
     "type": "product",
-    "name": "Hoopoe 1.0.0",
+    "name": "Hoopoe 1.1.0",
     "owner_role": "Project maintainer",
     "intended_use": "Authorised lookups of domains, IP addresses, emails, usernames and phone numbers in public sources, with a report.",
     "scope": {
@@ -80,7 +80,7 @@
         "src/hoopoe_osint/analyse.py",
         "tests/test_investigate.py"
       ],
-      "rationale": "Sources have a grade that is separate from the confidence in a claim, and sources that read the same dataset count once.",
+      "rationale": "Sources have a grade that is separate from the confidence in a claim, and sources that read the same dataset count once, including a tool that repeats one.",
       "findings": [
         "Contradictions are only detected between account profiles, not for other kinds of fact."
       ],
@@ -121,7 +121,7 @@
       ],
       "rationale": "Personal identifiers need a stated basis, cases carry a deletion date, and case files are readable only by their owner where the system supports it.",
       "findings": [
-        "Deletion is a reminder, not automatic.",
+        "Someone has to run hoopoe delete --due; nothing is deleted automatically.",
         "Cases are not encrypted.",
         "There is no built-in route for a person to ask for a correction."
       ],
@@ -158,7 +158,7 @@
       "requirement_ref": "OOVS-v0.1.0-10",
       "status": "not_implemented",
       "evidence_refs": [],
-      "rationale": "Roles, training, independent challenge and incident handling belong to the organisation using Hoopoe. The tool only records who judged a finding and why.",
+      "rationale": "Roles, training, independent challenge and incident handling belong to the organisation using Hoopoe. The tool records who judged a finding, why, and what they saw, and opens the finding again if it grows.",
       "findings": [
         "Nothing stops one person from both running and approving a case."
       ],

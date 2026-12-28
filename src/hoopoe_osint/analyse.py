@@ -7,8 +7,11 @@ import hashlib
 import re
 
 from . import scope
+from .sources import UNSTATED
 
 SEVERITIES = ("high", "medium", "low", "info")
+# Facts that add up inside one finding. One more of these is news, even when the finding itself is old.
+GROWING = {"service", "vulnerability", "breach", "breach.mailbox", "ransomware.post", "hostname", "code.mention", "account"}
 RISKY_PORTS = {
     2375: ("high", "Docker control"), 445: ("high", "Windows file sharing"), 6379: ("high", "Redis database"),
     9200: ("high", "Elasticsearch"), 11211: ("high", "Memcached"), 27017: ("high", "MongoDB"),
@@ -28,9 +31,14 @@ def _count(number: int, one: str, many: str | None = None) -> str:
     return f"{number} {one if number == 1 else many or one + 's'}"
 
 
+def datasets(fact: dict) -> int:
+    """How many separate datasets back a fact. A list that does not say where its data comes from adds nothing."""
+    return len([o for o in fact["origins"] if o != UNSTATED]) or 1
+
+
 def confidence(fact: dict) -> tuple[str, str]:
     """How sure, and why. Origins are counted, not mentions."""
-    origins = len(fact["origins"])
+    origins = datasets(fact)
     if fact["fact"] == "vulnerability":
         return "Low", "matched from a software version, not tested"
     if fact.get("identity") == "conflict":
@@ -46,7 +54,10 @@ def confidence(fact: dict) -> tuple[str, str]:
     if origins > 1:
         return "High", f"{origins} separate datasets agree"
     if "aggregator" in fact["grades"]:
-        extra = f"; {len(fact['sources'])} sources, but they read the same dataset" if len(fact["sources"]) > 1 else ""
+        if fact["origins"] == [UNSTATED]:
+            return "Medium", "a list that does not say where its data comes from"
+        extra = "" if len(fact["sources"]) < 2 else "; another list agrees, but does not say where its data comes from" if UNSTATED in fact["origins"] \
+            else f"; {len(fact['sources'])} sources, but they read the same dataset"
         return "Medium", "one dataset" + extra
     return "Low", "one community source"
 
@@ -63,7 +74,8 @@ def merge(entries: list[dict], run: int) -> list[dict]:
         f["detail"] = {**e["detail"], **f["detail"]}
         if e["state"] == "observed":
             f["state"] = "observed"
-        for name, value in (("sources", e["source"]), ("origins", e["origin"]), ("grades", e["grade"])):
+        origins = e.get("origins") or [e["origin"]]        # version 1.0 logs hold a single origin
+        for name, value in (("sources", e["source"]), *(("origins", o) for o in origins), ("grades", e["grade"])):
             if value not in f[name]:
                 f[name].append(value)
         f["evidence"] = sorted({*f["evidence"], *e["evidence"]})
@@ -112,7 +124,8 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
         level, basis = force or (best["confidence"], best["basis"])
         out.append({"id": "F-" + hashlib.sha256(f"{rule}|{target}".encode()).hexdigest()[:6], "rule": rule, "severity": severity,
                     "target": target, "title": title, "why": why, "action": action, "confidence": level, "basis": basis,
-                    "evidence": evidence})
+                    "evidence": evidence, "sources": sorted({x for s in support for x in s["sources"]}),
+                    "items": sorted({s["value"] for s in support if s["fact"] in GROWING})})
 
     by: dict[str, dict[str, list[dict]]] = {}
     for f in facts:
@@ -208,22 +221,29 @@ def findings(facts: list[dict], cves: list[dict], today: dt.date) -> list[dict]:
             add("mailbox-breach", "medium", target, f"{_count(len(boxes), 'mailbox', 'mailboxes')} on this domain appear in known breaches",
                 f"For example {_join([b['value'] for b in boxes], 3)}.", "Reset those passwords and require two-step sign-in.", boxes)
 
+        # Thousands of websites can sit behind one CDN address, so a flag there is often about somebody else.
+        shared = any(t["value"] == "cdn" for t in have.get("host.tag", []))
+        doubt = " Many websites share this address, so this may be about another one." if shared else ""
+
+        def level(name):
+            return SEVERITIES[SEVERITIES.index(name) + 1] if shared else name
+
         for f in have.get("reputation", []):
-            bad = f["detail"].get("malicious", 0)
+            bad, lone = f["detail"].get("malicious", 0), f["detail"].get("malicious") == 1 and "vendors" in f["detail"]
             if bad:
-                add("reputation-" + f["sources"][0], "high" if bad >= 5 else "medium", target, "Security services flag this as harmful",
-                    f"{f['value'][:1].upper()}{f['value'][1:]}. A few detections can be mistakes.",
+                add("reputation-" + f["sources"][0], level("high" if bad >= 5 else "low" if lone else "medium"), target,
+                    "One security vendor flags this as harmful" if lone else "Security services flag this as harmful",
+                    f"{f['value'][:1].upper()}{f['value'][1:]}. A few detections can be mistakes.{doubt}",
                     "If it is yours, look for a compromise. If it is a mistake, ask the vendors to review it.", [f])
         abuse = first("abuse")
         if abuse and abuse["detail"].get("score", 0) >= 25:
-            add("abuse", "high" if abuse["detail"]["score"] >= 75 else "medium", target, "Other networks report abuse from this address",
-                abuse["value"] + ".", "If it is yours, check the machine for malware or misuse.", [abuse])
+            add("abuse", level("high" if abuse["detail"]["score"] >= 75 else "medium"), target, "Other networks report abuse from this address",
+                abuse["value"] + "." + doubt, "If it is yours, check the machine for malware or misuse.", [abuse])
         if first("tor.exit"):
             add("tor", "info", target, "This address is a Tor exit", "Traffic from it can come from anyone using Tor.",
                 "Do not link its activity to one person.", [first("tor.exit")])
 
         if kind == "host":
-            shared = any(t["value"] == "cdn" for t in have.get("host.tag", []))
             services = {f["detail"].get("port"): f for f in have.get("service", [])}
             risky = {p: services[p] for p in sorted(set(services) & set(RISKY_PORTS))}
             if risky and not shared:
@@ -278,6 +298,45 @@ def changes(entries: list[dict], run: int) -> dict | None:
     return {"new": sorted(now - before), "gone": sorted(before - now), "compared": len(both)}
 
 
+def _worse(now: str, before: str) -> bool:
+    return SEVERITIES.index(now) < SEVERITIES.index(before)
+
+
+def _mark_new(found: list[dict], entries: list[dict], run: int) -> None:
+    """Mark what is new, looking back to the last run in which a finding's own sources all answered.
+
+    A source that failed last time must not make old news look new.
+    """
+    earlier = []
+    for r in range(run - 1, 0, -1):
+        started = next((e["at"] for e in entries if e["type"] == "run" and e["run"] == r), None)
+        if started:
+            before = findings(merge(entries, r), [e for e in entries if e["type"] == "cve" and e["run"] == r], scope.parse_time(started).date())
+            earlier.append(({f["id"]: f for f in before}, {(e["source"], e["target"]) for e in entries if e["type"] == "check" and e["run"] == r
+                                                           and e["status"] in ("found", "nothing")}))
+    for f in found:
+        past = []
+        for before, answered in earlier:
+            if f["id"] in before:
+                past.append(before[f["id"]])
+            if all((s, f["target"]) in answered for s in f["sources"]):
+                break
+        f["added"] = sorted(set(f["items"]) - {i for p in past for i in p["items"]}) if past else []
+        f["new"] = not past or bool(f["added"]) or all(_worse(f["severity"], p["severity"]) for p in past)
+
+
+def _apply_judgements(found: list[dict], entries: list[dict]) -> None:
+    """A decision covers what the person saw. If the finding has grown or got worse since, it is open again."""
+    judged = {e["finding"]: e for e in entries if e["type"] == "judgement"}
+    for f in found:
+        verdict = judged.get(f["id"])
+        f["judgement"] = f["reopened"] = None
+        if verdict:
+            grown = sorted(set(f["items"]) - set(verdict.get("items", f["items"])))      # version 1.0 did not save the items
+            field = "reopened" if grown or _worse(f["severity"], verdict.get("severity", f["severity"])) else "judgement"
+            f[field] = {**{k: verdict[k] for k in ("verdict", "by", "reason", "at")}, **({"grown": grown} if field == "reopened" else {})}
+
+
 def analyse(case, run: int | None = None) -> dict:
     entries = case.entries
     runs = [e for e in entries if e["type"] == "run"]
@@ -289,19 +348,15 @@ def analyse(case, run: int | None = None) -> dict:
     facts = merge(entries, run)
     cves = [e for e in entries if e["type"] == "cve" and e["run"] == run]
     found = findings(facts, cves, scope.parse_time(started).date())
-    judged = {}
-    for e in entries:
-        if e["type"] == "judgement":
-            judged[e["finding"]] = e
-    for f in found:
-        verdict = judged.get(f["id"])
-        f["judgement"] = {k: verdict[k] for k in ("verdict", "by", "reason", "at")} if verdict else None
+    _mark_new(found, entries, run)
+    _apply_judgements(found, entries)
     checks = [e for e in entries if e["type"] == "check" and e["run"] == run]
     counts: dict[str, int] = {}
     for c in checks:
         counts[c["status"]] = counts.get(c["status"], 0) + 1
     return {
-        "case": case.data, "run": run, "started": started, "ended": ended, "facts": facts, "findings": found, "cves": cves,
+        "case": case.data, "run": run, "started": started, "ended": ended,
+        "updated": max([started, *(e["at"] for e in entries if e["type"] == "judgement")]), "facts": facts, "findings": found, "cves": cves,
         "checks": checks, "counts": counts, "changes": changes(entries, run),
         "followed": next((e for e in entries if e["type"] == "follow" and e["run"] == run), None),
         "evidence": [e for e in entries if e["type"] == "evidence" and e["run"] == run],

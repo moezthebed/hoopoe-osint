@@ -1,4 +1,4 @@
-"""Write the report: one HTML file that works offline and prints to PDF, plus Markdown, JSON and CSV."""
+"""Write the report: one HTML file that works offline and prints to PDF, plus Markdown, JSON, CSV and STIX."""
 
 from __future__ import annotations
 
@@ -8,7 +8,8 @@ import io
 import json
 import re
 
-from . import __version__, scope, store
+from . import __version__, scope, stix, store
+from .analyse import datasets
 from .sources import SOURCES
 
 FACTS = {
@@ -26,6 +27,7 @@ FACTS = {
 }
 STATUS = {"found": "Found something", "nothing": "Answered: nothing held", "partial": "Partly answered", "failed": "Failed",
           "skipped": "Not asked", "unreliable": "Discarded: failed the made-up name test", "refused": "Blocked: out of scope"}
+UNFINISHED = "This run was stopped before it finished, so sources may be missing."
 SEVERITY = {"high": ("▲", "High"), "medium": ("◆", "Medium"), "low": ("●", "Low"), "info": ("○", "For information")}
 TLP = ("CLEAR", "GREEN", "AMBER", "AMBER+STRICT", "RED")
 LIMITS = (
@@ -52,6 +54,10 @@ def _title(name: str) -> str:
 
 
 def bottom_line(result: dict) -> str:
+    return ("" if result["ended"] else UNFINISHED + " ") + _headline(result)
+
+
+def _headline(result: dict) -> str:
     live = [f for f in result["findings"] if not (f["judgement"] and f["judgement"]["verdict"] == "dismissed")]
     act = [f for f in live if f["severity"] in ("high", "medium")]
     if act:
@@ -143,14 +149,28 @@ def _evidence_links(numbers: list[str], limit: int = 12) -> str:
     return links + (f" and {len(numbers) - limit} more" if len(numbers) > limit else "")
 
 
-def _finding(f: dict) -> str:
+def _news(f: dict, run: int) -> str:
+    if run < 2 or not f["new"]:
+        return ""
+    return " · new: " + ", ".join(f["added"][:4]) + (f" and {len(f['added']) - 4} more" if len(f["added"]) > 4 else "") if f["added"] else " · new since the last run"
+
+
+def _reopened(f: dict) -> str:
+    was = f["reopened"]
+    if not was:
+        return ""
+    why = "it now also covers " + ", ".join(was["grown"][:5]) if was["grown"] else "it is more serious now"
+    return f"{was['verdict'].capitalize()} by {was['by']} on {was['at'][:10]} ({was['reason']}). Open again because {why}."
+
+
+def _finding(f: dict, run: int = 1) -> str:
     icon, word = SEVERITY[f["severity"]]
     verdict = f["judgement"]
     gone = bool(verdict and verdict["verdict"] == "dismissed")
-    note = ""
+    note = f'<p class="meta">{e(_reopened(f))}</p>' if f["reopened"] else ""
     if verdict:
         note = (f'<p class="meta">{"Dismissed" if gone else "Confirmed"} by {e(verdict["by"])} on {e(verdict["at"][:10])}: {e(verdict["reason"])}</p>')
-    return (f'<article class="find {f["severity"]}{" gone" if gone else ""}" id="{e(f["id"])}"><div class="sev">{icon} {word}</div><h3>{e(f["title"])}</h3>'
+    return (f'<article class="find {f["severity"]}{" gone" if gone else ""}" id="{e(f["id"])}"><div class="sev">{icon} {word}{e(_news(f, run))}</div><h3>{e(f["title"])}</h3>'
             f'<p class="soft">{e(f["target"])}</p><p>{e(f["why"])}</p><p><b>What to do:</b> {e(f["action"])}</p>{note}'
             f'<p class="meta">Confidence: {f["confidence"].lower()} ({e(f["basis"])}). Evidence: {_evidence_links(f["evidence"])}. Finding {e(f["id"])}.</p></article>')
 
@@ -177,7 +197,7 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
     answered = [c for c in asked if c["status"] in ("found", "nothing", "partial")]
     parts = []
     status = f"Reviewed by {reviewer}" if reviewer else "Draft: no person has reviewed this yet"
-    badge = "".join(f'<span class="badge">{e(b)}</span>' for b in (f"TLP:{tlp}", status, *(["Made-up sample data"] if demo else [])))
+    badge = "".join(f'<span class="badge">{e(b)}</span>' for b in (f"TLP:{tlp}", status, *(["Made-up sample data"] if demo else []), *([] if result["ended"] else ["Unfinished run"])))
     parts.append(f'<header class="top"><div><p class="mark">Hoopoe open-source intelligence report</p><h1>{e(_names(result))}</h1>'
                  f'<p>{e(result["started"][:10])} · case {e(case["case_id"])} · run {result["run"]}</p><div class="badges">{badge}</div></div></header><main>')
     counts = "".join(f'<li class="{s}"><b>{n}</b> <span class="sev">{SEVERITY[s][0]} {SEVERITY[s][1]}</span></li>'
@@ -198,7 +218,7 @@ def to_html(result: dict, *, seal: str, summary: dict | None, reviewer: str | No
             return shown + (f"<li>and {len(items) - 25} more</li>" if len(items) > 25 else "")
         body = f'<ul>{lines(c["new"], "New")}{lines(c["gone"], "No longer seen")}</ul>' if c["new"] or c["gone"] else "<p>Nothing changed.</p>"
         parts.append(f'<h2>Changes since the last run</h2><div class="box">{body}<small class="soft">Compares only the {c["compared"]} checks that answered both times.</small></div>')
-    parts.append("<h2>Findings</h2>" + ("".join(map(_finding, live)) or "<p>No findings.</p>"))
+    parts.append("<h2>Findings</h2>" + ("".join(_finding(f, result["run"]) for f in live) or "<p>No findings.</p>"))
     if gone:
         parts.append(f'<details><summary>Dismissed by a reviewer ({len(gone)})</summary>{"".join(map(_finding, gone))}</details>')
     picture = _map(result)
@@ -263,8 +283,11 @@ def to_markdown(result: dict, *, seal: str, summary: dict | None, reviewer: str 
     for f in result["findings"]:
         verdict = f["judgement"]
         state = f" ({verdict['verdict']} by {_md(verdict['by'])}: {_md(verdict['reason'])})" if verdict else ""
+        news = _news(f, result["run"]).removeprefix(" · ")
+        extra = " ".join(x for x in (news[:1].upper() + news[1:] + "." if news else "", _reopened(f)) if x)
         out += [f"### {SEVERITY[f['severity']][1]}: {_md(f['title'])}{state}", "", f"{_md(f['target'])}. {_md(f['why'])}", "",
                 f"What to do: {_md(f['action'])}", "",
+                *([_md(extra), ""] if extra else []),
                 f"Confidence: {f['confidence'].lower()} ({_md(f['basis'])}). Evidence: {', '.join(f['evidence'][:12])}. Finding {f['id']}.", ""]
     missed = [c for c in result["checks"] if c["status"] in ("failed", "partial", "skipped", "unreliable", "refused")]
     out += ["## What was not fully checked", ""] + [f"- {_md(_title(c['source']))} for {_md(c['target']) or 'all'}: {_md(c['note']) or STATUS[c['status']]}" for c in missed] + [""]
@@ -279,14 +302,14 @@ def to_csv(result: dict) -> str:
     writer.writerow(["target", "kind", "fact", "value", "state", "confidence", "basis", "sources", "separate_datasets", "date", "evidence"])
     for f in result["facts"]:
         row = [f["target"], f["kind"], f["fact"], f["value"], f["state"], f["confidence"], f["basis"], "; ".join(f["sources"]),
-               len(f["origins"]), f["dates"][-1] if f["dates"] else "", "; ".join(f["evidence"])]
+               datasets(f), f["dates"][-1] if f["dates"] else "", "; ".join(f["evidence"])]
         # A leading = + - @ would run as a formula in a spreadsheet.
         writer.writerow(["'" + v if isinstance(v, str) and v[:1] in "=+-@\t\r" and v else v for v in row])
     return buffer.getvalue()
 
 
 def write(case: store.Case, result: dict, *, summary: dict | None = None, reviewer: str | None = None, tlp: str = "AMBER", demo: bool = False) -> dict:
-    """Write all four files, then record their hashes. The printed seal covers everything up to the report."""
+    """Write every format, then record their hashes. The printed seal covers everything up to the report."""
     if tlp not in TLP:
         raise store.StoreError("the TLP label must be one of: " + ", ".join(TLP))
     if summary:
@@ -296,7 +319,8 @@ def write(case: store.Case, result: dict, *, summary: dict | None = None, review
     files = {
         "report.html": to_html(result, **options), "report.md": to_markdown(result, **options), "observations.csv": to_csv(result),
         "report.json": json.dumps({"hoopoe": __version__, "seal": case.seal, "tlp": tlp, "reviewed_by": reviewer, "ai_summary": summary, **public},
-                                  indent=1, ensure_ascii=False) + "\n"}
+                                  indent=1, ensure_ascii=False) + "\n",
+        "report.stix.json": json.dumps(stix.bundle(result, tlp=tlp), indent=1, ensure_ascii=False) + "\n"}
     hashes = {}
     for name, body in files.items():
         data = body.encode("utf-8")

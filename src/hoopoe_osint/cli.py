@@ -56,16 +56,24 @@ def _open(args, targets) -> store.Case:
     return store.Case.create(data)
 
 
-def _run(case: store.Case, args) -> None:
+def _run(case: store.Case, args) -> int:
     only = set(args.only) if args.only else None
     known = {*SOURCES, *local.TOOLS, "phone-plan", "cve-priority"}
     if only and only - known:
         raise scope.ScopeError("unknown source: " + ", ".join(sorted(only - known)))
     investigate.Runner(case, tools=not args.no_tools, only=only, progress=(lambda text: None) if args.quiet else print).run()
-    _report(case, args)
+    result = _report(case, args)
+    if not args.alert:
+        return 0
+    levels = analyse.SEVERITIES[:analyse.SEVERITIES.index(args.alert) + 1]
+    alerts = [f for f in result["findings"] if f["new"] and not f["judgement"] and f["severity"] in levels]
+    print(f"\nAlert check ({args.alert} or worse): " + (f"{len(alerts)} new" if alerts else "nothing new"))
+    for f in alerts:
+        print(f"  {f['id']}  {f['title']} ({f['target']})" + (f": added {', '.join(f['added'][:5])}" if f["added"] else ""))
+    return 3 if alerts else 0
 
 
-def _report(case: store.Case, args) -> None:
+def _report(case: store.Case, args) -> dict:
     result = analyse.analyse(case)
     summary = None
     if args.ai or args.model:
@@ -77,12 +85,13 @@ def _report(case: store.Case, args) -> None:
             print(f"  No AI summary: {exc}")
     done = report.write(case, result, summary=summary, reviewer=getattr(args, "reviewed_by", None), tlp=args.tlp, demo=demo.is_demo(case))
     _tell(case, result, done, args)
+    return result
 
 
 def _tell(case, result, done, args) -> None:
     print("\n" + report.bottom_line(result))
     for f in result["findings"]:
-        mark = f" [{f['judgement']['verdict']}]" if f["judgement"] else ""
+        mark = f" [{f['judgement']['verdict']}]" if f["judgement"] else " [open again]" if f["reopened"] else ""
         print(f"  {report.SEVERITY[f['severity']][1]:<16} {f['id']}  {f['title']} ({f['target']}){mark}")
     page = case.folder / "report.html"
     print(f"\nReport: {page}\nSeal:   {done['seal']}")
@@ -105,6 +114,7 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--only", action="append", metavar="SOURCE", help="use only this source (repeatable)")
         p.add_argument("--no-tools", action="store_true", help="skip subfinder and Maigret")
         p.add_argument("--quiet", action="store_true", help="do not print each check")
+        p.add_argument("--alert", choices=("high", "medium", "low"), help="exit with code 3 if there is a new finding this serious or worse")
         output(p)
 
     def opening(p):
@@ -145,8 +155,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("case", nargs="?", default="last")
     p.add_argument("--seal", help="the seal printed in the report")
     sub.add_parser("cases", help="list cases and what is due for deletion")
-    p = sub.add_parser("delete", help="delete one case and its evidence")
-    p.add_argument("case")
+    p = sub.add_parser("delete", help="delete a case and its evidence, or every case that is due")
+    p.add_argument("case", nargs="?")
+    p.add_argument("--due", action="store_true", help="delete every case that is past its deletion date")
     p.add_argument("--yes", action="store_true", help="do not ask first")
     sub.add_parser("sources", help="list every source, what it needs and its terms")
     p = sub.add_parser("keys", help="add, test or remove provider keys")
@@ -156,6 +167,13 @@ def _parser() -> argparse.ArgumentParser:
     output(p)
     sub.add_parser("mcp", help="serve Claude, Codex or another MCP client on stdin/stdout")
     return parser
+
+
+def _is_due(folder) -> bool:
+    try:
+        return scope.parse_time(scope.load_case(folder / "case.json", allow_expired=True)["delete_after"]) <= scope.now()
+    except scope.ScopeError:
+        return False        # never delete a case that cannot be read
 
 
 def _sources() -> None:
@@ -207,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         if args.command == "investigate":
-            _run(_open(args, _targets(args)), args)
+            return _run(_open(args, _targets(args)), args)
         elif args.command == "ask":
             targets = scope.extract(" ".join(args.words))
             if targets:
@@ -215,19 +233,21 @@ def main(argv: list[str] | None = None) -> int:
             if targets and sys.stdin.isatty() and input("Investigate exactly these? [y/N] ").strip().lower() not in ("y", "yes"):
                 print("Stopped. Nothing was looked up.")
                 return 1
-            _run(_open(args, targets), args)
+            return _run(_open(args, targets), args)
         elif args.command == "new":
             case = _open(args, _targets(args))
             print(f"Case opened: {case.folder.name}\nRun it with: hoopoe run {case.folder.name}")
         elif args.command == "run":
-            _run(store.Case(store.find(args.case)), args)
+            return _run(store.Case(store.find(args.case)), args)
         elif args.command == "report":
             _report(store.Case(store.find(args.case), allow_expired=True), args)
         elif args.command == "judge":
             case = store.Case(store.find(args.case), allow_expired=True)
-            if args.finding not in {f["id"] for f in analyse.analyse(case)["findings"]}:
+            finding = next((f for f in analyse.analyse(case)["findings"] if f["id"] == args.finding), None)
+            if finding is None:
                 raise store.StoreError("the latest run has no finding with that number")
-            case.log("judgement", {"finding": args.finding, "verdict": args.verdict, "by": args.by[:120], "reason": args.reason[:500]})
+            case.log("judgement", {"finding": args.finding, "verdict": args.verdict, "by": args.by[:120], "reason": args.reason[:500],
+                                   "severity": finding["severity"], "items": finding["items"]})
             print(f"Recorded. Write it into the report with: hoopoe report {case.folder.name}")
         elif args.command == "verify":
             result = store.verify(store.find(args.case), args.seal)
@@ -244,12 +264,20 @@ def main(argv: list[str] | None = None) -> int:
                 state = "DUE FOR DELETION" if due else "open" if scope.parse_time(data["expires_at"]) > scope.now() else "closed"
                 print(f"{folder.name:<50} {state:<17} {len(data['targets'])} target(s), delete after {data['delete_after'][:10]}")
         elif args.command == "delete":
-            folder = store.find(args.case)
-            if not args.yes and (not sys.stdin.isatty() or input(f"Delete {folder} and its evidence for good? [y/N] ").strip().lower() not in ("y", "yes")):
+            if bool(args.case) == args.due:
+                raise store.StoreError("name one case, or use --due for every case past its deletion date")
+            folders = [f for f in store.list_cases() if _is_due(f)] if args.due else [store.find(args.case)]
+            for folder in folders:
+                print(folder)
+            if not folders:
+                print("No case is due for deletion.")
+                return 0
+            if not args.yes and (not sys.stdin.isatty() or input(f"Delete {len(folders)} case(s) and their evidence for good? [y/N] ").strip().lower() not in ("y", "yes")):
                 print("Nothing was deleted.")
                 return 1
-            store.delete(folder)
-            print("Deleted.")
+            for folder in folders:
+                store.delete(folder)
+            print(f"Deleted {len(folders)}.")
         elif args.command == "sources":
             _sources()
         elif args.command == "keys":

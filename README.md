@@ -31,8 +31,8 @@ Hoopoe first asks why you are looking, what gives you permission, and who is res
 
 ## What makes it different
 
-- **It tests its own sources.** Before it trusts a site that says "this username exists", Hoopoe asks the same site about a random name nobody has. If the site finds that one too, its answer is thrown away. When we asked 500 sites through Maigret on 28 December 2026, four said the random name existed.
-- **It counts datasets, not mentions.** Two websites that read the same certificate log are one piece of proof. Confidence goes up only when separate datasets agree.
+- **It tests its own sources.** Before it trusts a site that says "this username exists", Hoopoe asks the same site about a random name nobody has. If the site finds that one too, its answer is thrown away. In [our small live test](docs/ACCURACY.md) the 21 built-in sites found all 21 real accounts and none of 105 made-up ones.
+- **It counts datasets, not mentions.** Two websites that read the same certificate log are one piece of proof. The same goes for a tool such as subfinder when it repeats that log. Confidence goes up only when separate datasets agree.
 - **It does not assume one name is one person.** Accounts are joined only when the profiles link to each other. If a profile links to someone else, the report says so.
 - **It shows what it did not check.** Found, nothing held, failed, and not asked are four different results, and the report lists each one.
 - **Anyone can check the report later.** Every answer is saved with its SHA-256 in a hash-chained log. `hoopoe verify` works offline and names anything that was changed, added or removed.
@@ -45,7 +45,7 @@ The sample case is in this repository with all its evidence.
 
 ```sh
 git clone https://github.com/moezthebed/hoopoe-osint && cd hoopoe-osint
-hoopoe verify docs/sample --seal a3940c73bcc3fa5cf7ed2afe5ede8b5eafbdd92d963e2c0e8420f3e83b28514a
+hoopoe verify docs/sample --seal 0ed6333c0bf26ca25282d2e1c7163cf7ad425eb96f3056d9492f907079c00666
 ```
 
 Change one character in any file under `docs/sample/evidence` and run it again.
@@ -78,14 +78,26 @@ If [subfinder](https://github.com/projectdiscovery/subfinder) or Maigret is inst
 
 ## The report
 
-Each run writes `report.html` (one file that works offline and prints to PDF), `report.md`, `report.json` and `observations.csv`. The report stays marked as a draft until a person reviews it:
+Each run writes `report.html` (one file that works offline and prints to PDF), `report.md`, `report.json`, `observations.csv` and `report.stix.json`. The last one is [STIX 2.1](https://oasis-open.github.io/cti-documentation/stix/intro), the format threat-intelligence tools such as OpenCTI and MISP import. The report stays marked as a draft until a person reviews it:
 
 ```sh
 hoopoe judge last F-360f0b confirmed --by "Your name" --reason "Checked on the server"
 hoopoe report last --reviewed-by "Your name"
 ```
 
-Run a case again with `hoopoe run` and the report shows what changed. Cases are saved in `hoopoe-cases` in your home folder. Set `HOOPOE_HOME` to move them.
+A dismissal covers only what that person saw. If the same finding later grows, for example with a second open port, Hoopoe opens it again.
+
+Cases are saved in `hoopoe-cases` in your home folder. Set `HOOPOE_HOME` to move them. `hoopoe delete --due` removes every case that is past its deletion date.
+
+## Watch for changes
+
+Run a case again and the report shows what changed. Add `--alert` to use it from cron or Windows Task Scheduler:
+
+```sh
+hoopoe run my-case --quiet --alert medium
+```
+
+It ends with code 3 when there is a new finding of that level or worse, 0 when there is not, and 2 when it could not run. The first run counts everything as new. A source that failed last time does not make old news look new. Checks stop when the case expires.
 
 For the AI summary, install [Ollama](https://ollama.com/) and add `--model` with the name of a model you have.
 
@@ -115,10 +127,11 @@ Choose Hoopoe when you have to hand the result to someone and defend it: an owne
 
 ## Limits
 
-- It is new. Version 1.0.0 has had no outside security review.
+- It is new, and nobody outside the project has reviewed its security.
 - Free sources rate-limit, time out and change. A run often has a few failures, and the report shows them.
 - A "possible vulnerability" is a guess from a version number. Nothing was tested.
-- There is no web interface, no STIX export and no graph database.
+- There is no web interface and no graph database.
+- We checked the STIX file with the OASIS validator, but have not imported it into every tool that reads STIX.
 - We checked Hoopoe against the OWASP OSINT Verification Standard, and [it does not fully meet it yet](docs/OOVS.md).
 
 ## Contributing and licence

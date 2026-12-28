@@ -2,7 +2,7 @@
 
 TLP:CLEAR · Draft: no person has reviewed this yet · Made-up sample data
 
-2026-12-28 · case demo-20261228-030650 · run 1
+2026-12-28 · case demo-20261228-034258 · run 1
 
 Most urgent: MySQL (port 3306) was seen open to the internet (203.0.113.10). 4 more also need attention.
 
@@ -20,7 +20,7 @@ Most urgent: MySQL (port 3306) was seen open to the internet (203.0.113.10). 4 m
 
 What to do: Close it to the public. Allow access only through a VPN or from known addresses.
 
-Confidence: medium (one dataset). Evidence: E0063. Finding F-360f0b.
+Confidence: medium (one dataset). Evidence: E0069. Finding F-360f0b.
 
 ### High: 2 known vulnerabilities may apply; attackers already use 1 of them
 
@@ -28,7 +28,7 @@ Confidence: medium (one dataset). Evidence: E0063. Finding F-360f0b.
 
 What to do: Check the installed versions and patch in this order.
 
-Confidence: low (matched from software versions, not tested). Evidence: E0063. Finding F-2c2ffc.
+Confidence: low (matched from software versions, not tested). Evidence: E0069. Finding F-2c2ffc.
 
 ### Medium: Forged email is reported but not blocked
 
@@ -36,7 +36,7 @@ kestrel-bakery.example. The DMARC policy is p=none, which only asks for reports.
 
 What to do: When the reports look clean, move to p=quarantine and then p=reject.
 
-Confidence: high (stated by the authoritative record). Evidence: E0048. Finding F-4d1deb.
+Confidence: high (stated by the authoritative record). Evidence: E0045. Finding F-4d1deb.
 
 ### Medium: The domain registration ends in 26 days
 
@@ -60,7 +60,7 @@ kestrel-bakery.example. Anyone can read these names in public records: old-shop.
 
 What to do: Check that each one is still needed, patched, and closed to the public if it is internal.
 
-Confidence: medium (one dataset). Evidence: E0003, E0005, E0008. Finding F-76d8f3.
+Confidence: medium (one dataset). Evidence: E0003, E0004, E0006. Finding F-76d8f3.
 
 ### Low: No transfer lock is shown on the registration
 
@@ -76,7 +76,7 @@ kestrel-bakery.example. There is no CAA record naming the issuers you use.
 
 What to do: Publish CAA records for the issuers you use.
 
-Confidence: high (stated by the authoritative record). Evidence: E0039. Finding F-448de7.
+Confidence: high (stated by the authoritative record). Evidence: E0028. Finding F-448de7.
 
 ### For information: DNS answers are not signed
 
@@ -84,7 +84,7 @@ kestrel-bakery.example. DNSSEC would let resolvers detect altered DNS answers.
 
 What to do: Consider turning on DNSSEC at your DNS host and registrar.
 
-Confidence: high (stated by the authoritative record). Evidence: E0041. Finding F-e00cd8.
+Confidence: high (stated by the authoritative record). Evidence: E0036. Finding F-e00cd8.
 
 ### For information: 4 accounts use this name
 
@@ -92,24 +92,24 @@ kestrelbakes. 2 are joined by links on the profiles themselves; 1 points to a di
 
 What to do: Do not treat accounts as one person unless something besides the name connects them.
 
-Confidence: medium (profiles link to each other). Evidence: E0032, E0034, E0046, E0047. Finding F-8a5485.
+Confidence: medium (profiles link to each other). Evidence: E0021, E0037, E0047, E0053. Finding F-8a5485.
 
 ## What was not fully checked
 
 - VirusTotal reputation for kestrel-bakery.example: no VirusTotal key saved
 - Subdomains Shodan has seen for kestrel-bakery.example: no Shodan key saved
+- Public code that mentions this domain for kestrel-bakery.example: no GitHub key saved
 - Breached mailboxes on a domain you verified for kestrel-bakery.example: no Have I Been Pwned key saved
 - Subdomains from many passive sources (subfinder) for kestrel-bakery.example: external tools are turned off for this run
-- Public code that mentions this domain for kestrel-bakery.example: no GitHub key saved
 - Breaches listing this address (Have I Been Pwned) for orders@kestrel-bakery.example: no Have I Been Pwned key saved
 - Docker Hub account for kestrelbakes: HTTP 429: rate limit reached; try again later
-- Steam account for kestrelbakes: it also reported an account for a made-up name, so its answer was not used
 - Accounts on the 500 busiest sites (Maigret) for kestrelbakes: external tools are turned off for this run
+- Steam account for kestrelbakes: it also reported an account for a made-up name, so its answer was not used
+- Services Shodan has seen for 203.0.113.10: no Shodan key saved
 - Services Censys has seen for 203.0.113.10: no Censys key saved
 - VirusTotal reputation for 203.0.113.10: no VirusTotal key saved
 - Abuse reports for 203.0.113.10: no AbuseIPDB key saved
 - Network owner and country for 203.0.113.10: no IPinfo Lite key saved
-- Services Shodan has seen for 203.0.113.10: no Shodan key saved
 
 ## Purpose and limits
 
@@ -122,4 +122,4 @@ Confidence: medium (profiles link to each other). Evidence: E0032, E0034, E0046,
 - Two sources that read the same dataset count once. More mentions do not mean more proof.
 - The same name on two sites does not mean the same person.
 
-Seal: `a3940c73bcc3fa5cf7ed2afe5ede8b5eafbdd92d963e2c0e8420f3e83b28514a`
+Seal: `0ed6333c0bf26ca25282d2e1c7163cf7ad425eb96f3056d9492f907079c00666`

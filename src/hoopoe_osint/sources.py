@@ -20,6 +20,7 @@ from typing import Any, Callable
 import urllib.parse
 
 MAX_LIST = 300
+UNSTATED = "unstated"      # the origin of a list that does not say where its data comes from
 
 
 @dataclasses.dataclass(frozen=True)
@@ -31,6 +32,7 @@ class Obs:
     state: str = "observed"
     when: str | None = None
     proof: tuple[str, ...] = ()         # labels of the requests that show it; empty means all of them
+    origins: tuple[str, ...] = ()       # datasets behind it, when they differ from the source's own
 
 
 @dataclasses.dataclass(frozen=True)
@@ -41,6 +43,7 @@ class Req:
     redirects: bool = False
     empty: tuple[int, ...] = (404,)     # status codes that mean "nothing held"
     form: str = "json"
+    refused: Callable[[Any], str | None] | None = None      # reads a failure that came with HTTP 200
 
 
 @dataclasses.dataclass(frozen=True)
@@ -112,8 +115,14 @@ def day(value: object) -> str | None:
 DNS_TYPES = {"A": 1, "NS": 2, "MX": 15, "TXT": 16, "AAAA": 28, "DS": 43, "CAA": 257}
 
 
+def _dns_refused(data: Any) -> str | None:
+    """A DNS server that failed has not said that a record is missing. 0 is an answer and 3 is "no such name"."""
+    status = data.get("Status") if isinstance(data, dict) else None
+    return None if status in (0, 3) else f"the DNS lookup failed (code {text(status, 10)})"
+
+
 def _dns(name: str, kind: str, label: str | None = None) -> Req:
-    return Req(label or kind, f"https://dns.google/resolve?name={q(name)}&type={kind}", empty=())
+    return Req(label or kind, f"https://dns.google/resolve?name={q(name)}&type={kind}", empty=(), refused=_dns_refused)
 
 
 def _answers(data: object, kind: str) -> list[str]:
@@ -275,7 +284,7 @@ def _virustotal(subject: str, got: dict[str, Any]) -> list[Obs]:
                        + (f", {odd} suspicious" if odd else ""),
                        {"malicious": bad, "suspicious": odd, "vendors": total}, when=day(a.get("last_analysis_date"))))
     if a.get("as_owner"):
-        out.append(Obs("network.owner", text(a["as_owner"], 120), pick(a, "country")))
+        out.append(Obs("network.owner", text(a["as_owner"], 120), pick(a, "country"), origins=("registry",)))
     return out
 
 
@@ -337,7 +346,7 @@ def _shodan_host(address: str, got: dict[str, Any]) -> list[Obs]:
     out += [Obs("vulnerability", text(v, 30), {"why": "Shodan matched a software version; not tested"}, "possible")
             for v in d.get("vulns") or [] if re.fullmatch(r"CVE-\d{4}-\d{4,}", str(v))]
     if d.get("org"):
-        out.append(Obs("network.owner", text(d["org"], 120), pick(d, "asn", "country_code")))
+        out.append(Obs("network.owner", text(d["org"], 120), pick(d, "asn", "country_code"), origins=("registry",)))
     return out
 
 
@@ -347,7 +356,7 @@ def _censys(address: str, got: dict[str, Any]) -> list[Obs]:
            for s in rows(host.get("services")) if isinstance(s.get("port"), int)]
     system = host.get("autonomous_system") or {}
     if system.get("name"):
-        out.append(Obs("network.owner", text(system["name"], 120), pick(system, "asn", "country_code")))
+        out.append(Obs("network.owner", text(system["name"], 120), pick(system, "asn", "country_code"), origins=("registry",)))
     return out
 
 
@@ -390,7 +399,7 @@ def _ripe(address: str, got: dict[str, Any]) -> list[Obs]:
 
 def _ipinfo(address: str, got: dict[str, Any]) -> list[Obs]:
     d = got["ip"]
-    return [Obs("network.owner", text(d["as_name"], 120), pick(d, "asn", "country", "as_domain"))] if d.get("as_name") else []
+    return [Obs("network.owner", text(d["as_name"], 120), pick(d, "asn", "country", "as_domain"), origins=("registry",))] if d.get("as_name") else []
 
 
 def _tor(address: str, got: dict[str, Any]) -> list[Obs]:
@@ -452,18 +461,23 @@ def account_from_url(url: str) -> str | None:
     return None
 
 
-def _site(slug, title, url, page, read, *, form="json", empty=(404,), key=None, redirects=False):
-    """A username site. `read(name, data)` returns (fields, links) or None when there is no such account."""
+def _site(slug, title, url, page, read, *, also=None, form="json", empty=(404,), key=None, redirects=False):
+    """A username site. `read(name, data)` returns (fields, links) or None when there is no such account.
+
+    `also` is a second address, for sites that keep organisations apart from people.
+    """
     def parse(name, got):
-        result = read(name, got["profile"])
+        label = next(iter(got))
+        result = read(name, got[label])
         if result is None:
             return []
         fields, links = result
         created = day(fields.pop("created", None))
-        return [Obs("account", fields.pop("profile", None) or page(name), {"site": title, **fields}, "possible", when=created)] + _links(links)
+        return [Obs("account", fields.pop("profile", None) or page(name), {"site": title, **fields}, "possible", when=created, proof=(label,))] + _links(links)
 
     return Source(f"user-{slug}", "username", f"{title} account", slug, "community",
-                  lambda s, k: [Req("profile", url(s), {"Authorization": f"Bearer {k}"} if k else {}, redirects, empty, form)],
+                  lambda s, k: [Req(label, make(s), {"Authorization": f"Bearer {k}"} if k else {}, redirects, empty, form)
+                                for label, make in (("profile", url), ("organisation", also)) if make],
                   parse, page, key=key, key_required=False, control=True)
 
 
@@ -500,7 +514,7 @@ def _read_mastodon(name, d):
 
 def _read_telegram(name, page):
     found = re.search(r'property="og:title" content="([^"]*)"', page)
-    if "tgme_page_title" not in page or not found or found.group(1).startswith("Telegram"):
+    if "tgme_page_title" not in page or not found or found.group(1).startswith("Telegram: "):
         return None
     return {"name": text(found.group(1), 120)}, []
 
@@ -521,13 +535,14 @@ SITES = [
     _site("launchpad", "Launchpad", lambda s: f"https://api.launchpad.net/1.0/~{q(s)}", lambda s: f"https://launchpad.net/~{q(s)}",
           lambda n, d: ({**pick(d, "display_name"), "created": d.get("date_created")}, [])),
     _site("dockerhub", "Docker Hub", lambda s: f"https://hub.docker.com/v2/users/{q(s)}/", lambda s: f"https://hub.docker.com/u/{q(s)}",
-          lambda n, d: ({**pick(d, "full_name", "location", "company"), "created": d.get("date_joined")}, [])),
+          lambda n, d: ({**pick(d, "full_name", "location", "company"), "created": d.get("date_joined")}, []), redirects=True),
     _site("npm", "npm", lambda s: f"https://registry.npmjs.org/-/v1/search?size=20&text=maintainer:{q(s)}",
           lambda s: f"https://www.npmjs.com/~{q(s)}",
           lambda n, d: ({"packages": d.get("total")}, []) if any(_same(m.get("username"), n) for o in rows(d.get("objects"))
                         for m in rows((o.get("package") or {}).get("maintainers"))) else None),
     _site("huggingface", "Hugging Face", lambda s: f"https://huggingface.co/api/users/{q(s)}/overview",
-          lambda s: f"https://huggingface.co/{q(s)}", lambda n, d: ({**pick(d, "fullname"), "created": d.get("createdAt")}, []), redirects=True),
+          lambda s: f"https://huggingface.co/{q(s)}", lambda n, d: ({**pick(d, "fullname"), "created": d.get("createdAt")}, []), redirects=True,
+          also=lambda s: f"https://huggingface.co/api/organizations/{q(s)}/overview"),
     _site("stackoverflow", "Stack Overflow", lambda s: f"https://api.stackexchange.com/2.3/users?site=stackoverflow&pagesize=30&inname={q(s)}",
           lambda s: f"https://stackoverflow.com/users?tab=Reputation&filter=all&search={q(s)}",
           lambda n, d: next((({**pick(u, "reputation", "location"), "profile": text(u.get("link", "")), "created": u.get("creation_date")}, [])
@@ -625,7 +640,7 @@ SOURCES = {s.name: s for s in [
            _hibp_domain, lambda s: "https://haveibeenpwned.com/DomainSearch", key="HIBP_API_KEY", terms="paid", licence_name="hibp"),
 
     Source("reverse-dns", "host", "Reverse DNS", "dns", "authoritative",
-           _one("ptr", lambda s, k: "https://dns.google/resolve?type=PTR&name=" + q(ipaddress.ip_address(s).reverse_pointer), empty=()),
+           _one("ptr", lambda s, k: "https://dns.google/resolve?type=PTR&name=" + q(ipaddress.ip_address(s).reverse_pointer), empty=(), refused=_dns_refused),
            _ptr, lambda s: f"https://dns.google/query?name={q(s)}&rr_type=PTR"),
     Source("ip-registration", "host", "IP address registration", "registry", "authoritative",
            _one("rdap", lambda s, k: f"https://rdap.org/ip/{q(s)}", redirects=True, accept="application/rdap+json, application/json"),

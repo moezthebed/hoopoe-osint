@@ -8,6 +8,7 @@ Useful reports include anything that lets:
 - an API key reach a case folder, a report, a log line or the wrong provider
 - text from a source run as code in the report, the CSV file or a terminal
 - a changed case still pass `hoopoe verify`
+- a real problem stay out of the report, for example behind an old dismissal
 - an MCP client open a case, widen one, read keys or read files outside the case folder
 
 ## What Hoopoe does not protect against
