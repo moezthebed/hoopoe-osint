@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-28)
 
 This release says what each breach leaked. It also fixes eleven problems that a review by a second AI (OpenAI's Codex) found in 1.2.0. If you have checked email addresses, or names with letters such as ß, run those cases again.
 
