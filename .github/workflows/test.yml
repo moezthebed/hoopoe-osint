@@ -27,10 +27,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-26-intel]      # GitHub is often out of Apple-chip Macs
         python: ["3.11", "3.14"]
         exclude:
-          - os: macos-latest      # the second Mac job kept waiting for a free machine
+          - os: macos-26-intel      # one Mac job is enough
             python: "3.11"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
